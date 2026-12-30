@@ -1,0 +1,166 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Island.Core.Platform;
+using Island.Core.Settings;
+using Island.Core.Shelf;
+
+namespace Island.Core.Tests.Shelf;
+
+public class WindowsPathTests
+{
+    [Theory]
+    [InlineData(@"c:\a\b.txt", @"C:\a\b.txt")]
+    [InlineData(@"C:/a//b\", @"C:\a\b")]
+    [InlineData(@"C:\", @"C:\")]
+    [InlineData(@"\\srv\share\x", @"\\srv\share\x")]
+    [InlineData(@"\\srv\share\", @"\\srv\share")]
+    public void Accepts(string input, string expected)
+    {
+        Assert.True(WindowsPath.TryNormalize(input, out var path));
+        Assert.Equal(expected, path);
+    }
+
+    [Theory]
+    [InlineData(null), InlineData(""), InlineData("a.txt"), InlineData(@"\a"), InlineData("C:"), InlineData("C:a")]
+    [InlineData(@"C:\a\..\b"), InlineData(@"C:\.\b"), InlineData(@"\\?\C:\a"), InlineData(@"\\.\pipe\x"), InlineData(@"\\srv")]
+    [InlineData(@"C:\a.txt:stream"), InlineData("C:\\a\"b"), InlineData(@"C:\*.txt"), InlineData("C:\\a\nb"), InlineData("https://a.b/c")]
+    [InlineData("shell:AppsFolder")]
+    public void Rejects(string? input) => Assert.False(WindowsPath.TryNormalize(input, out _));
+
+    [Theory]
+    [InlineData(@"C:\a\setup.EXE", true), InlineData(@"C:\a\setup.exe. ", true), InlineData(@"C:\a\invoice.pdf.js", true)]
+    [InlineData(@"C:\a\x.lnk", true), InlineData(@"C:\a\photo.png", false), InlineData(@"C:\a.exe\readme", false)]
+    public void Risky_types(string path, bool risky) => Assert.Equal(risky, RiskyFileTypes.Contains(path));
+}
+
+public sealed class ShelfServiceTests : IDisposable
+{
+    private sealed class FakeShell : IFileShell
+    {
+        public ConcurrentDictionary<string, PathProbe> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public ManualResetEventSlim Network { get; } = new(true);
+        public int Calls;
+        public PathProbe Probe(string path)
+        {
+            Interlocked.Increment(ref Calls);
+            if (WindowsPath.IsUnc(path)) Network.Wait();
+            return Files.GetValueOrDefault(path) ?? new(ShelfItemStatus.Missing);
+        }
+        public bool CanRunCode(string path) => RiskyFileTypes.Contains(path);
+        public Task<string?> OpenAsync(string path) => Task.FromResult<string?>(null);
+        public Task<string?> RevealAsync(string path) => Task.FromResult<string?>(null);
+        public Task<byte[]?> GetImageAsync(string path, int size) => Task.FromResult<byte[]?>(null);
+        public void Add(params string[] paths)
+        {
+            foreach (var p in paths) Files[p] = new(ShelfItemStatus.Available, false, 5, WindowsPath.IsUnc(p));
+        }
+    }
+
+    private readonly TempDatabase _temp = new();
+    private readonly FakeShell _shell = new();
+    private readonly TestSettings _settings = new();
+    private readonly List<ShelfService> _services = [];
+
+    private ShelfService NewService()
+    {
+        var service = new ShelfService(_shell, _settings, _temp.Database, NullLog.Instance, probeTimeout: TimeSpan.FromMilliseconds(100));
+        _services.Add(service);
+        return service;
+    }
+
+    public void Dispose()
+    {
+        _shell.Network.Set();
+        foreach (var service in _services) service.Dispose();
+        _temp.Dispose();
+    }
+
+    [Fact]
+    public async Task Adds_valid_new_paths_once()
+    {
+        _shell.Add(@"C:\a.txt", @"C:\b.txt");
+        var shelf = NewService();
+        Assert.Equal(2, await shelf.AddAsync([@"C:\a.txt", @"c:\A.TXT", "junk", @"C:\missing.txt", @"C:/b.txt"]));
+        Assert.Equal(0, await shelf.AddAsync([@"C:\A.txt"]));
+        Assert.Equal(["a.txt", "b.txt"], shelf.Items.Select(i => i.Name));
+        shelf.Remove(shelf.Items[0].Id);
+        Assert.Equal("b.txt", Assert.Single(shelf.Items).Name);
+    }
+
+    [Fact]
+    public async Task Is_bounded()
+    {
+        var paths = Enumerable.Range(0, 150).Select(i => $@"C:\{i}").ToArray();
+        _shell.Add(paths);
+        var shelf = NewService();
+        Assert.Equal(ShelfService.MaxItems, await shelf.AddAsync(paths));
+        Assert.Equal(0, await shelf.AddAsync([@"C:\149"]));
+    }
+
+    [Fact]
+    public async Task Dead_share_times_out_once_and_does_not_pile_up_probes()
+    {
+        var remote = Enumerable.Range(0, 20).Select(i => $@"\\nas\data\{i}").ToArray();
+        _shell.Add([.. remote, @"C:\local"]);
+        _shell.Network.Reset();
+        var shelf = NewService();
+        var watch = Stopwatch.StartNew();
+        Assert.Equal(21, await shelf.AddAsync([.. remote, @"C:\local"]));
+        await shelf.RefreshStatusAsync();
+        await shelf.RefreshStatusAsync();
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), watch.Elapsed.ToString());
+        Assert.Equal(1 + 3, _shell.Calls); // one stuck remote probe, three local ones
+        Assert.All(shelf.Items.Where(i => i.IsNetworkPath), i => Assert.Equal(ShelfItemStatus.Inaccessible, i.Status));
+        Assert.Equal(ShelfItemStatus.Available, shelf.Items.Single(i => !i.IsNetworkPath).Status);
+
+        _shell.Network.Set();
+        await Eventually.True(() =>
+        {
+            shelf.RefreshStatusAsync().Wait();
+            return shelf.Items.All(i => i.Status == ShelfItemStatus.Available);
+        });
+    }
+
+    [Fact]
+    public async Task Refresh_marks_missing_items_and_only_signals_changes()
+    {
+        _shell.Add(@"C:\a.txt");
+        var shelf = NewService();
+        await shelf.AddAsync([@"C:\a.txt"]);
+        var changes = 0;
+        shelf.Changed += () => changes++;
+        await shelf.RefreshStatusAsync();
+        Assert.Equal(0, changes);
+        _shell.Files.Clear();
+        await shelf.RefreshStatusAsync();
+        Assert.Equal(1, changes);
+        Assert.Equal(ShelfItemStatus.Missing, shelf.Items[0].Status);
+        Assert.Equal(5, shelf.Items[0].SizeBytes);
+    }
+
+    [Fact]
+    public async Task Persists_only_when_enabled()
+    {
+        _shell.Add(@"C:\a.txt", @"C:\b.txt");
+        var shelf = NewService();
+        await shelf.AddAsync([@"C:\a.txt"]);
+        shelf.Dispose();
+        Assert.Empty(NewService().Items);
+
+        shelf = NewService();
+        await shelf.AddAsync([@"C:\a.txt"]);
+        _settings.Update(s => s with { ShelfPersistent = true });
+        await shelf.AddAsync([@"C:\b.txt"]);
+        shelf.Dispose();
+        var restored = NewService();
+        await Eventually.True(() => restored.Items.Count == 2);
+        Assert.All(restored.Items, i => Assert.Equal(ShelfItemStatus.Unchecked, i.Status));
+
+        _settings.Update(s => s with { ShelfPersistent = false });
+        restored.Dispose();
+        _settings.Update(s => s with { ShelfPersistent = true });
+        var empty = NewService();
+        await Task.Delay(100);
+        Assert.Empty(empty.Items);
+    }
+}
