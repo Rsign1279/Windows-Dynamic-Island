@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\w\compr2r\spike.csproj (in 21.3 sec).
+  spike -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\w\compr2r\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\spike.dll
+  spike -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\pub\compr2r\

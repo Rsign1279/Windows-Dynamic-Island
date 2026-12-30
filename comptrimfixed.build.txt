@@ -1,0 +1,7 @@
+  Determining projects to restore...
+  Restored D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\w\comptrimfixed\spike.csproj (in 971 ms).
+  spike -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\w\comptrimfixed\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\spike.dll
+  Optimizing assemblies for size. This process might take a while.
+C:\Users\runneradmin\.nuget\packages\microsoft.windows.sdk.net.ref\10.0.26100.57\lib\net8.0\Microsoft.Windows.SDK.NET.dll : warning IL2104: Assembly 'Microsoft.Windows.SDK.NET' produced trim warnings. For more information see https://aka.ms/il2104 [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\w\comptrimfixed\spike.csproj]
+C:\Users\runneradmin\.nuget\packages\microsoft.windows.sdk.net.ref\10.0.26100.57\lib\net8.0\WinRT.Runtime.dll : warning IL2104: Assembly 'WinRT.Runtime' produced trim warnings. For more information see https://aka.ms/il2104 [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\w\comptrimfixed\spike.csproj]
+  spike -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\pub\comptrimfixed\
