@@ -71,9 +71,28 @@ the agent's decision format and exits. Anything other than a click resolves to `
 
 ## Activity scheduling
 
-<!-- Placeholder. Owned by the orchestrator; the rules must match ActivityPriority and the scheduler tests. -->
+`ActivityBridge` turns service events into activities; `ActivityScheduler` decides which one is on the island. Views and
+services never decide this themselves. Both are platform-neutral and unit-tested.
 
-*To be written together with the scheduler.*
+| Priority | Activity | Shown as | Lifetime |
+|---|---|---|---|
+| UserInteraction | A panel the user opened, or a drag in progress | Expanded, or the drop target | Until closed |
+| Approval | An agent waits for permission | Peek card | Until answered or expired |
+| Failure | An agent failed or is blocked | Peek | 8 s |
+| Question | An agent waits for input | Peek | 8 s |
+| UsageWarning | A usage threshold was crossed | Peek | 8 s |
+| Completion | Tasks finished, short messages | Peek | 4 to 5 s |
+| Ambient | Music, working agents | Compact | While it lasts |
+
+- **Interruption.** Higher priority replaces lower. Equal priority: the newest wins, except approvals, which are answered in
+  order so that a new request can never swap the one being read.
+- **User sessions are never interrupted.** Anything that arrives while a panel is open appears as a satellite pill or waits.
+- **Queuing.** A transient's lifetime runs only while it is on screen and not hovered, so nothing expires unseen. At most 12
+  wait; beyond that the least important, oldest one is dropped. Tasks that finish together become one message.
+- **Restoration.** When the primary ends, the next live activity returns by itself. Ending a drag returns to the panel it covered.
+- **Dismissal.** Dismissing an ongoing activity turns it into a satellite; it comes back only if its priority rises.
+- **Quiet mode and fullscreen** filter what is shown and never discard ongoing work. A withheld approval stays visible as a
+  satellite in quiet mode, and in fullscreen it is shown unless the user chose to hide everything.
 
 ## Storage and privacy
 

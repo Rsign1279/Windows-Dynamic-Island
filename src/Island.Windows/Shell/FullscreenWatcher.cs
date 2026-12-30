@@ -28,6 +28,8 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
     }
 
     public event Action<bool>? Changed;
+    /// <summary>Another application came to the front. Some topmost windows push others down when they do.</summary>
+    public event Action? ForegroundChanged;
 
     [UnmanagedCallersOnly]
     private static void OnEvent(nint hook, uint evt, nint hwnd, int obj, int child, uint thread, uint time)
@@ -44,6 +46,7 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
         if (Win32.GetWindowThreadProcessId(Win32.GetForegroundWindow(), out var pid) != 0 && pid != Environment.ProcessId)
             _locationHook = SetWinEventHook(LocationChange, LocationChange, 0, &OnEvent, pid, 0, 0);
         Evaluate();
+        ForegroundChanged?.Invoke();
     }
 
     public void Evaluate()
