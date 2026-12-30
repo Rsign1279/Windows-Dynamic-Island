@@ -1,0 +1,25 @@
+name: spike
+on: { push: { branches: ['spike/**'] } }
+jobs:
+  run:
+    strategy: { fail-fast: false, matrix: { include: [ {os: windows-2025, p: x64}, {os: windows-11-arm, p: ARM64} ] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet build spikes/overlay -c Release -p:Platform=${{ matrix.p }} -p:RuntimeIdentifier=win-${{ matrix.p }} -o out
+      - shell: powershell
+        run: |
+          mkdir shots | Out-Null
+          Get-ComputerInfo OsName,OsVersion,OsBuildNumber | Out-File shots/os.txt
+          $f = New-Object -ComObject Shell.Application; $f.MinimizeAll()
+          $p = Start-Process out/spike.exe -WorkingDirectory out -PassThru
+          foreach($i in 1..12){ Start-Sleep 1; ./spikes/overlay/shot.ps1 "$pwd/shots/s$i.png" }
+          "exited=$($p.HasExited) ws=$([int]((Get-Process -Id $p.Id -EA 0).WorkingSet64/1MB))MB" | Out-File shots/proc.txt
+          if(Test-Path out/spike.log){ copy out/spike.log shots/ }
+          Get-WinEvent -LogName Application -MaxEvents 8 -EA 0 | fl TimeCreated,ProviderName,Message | Out-File shots/events.txt
+          type shots/os.txt,shots/proc.txt,shots/spike.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.os }}', path: shots }
