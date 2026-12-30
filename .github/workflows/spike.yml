@@ -1,14 +1,15 @@
 name: spike
 on: { push: { branches: ['spike/**'] } }
+permissions: { contents: write }
 jobs:
   run:
-    strategy: { fail-fast: false, matrix: { include: [ {os: windows-2025, p: x64}, {os: windows-11-arm, p: ARM64} ] } }
+    strategy: { fail-fast: false, matrix: { include: [ {os: windows-2025, p: x64, rid: win-x64}, {os: windows-11-arm, p: ARM64, rid: win-arm64} ] } }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
-      - run: dotnet build spikes/overlay -c Release -p:Platform=${{ matrix.p }} -p:RuntimeIdentifier=win-${{ matrix.p }} -o out
+      - run: dotnet build spikes/overlay -c Release -p:Platform=${{ matrix.p }} -p:RuntimeIdentifier=${{ matrix.rid }} -o out 2>&1 | Tee-Object build.log
       - shell: powershell
         run: |
           mkdir shots | Out-Null
@@ -20,6 +21,11 @@ jobs:
           if(Test-Path out/spike.log){ copy out/spike.log shots/ }
           Get-WinEvent -LogName Application -MaxEvents 8 -EA 0 | fl TimeCreated,ProviderName,Message | Out-File shots/events.txt
           type shots/os.txt,shots/proc.txt,shots/spike.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'shots-${{ matrix.os }}', path: shots }
+      - if: always()
+        shell: bash
+        run: |
+          mkdir -p shots; cp build.log shots/ || true
+          B=ci-evidence/spike-${{ matrix.os }}
+          cd shots && git init -q && git checkout -q -b e && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Evidence for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" e:refs/heads/$B
