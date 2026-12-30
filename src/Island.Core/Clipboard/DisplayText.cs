@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Island.Core.Platform;
+namespace Island.Core.Clipboard;
 
 /// <summary>Makes untrusted text safe to show on one line.</summary>
 public static class DisplayText
