@@ -9,15 +9,16 @@ using Island.Core.Platform;
 using Island.Core.Settings;
 using Island.Core.Shelf;
 using Island.Windows.Shell;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.ApplicationModel.DataTransfer;
-using Windows.System;
 using Color = Windows.UI.Color;
-using Size = Windows.Foundation.Size;
+using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
+using DispatcherQueuePriority = Microsoft.UI.Dispatching.DispatcherQueuePriority;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace Island.App.Shell;
 
@@ -134,7 +135,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             {
                 if (next != _view || previous.Size != p.Size) next.ApplySize(p.Size);
                 next.Bind(p.Primary!);
-                if (next is Views.Shelf.ShelfView shelf) shelf.SetDropState(_dragCount > 0, _dragCount);
+                if (next is IDropTarget shelf) shelf.SetDropState(_dragCount > 0, _dragCount);
             }
             if (next != _view)
             {
@@ -395,7 +396,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             if (_dragCount > 0 && count > 0)
             {
                 _dragCount = count;
-                if (_view is Views.Shelf.ShelfView shelf) shelf.SetDropState(true, count);
+                if (_view is IDropTarget shelf) shelf.SetDropState(true, count);
             }
         }
         catch (Exception ex) { _log.Error("shell", "reading dragged items failed", ex); }
@@ -430,7 +431,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     {
         if (_dragCount == 0) return;
         _dragCount = 0;
-        if (_view is Views.Shelf.ShelfView shelf) shelf.SetDropState(false, 0);
+        if (_view is IDropTarget shelf) shelf.SetDropState(false, 0);
         _scheduler.EndDrag(dropped);
     }
 

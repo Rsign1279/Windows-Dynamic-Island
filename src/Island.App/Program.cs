@@ -20,6 +20,13 @@ public static class Program
         {
             if (args.Contains("--quit")) return Instance.RequestQuit(TimeSpan.FromSeconds(10)) ? 0 : 1;
             if (args.Contains("--uninstall-integrations")) return Composition.UninstallIntegrations() ? 0 : 1;
+            if (args.Contains("--reset"))
+            {
+                if (!Instance.RequestQuit(TimeSpan.FromSeconds(10)) || !Composition.Reset()) return 1;
+                Instance.Dispose(); // the clean instance must be the first one
+                using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false });
+                return 0;
+            }
             if (!Instance.IsFirst)
             {
                 Instance.SignalOpen();

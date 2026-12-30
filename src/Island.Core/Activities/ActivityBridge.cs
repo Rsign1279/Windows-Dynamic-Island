@@ -126,10 +126,7 @@ public sealed class ActivityBridge : IDisposable
 
     private void OnThreshold(UsageSnapshot snapshot, UsageMetric metric, int threshold)
     {
-        if (!_settings.Current.NotifyUsage) return;
-        var used = metric.UsedPercent is { } p ? $"{Math.Floor(p)}% used" : $"Over {threshold}%";
-        _scheduler.Post(new($"usage:{snapshot.ProviderId}:{metric.Id}", ActivityKind.Notification, ActivityPriority.UsageWarning, IslandSize.Peek,
-            $"{snapshot.DisplayName}: {used}", metric.Label, TimeSpan.FromSeconds(8), snapshot));
+        if (_settings.Current.NotifyUsage) _scheduler.Post(UsageFormat.Warning(snapshot, metric, _time.GetUtcNow()));
     }
 
     public void Dispose()
