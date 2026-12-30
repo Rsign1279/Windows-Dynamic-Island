@@ -29,6 +29,7 @@ using Island.Windows.Launcher;
 using Island.Windows.Media;
 using Island.Windows.Shelf;
 using Island.Windows.Shell;
+using ActivityKind = Island.Core.Activities.ActivityKind;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 
 namespace Island.App;
