@@ -53,6 +53,20 @@ internal static partial class Desktop
         }
     }
 
+    [LibraryImport("user32.dll", EntryPoint = "PostMessageW")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool PostMessage(nint h, uint m, nint w, nint l);
+    public static void CloseWindow(nint h) => PostMessage(h, 0x10, 0, 0);
+
+    /// <summary>The clipboard needs an STA thread.</summary>
+    private static T Sta<T>(Func<T> f)
+    {
+        T result = default!; Exception? error = null;
+        var t = new Thread(() => { try { result = f(); } catch (Exception e) { error = e; } });
+        t.SetApartmentState(ApartmentState.STA); t.Start(); t.Join();
+        return error is null ? result : throw error;
+    }
+    public static void SetClipboard(string text) => Sta(() => { System.Windows.Forms.Clipboard.SetText(text); return 0; });
+    public static string GetClipboard() => Sta(System.Windows.Forms.Clipboard.GetText);
+
     public static nint WindowAt(int x, int y) => GetAncestor(WindowFromPoint(new() { X = x, Y = y }), 2);
 
     /// <summary>The island's visible bounds on screen: its window region, which follows the black shape.</summary>
