@@ -6,7 +6,7 @@ updates:
     groups:
       windows-app-sdk: { patterns: ['Microsoft.WindowsAppSDK*'] }
       tests: { patterns: ['xunit*', 'Microsoft.NET.Test.Sdk'] }
-  - package-ecosystem: dotnet-sdk   # global.json; also run tools/typecheck.sh to refresh the lock files
+  - package-ecosystem: dotnet-sdk   # global.json
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: github-actions

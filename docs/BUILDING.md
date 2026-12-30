@@ -3,7 +3,8 @@
 ## Requirements
 
 - Windows 11 (build 22000 or later) to build, run and package. Linux and macOS can type-check everything and run the Core tests.
-- The .NET SDK version in `global.json`, exactly. It decides which .NET runtime ships inside the app and is part of the lock files.
+- A .NET SDK of the feature band in `global.json` (10.0.1xx, that patch or later). It decides which .NET runtime ships
+  inside the app.
 - For `build/publish.ps1`: PowerShell 7, and Visual Studio or its Build Tools with "Desktop development with C++" for the
   architecture you build, because `island-hook.exe` is compiled to native code.
 - For the installer: [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 or later.
@@ -17,8 +18,8 @@
 | Check on Linux or macOS | `tools/typecheck.sh` |
 | Audit dependencies | `dotnet restore Island.slnx`, then `build/audit.sh` |
 
-Package versions are in `Directory.Packages.props`, and every project has a `packages.lock.json`. CI refuses to restore anything
-else, so commit the lock files that a restore changes after you update a package or the SDK.
+Package versions are in `Directory.Packages.props`, and `packages.lock.json` files record what may be restored. CI refuses
+anything else, so commit the lock files that a restore changes after you update a package or the SDK.
 
 ## Packages
 
