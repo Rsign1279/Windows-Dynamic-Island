@@ -62,40 +62,29 @@ public readonly record struct Spring
         return (slow + fast, (w - a) * slow - (w + a) * fast);
     }
 
-    /// <summary>Seconds after which the displacement stays within <paramref name="tolerance"/>.</summary>
+    /// <summary>Seconds after which the displacement stays within <paramref name="tolerance"/>. An upper bound, tight for the presets.</summary>
     public double SettleSeconds(double displacement, double velocity, double tolerance)
     {
         tolerance = Math.Max(tolerance, 1e-9);
-        double a = Decay, w = Split, d = Math.Abs(displacement), b = velocity + a * displacement;
-        if (IsUnderdamped)
-        {
-            var amplitude = Math.Sqrt(d * d + b / w * (b / w));
-            return amplitude <= tolerance ? 0 : Math.Log(amplitude / tolerance) / a;
-        }
+        var (min, max) = Range(displacement, velocity);
+        if (min >= -tolerance && max <= tolerance) return 0;
+        double w = Split, d = Math.Abs(displacement), b = Math.Abs(velocity + Decay * displacement);
 
-        // The bound falls monotonically after its peak, which only the critical case can have at t > 0.
-        b = Math.Abs(b);
-        double low = 0;
-        Func<double, double> bound;
-        if (IsCritical)
-        {
-            bound = t => (d + b * t) * Math.Exp(-a * t);
-            if (b > a * d) low = 1 / a - d / b;
-        }
-        else
-        {
-            double slow = Math.Abs(displacement + (velocity + a * displacement) / w) / 2, fast = Math.Abs(displacement - (velocity + a * displacement) / w) / 2;
-            bound = t => slow * Math.Exp((w - a) * t) + fast * Math.Exp(-(w + a) * t);
-        }
-        if (bound(low) <= tolerance) return 0;
-        var high = low + 1 / a;
-        while (bound(high) > tolerance && high < 1e6) high = low + (high - low) * 2;
+        // Near critical damping the sine amplitude b/w explodes, but |sin(wt)/w| <= t always holds; use the better bound.
+        var amplitude = Math.Sqrt(d * d + b / w * (b / w));
+        var oscillating = IsUnderdamped ? Math.Log(amplitude / tolerance) / Decay : double.PositiveInfinity;
+
+        var rate = DampingRatio > 1 ? Decay - w : Decay;
+        double Bound(double t) => (d + b * t) * Math.Exp(-rate * t);
+        var low = b > rate * d ? 1 / rate - d / b : 0; // where the bound peaks
+        var high = low + 1 / rate;
+        while (Bound(high) > tolerance && high < 1e6) high = low + (high - low) * 2;
         for (var i = 0; i < 40; i++)
         {
             var mid = (low + high) / 2;
-            if (bound(mid) > tolerance) low = mid; else high = mid;
+            if (Bound(mid) > tolerance) low = mid; else high = mid;
         }
-        return high;
+        return Math.Min(high, oscillating);
     }
 
     /// <summary>Lowest and highest displacement reached from now on, including the start and the target.</summary>
