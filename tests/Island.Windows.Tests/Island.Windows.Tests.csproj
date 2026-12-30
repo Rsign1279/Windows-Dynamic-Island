@@ -10,5 +10,11 @@
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/Island.Windows/Island.Windows.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="../Island.Core.Tests/Agents/HookProcess.cs" Link="Agents/HookProcess.cs" /></ItemGroup>
+  <!-- The hook tests start the real program, so it is built but not referenced. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Island.Hook/Island.Hook.csproj" ReferenceOutputAssembly="false" />
+    <AssemblyMetadata Include="HookFolder" Value="$(MSBuildThisFileDirectory)../../src/Island.Hook/bin/$(Configuration)/net10.0" />
+  </ItemGroup>
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
 </Project>
