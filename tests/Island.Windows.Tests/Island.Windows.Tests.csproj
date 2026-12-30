@@ -10,5 +10,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/Island.Windows/Island.Windows.csproj" /></ItemGroup>
+  <!-- Started as a separate process, so that media sessions are tested across processes as in real use. -->
+  <ItemGroup><ProjectReference Include="../Island.TestMediaPlayer/Island.TestMediaPlayer.csproj" /></ItemGroup>
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
 </Project>
