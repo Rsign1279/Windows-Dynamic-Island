@@ -77,7 +77,9 @@ jobs:
           Get-ChildItem artifacts/package | ForEach-Object { '::notice title=Package::{0}: {1:n1} MB' -f $_.Name, ($_.Length / 1MB) }
       - name: End-to-end test
         if: ${{ hashFiles('tests/e2e/run.ps1') != '' }}
-        run: tests/e2e/run.ps1
+        env:
+          ISLAND_EXE: ${{ github.workspace }}\artifacts\publish\${{ matrix.platform }}\Island.exe
+        run: tests/e2e/run.ps1   # leaves its evidence in artifacts/e2e
       - name: Install, upgrade and uninstall
         run: |
           installer/test.ps1 -Setup (Get-Item artifacts/package/*-setup.exe).FullName -Published "$PWD/artifacts/publish/${{ matrix.platform }}" -RequireLaunch:(Test-Path tests/e2e/run.ps1)
@@ -92,4 +94,5 @@ jobs:
           name: test-results-${{ matrix.platform }}
           path: |
             artifacts/tests/
+            artifacts/e2e/
             artifacts/installer-logs/

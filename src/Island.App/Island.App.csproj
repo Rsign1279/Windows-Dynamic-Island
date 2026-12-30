@@ -21,7 +21,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
   </PropertyGroup>
-  <!-- All of WinRT, of which Island calls a sliver: precompiling it adds 32 MB for no measurable gain. -->
+  <!-- All of WinRT, of which Island calls a sliver. Precompiling it as well starts the app 10 to 30 ms sooner, but costs
+       31 MB on disk and 5 MB of private memory. -->
   <ItemGroup><PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" /></ItemGroup>
   <ItemGroup><PackageReference Include="Microsoft.WindowsAppSDK.WinUI" /></ItemGroup>
   <ItemGroup>
