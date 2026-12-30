@@ -13,6 +13,9 @@
     <WindowsPackageType>None</WindowsPackageType>
     <SelfContained>true</SelfContained>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Without this `dotnet publish` leaves out Island.pri, and WinUI cannot load its own control styles. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <PublishReadyToRun>true</PublishReadyToRun>
     <DisableXamlGeneratedMain>true</DisableXamlGeneratedMain>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>

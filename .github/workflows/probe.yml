@@ -13,6 +13,7 @@ jobs:
       - shell: pwsh
         run: |
           mkdir ev | Out-Null
+          '{ "sdk": { "version": "10.0.116", "rollForward": "disable" } }' | Set-Content global.json
           (New-Object -ComObject Shell.Application).MinimizeAll()
           $meta = '<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />'
           $comp = '<PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />'
@@ -24,7 +25,7 @@ jobs:
             $d = "w/$v"; mkdir $d -Force | Out-Null; Copy-Item spikes/overlay/* $d
             $src.Replace($meta, $variants[$v][0]) | Set-Content "$d/spike.csproj"
             $out = "$pwd/pub/$v"
-            dotnet publish "$d/spike.csproj" -c Release "-p:Platform=${{ matrix.p }}" "-p:RuntimeIdentifier=${{ matrix.rid }}" -p:DebugType=none @($variants[$v][1]) -o $out 2>&1 | Out-File "ev/$v.build.txt" -Encoding utf8
+            dotnet publish "$d/spike.csproj" -c Release "-p:Platform=${{ matrix.p }}" "-p:RuntimeIdentifier=${{ matrix.rid }}" -p:DebugType=none -p:EnableMsixTooling=true @($variants[$v][1]) -o $out 2>&1 | Out-File "ev/$v.build.txt" -Encoding utf8
             $f = Get-ChildItem $out -Recurse -File
             $f | Sort-Object Length -Descending | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName.Substring($out.Length+1) } | Out-File "ev/$v.files.txt" -Encoding utf8
             Compress-Archive "$out/*" "pub/$v.zip"
@@ -36,6 +37,7 @@ jobs:
               if ($n -eq 4) { ./spikes/overlay/shot.ps1 "$pwd/ev/$v.png" }
               $p.Refresh()
               if ($p.HasExited) { $line += " run$n=EXITED($($p.ExitCode))"; continue }
+              if (-not (Select-String ' shown' "$out/spike.log" -Quiet)) { $line += " run$n=NOTSHOWN"; $p.Kill(); continue }
               $t0 = $p.StartTime; $l = Get-Content "$out/spike.log"
               $shown = [datetime]::Parse((($l | Select-String ' shown')[0].Line -split ' ')[0])
               $line += " run$n=$([int]($shown-$t0).TotalMilliseconds)ms/ws$([int]($p.WorkingSet64/1MB))/priv$([int]($p.PrivateMemorySize64/1MB))"
@@ -50,6 +52,50 @@ jobs:
         shell: bash
         run: |
           B=ci-evidence/probe-${{ matrix.os }}
+          cd ev && git init -q && git checkout -q -b e && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Evidence for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" e:refs/heads/$B
+  installer:
+    strategy: { fail-fast: false, matrix: { include: [ {os: windows-2025, p: x64}, {os: windows-11-arm, p: ARM64} ] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with: { global-json-file: global.json }
+      - name: Exercise the scripts with a stand-in app that honours the installer contract, and a throwaway certificate
+        shell: pwsh
+        run: |
+          @'
+          namespace Island.App;
+          public static class Program {
+            [STAThread] public static int Main(string[] a) {
+              using var quit = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\StandInQuit");
+              if (a.Contains("--quit")) { quit.Set(); return 0; }
+              if (a.Contains("--uninstall-integrations")) return 0;
+              using var m = new Mutex(true, @"Local\IslandApp", out var first);
+              if (first) quit.WaitOne();
+              return 0;
+            }
+          }
+          '@ | Set-Content src/Island.App/Program.cs
+          mkdir ev | Out-Null
+          $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject CN=Throwaway -CertStoreLocation Cert:\CurrentUser\My
+          $env:SIGNING_CERTIFICATE_PASSWORD = 'throwaway'
+          $env:SIGNING_CERTIFICATE = [Convert]::ToBase64String($c.Export('Pfx', 'throwaway'))
+          $global:PSNativeCommandUseErrorActionPreference = $false
+          pwsh -NoProfile -c 'build/publish.ps1 -Platform ${{ matrix.p }} *>&1; exit $LASTEXITCODE' | Out-File ev/publish.txt
+          pwsh -NoProfile -c 'build/package.ps1 -Platform ${{ matrix.p }} -Sign *>&1; exit $LASTEXITCODE' | Out-File ev/package.txt
+          $s = (Get-Item artifacts/package/*-setup.exe).FullName
+          Get-AuthenticodeSignature $s, artifacts/publish/${{ matrix.p }}/Island.exe, artifacts/publish/${{ matrix.p }}/Microsoft.ui.xaml.dll | Format-List Path, Status, StatusMessage, SignerCertificate, TimeStamperCertificate | Out-File ev/signatures.txt
+          Get-ChildItem artifacts/publish -Recurse -File | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName } | Out-File ev/files.txt
+          pwsh -NoProfile -c "installer/test.ps1 -Setup '$s' -Published '$pwd/artifacts/publish/${{ matrix.p }}' -RequireLaunch *>&1; exit `$LASTEXITCODE" | Tee-Object ev/test.txt
+          $code = $LASTEXITCODE
+          Copy-Item artifacts/installer-logs/* ev -EA 0
+          exit $code
+      - if: always()
+        shell: bash
+        run: |
+          B=ci-evidence/installer-${{ matrix.os }}
           cd ev && git init -q && git checkout -q -b e && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Evidence for ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" e:refs/heads/$B
