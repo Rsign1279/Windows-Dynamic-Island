@@ -94,7 +94,7 @@ public class ActivityBridgeTests
     [Fact]
     public void Usage_warning_never_rounds_up_and_respects_the_setting()
     {
-        _usage.Cross(99.9); Assert.Equal("Claude Code: 99% used", Primary!.Title);
+        _usage.Cross(99.9); Assert.Equal("Claude Code at 99%", Primary!.Title);
         _time.Advance(TimeSpan.FromSeconds(9)); _settings.Update(s => s with { NotifyUsage = false });
         _usage.Cross(95); Assert.Null(Primary);
     }
