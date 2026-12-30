@@ -6,5 +6,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Island.Core/Island.Core.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="../Island.Hook/ProcessTree.cs" Link="Agents/ProcessTree.cs" /></ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="Island.Windows.Tests" /></ItemGroup>
 </Project>
