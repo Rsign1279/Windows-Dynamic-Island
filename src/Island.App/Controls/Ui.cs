@@ -2,6 +2,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
+using Windows.Foundation;
 using Windows.UI;
 using Windows.UI.Text;
 
@@ -30,6 +32,7 @@ public static class Ui
         var icon = new FontIcon
         {
             Glyph = glyph, FontSize = size, FontFamily = Tokens.IconFont,
+            IsTextScaleFactorEnabled = false, // icons sit in fixed-size hit targets
             Foreground = Tokens.Brush(color ?? Tokens.TextPrimary),
         };
         AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
@@ -53,31 +56,163 @@ public static class Ui
         var button = new Button
         {
             Content = Text(label, Tokens.TextBody, foreground, Tokens.Semibold),
-            Height = Tokens.ControlHeight,
+            MinHeight = Tokens.ControlHeight, // grows with the Windows text size
             HorizontalAlignment = HorizontalAlignment.Stretch,
             CornerRadius = new CornerRadius(Tokens.InnerRadius),
         };
         Style(button, Tokens.Fill);
+        button.Padding = new Thickness(Tokens.S3, Tokens.S1, Tokens.S3, Tokens.S1);
         AutomationProperties.SetName(button, label);
         button.Click += (_, _) => onClick();
         return button;
     }
 
-    /// <summary>Flat, borderless button with the token hover and pressed fills.</summary>
+    /// <summary>Flat button with the token hover and pressed fills, the shared focus ring and a visible disabled state.</summary>
     public static void Style(Button b, Color rest)
     {
         b.Padding = new Thickness(0);
-        b.BorderThickness = new Thickness(0);
+        b.BorderThickness = new Thickness(rest.A == 0 ? 0 : Tokens.ControlOutlineThickness);
+        b.BorderBrush = Tokens.Brush(Tokens.Outline);
         b.Background = Tokens.Brush(rest);
-        void Set(string key, Color c) => b.Resources[key] = Tokens.Brush(c);
-        Set("ButtonBackground", rest);
-        Set("ButtonBackgroundPointerOver", Tokens.FillHover);
-        Set("ButtonBackgroundPressed", Tokens.FillPressed);
-        Set("ButtonBackgroundDisabled", rest);
-        Set("ButtonForegroundPointerOver", Tokens.TextPrimary);
-        Set("ButtonForegroundPressed", Tokens.TextPrimary);
-        Set("ButtonForegroundDisabled", Tokens.Track);
+        Override(b,
+            ("ButtonBackground", rest),
+            ("ButtonBackgroundPointerOver", Tokens.FillHover),
+            ("ButtonBackgroundPressed", Tokens.FillPressed),
+            ("ButtonBackgroundDisabled", rest),
+            ("ButtonBorderBrushPointerOver", Tokens.Outline),
+            ("ButtonBorderBrushPressed", Tokens.Outline),
+            ("ButtonBorderBrushDisabled", Tokens.Outline),
+            ("ButtonForegroundPointerOver", Tokens.TextPrimary),
+            ("ButtonForegroundPressed", Tokens.TextPrimary),
+            ("ButtonForegroundDisabled", Tokens.TextPrimary));
+        FocusRing(b);
+        // The content has its own foreground, which the template's Disabled state does not reach.
+        b.IsEnabledChanged += (_, _) => b.Opacity = b.IsEnabled ? 1 : Tokens.DisabledOpacity;
     }
+
+    /// <summary>
+    /// Overrides brush resources of one control's template (lightweight styling). The key must be a brush in
+    /// WinUI's generic.xaml; a few ToggleSwitch keys are colors, and a wrong type fails when the template loads.
+    /// </summary>
+    public static void Override(FrameworkElement element, params (string Key, Color Color)[] brushes)
+    {
+        foreach (var (key, color) in brushes) element.Resources[key] = Tokens.Brush(color);
+    }
+
+    /// <summary>2-DIP white ring with a black inner line, drawn inside the bounds so that nothing clips it.</summary>
+    public static void FocusRing(FrameworkElement element)
+    {
+        element.FocusVisualPrimaryBrush = Tokens.Brush(Tokens.TextPrimary);
+        element.FocusVisualPrimaryThickness = new Thickness(2);
+        element.FocusVisualSecondaryBrush = Tokens.Brush(Tokens.Surface);
+        element.FocusVisualSecondaryThickness = new Thickness(1);
+        element.FocusVisualMargin = new Thickness(0);
+    }
+
+    /// <summary>Text that may take several lines, for descriptions and errors.</summary>
+    public static TextBlock Paragraph(string? text, Color? color = null, int maxLines = 0)
+    {
+        var block = Text(text, Tokens.TextCaption, color ?? Tokens.TextSecondary);
+        block.TextWrapping = TextWrapping.Wrap;
+        block.MaxLines = maxLines;
+        return block;
+    }
+
+    /// <summary>Text whose digits keep one width, for times, counts and percentages that change in place.</summary>
+    public static TextBlock Number(string? text, double size = Tokens.TextCaption, Color? color = null, FontWeight? weight = null)
+    {
+        var block = Text(text, size, color ?? Tokens.TextSecondary, weight);
+        Typography.SetNumeralAlignment(block, FontNumeralAlignment.Tabular);
+        return block;
+    }
+
+    /// <summary>Title of a group. Screen readers can jump between these.</summary>
+    public static TextBlock SectionHeader(string text)
+    {
+        var block = Text(text, Tokens.TextCaption, Tokens.TextSecondary, Tokens.Semibold);
+        AutomationProperties.SetHeadingLevel(block, AutomationHeadingLevel.Level2);
+        return block;
+    }
+
+    /// <summary>
+    /// Vertical scroller with WinUI's thin overlay bar. Leave 12 DIPs free on the right of the content, and keep the
+    /// viewer 8 DIPs from the right and 16 from the bottom edge of an expanded panel so the corner does not cut the bar.
+    /// </summary>
+    public static ScrollViewer Scroll(FrameworkElement content)
+    {
+        var viewer = new ScrollViewer
+        {
+            Content = content,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            HorizontalScrollMode = ScrollMode.Disabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        var clear = Clear;
+        Override(viewer,
+            ("ScrollBarTrackFill", clear), ("ScrollBarTrackFillPointerOver", clear),
+            ("ScrollBarTrackStroke", clear), ("ScrollBarTrackStrokePointerOver", clear),
+            ("ScrollBarThumbBackground", Tokens.Outline), ("ScrollBarPanningThumbBackground", Tokens.Outline),
+            ("ScrollBarThumbFill", Tokens.Outline), ("ScrollBarThumbFillPointerOver", Tokens.TextTertiary),
+            ("ScrollBarThumbFillPressed", Tokens.TextTertiary));
+        return viewer;
+    }
+
+    /// <summary>Single-line text field. <paramref name="name"/> is the accessible name.</summary>
+    public static TextBox TextField(string name, string placeholder, int maxLength = 260)
+    {
+        var box = new TextBox { PlaceholderText = placeholder, MaxLength = maxLength, IsSpellCheckEnabled = false, IsTextPredictionEnabled = false };
+        StyleField(box, name);
+        return box;
+    }
+
+    /// <summary>Field for a secret. Its content is masked and never leaves the control unless read by the caller.</summary>
+    public static PasswordBox SecretField(string name, string placeholder, int maxLength = 512)
+    {
+        var box = new PasswordBox { PlaceholderText = placeholder, MaxLength = maxLength };
+        StyleField(box, name);
+        return box;
+    }
+
+    private static void StyleField(Control box, string name)
+    {
+        box.FontFamily = Tokens.Font;
+        box.FontSize = Tokens.TextBody;
+        box.MinHeight = Tokens.ControlHeight;
+        box.CornerRadius = new CornerRadius(8);
+        box.HorizontalAlignment = HorizontalAlignment.Stretch;
+        AutomationProperties.SetName(box, name);
+        Override(box,
+            ("TextControlBackground", Tokens.Fill), ("TextControlBackgroundPointerOver", Tokens.FillHover), ("TextControlBackgroundFocused", Tokens.Fill),
+            ("TextControlForeground", Tokens.TextPrimary), ("TextControlForegroundPointerOver", Tokens.TextPrimary), ("TextControlForegroundFocused", Tokens.TextPrimary),
+            ("TextControlPlaceholderForeground", Tokens.TextTertiary), ("TextControlPlaceholderForegroundPointerOver", Tokens.TextTertiary), ("TextControlPlaceholderForegroundFocused", Tokens.TextTertiary),
+            ("TextControlBorderBrush", Tokens.Outline), ("TextControlBorderBrushPointerOver", Tokens.Outline), ("TextControlBorderBrushFocused", Tokens.TextPrimary));
+        box.Resources["TextControlBorderThemeThickness"] = new Thickness(1);
+        box.Resources["TextControlBorderThemeThicknessFocused"] = new Thickness(2);
+    }
+
+    /// <summary>
+    /// Has a screen reader read the text without moving focus, once it is on screen. WinUI gives panels no automation
+    /// peer, so this only works on text blocks and controls.
+    /// </summary>
+    public static void Announce(TextBlock text)
+    {
+        AutomationProperties.SetLiveSetting(text, AutomationLiveSetting.Polite);
+        FrameworkElementAutomationPeer.CreatePeerForElement(text)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+    }
+
+    /// <summary>Size the text will take, including the Windows text size setting. For views that size themselves to a message.</summary>
+    public static Size MeasureText(string text, double size, FontWeight weight, double maxWidth = double.PositiveInfinity, int maxLines = 1)
+    {
+        var probe = Text(text, size, weight: weight);
+        probe.TextWrapping = maxLines == 1 ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        probe.MaxLines = maxLines;
+        probe.Measure(new Size(maxWidth, double.PositiveInfinity));
+        return probe.DesiredSize;
+    }
+
+    /// <summary>The Windows "text size" setting, 1 to 2.25. Text blocks apply it themselves; fixed layouts must allow for it.</summary>
+    public static double TextScale => new Windows.UI.ViewManagement.UISettings().TextScaleFactor;
 
     public static T At<T>(this T element, int row = 0, int column = 0, int columnSpan = 1) where T : FrameworkElement
     {
