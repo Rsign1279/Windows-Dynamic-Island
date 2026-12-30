@@ -6,5 +6,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Island.Core.Tests/Island.Core.Tests.csproj" /><Project Path="tests/Island.Windows.Tests/Island.Windows.Tests.csproj" />
+    <Project Path="tests/Island.TestMediaPlayer/Island.TestMediaPlayer.csproj" />
   </Folder>
 </Solution>
