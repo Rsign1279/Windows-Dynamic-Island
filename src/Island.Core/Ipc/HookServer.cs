@@ -1,0 +1,129 @@
+using System.IO.Pipes;
+using Island.Core.Platform;
+
+namespace Island.Core.Ipc;
+
+/// <summary>Accepts connections from island-hook.</summary>
+/// <param name="createPipe">
+/// Creates a pipe instance, and with it decides who may connect. The argument is true for the first instance,
+/// which must fail when the name is already taken.
+/// </param>
+/// <param name="handle">
+/// Handles a message. The token is canceled when the hook process goes away. The verdict is only sent for permissions.
+/// </param>
+public sealed class HookServer(
+    Func<bool, NamedPipeServerStream> createPipe,
+    Func<HookMessage, CancellationToken, Task<HookVerdict>> handle,
+    ILog log) : IAsyncDisposable
+{
+    /// <summary>Instances waiting at any time, so that hooks which start together all find one.</summary>
+    private const int Listeners = 4;
+    private const int MaxConnections = 64;
+    private static readonly TimeSpan IoTimeout = TimeSpan.FromSeconds(2);
+
+    private readonly CancellationTokenSource _stop = new();
+    private readonly SemaphoreSlim _slots = new(MaxConnections);
+    private Task _loops = Task.CompletedTask;
+
+    /// <summary>False when the pipe could not be created, for example because another program holds its name.</summary>
+    public bool Start()
+    {
+        NamedPipeServerStream first;
+        try { first = createPipe(true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log.Error("agents", "The agent pipe could not be created; agent integrations are off", e);
+            return false;
+        }
+        _loops = Task.WhenAll(Enumerable.Range(0, Listeners).Select(i => AcceptAsync(i == 0 ? first : null, _stop.Token)));
+        return true;
+    }
+
+    private async Task AcceptAsync(NamedPipeServerStream? pipe, CancellationToken ct)
+    {
+        try
+        {
+            while (true)
+            {
+                await _slots.WaitAsync(ct).ConfigureAwait(false);
+                try
+                {
+                    pipe ??= createPipe(false);
+                    await pipe.WaitForConnectionAsync(ct).ConfigureAwait(false);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    _slots.Release();
+                    // Either the client left before the connection completed, or no instance could be created.
+                    if (pipe is null) await Task.Delay(TimeSpan.FromSeconds(1), ct).ConfigureAwait(false);
+                    else await pipe.DisposeAsync().ConfigureAwait(false);
+                    pipe = null;
+                    continue;
+                }
+                _ = ServeAsync(pipe, ct);
+                pipe = null;
+            }
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            if (pipe is not null) await pipe.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task ServeAsync(NamedPipeServerStream pipe, CancellationToken stop)
+    {
+        try
+        {
+            await using var _ = pipe.ConfigureAwait(false);
+            HookMessage? message;
+            using (var read = CancellationTokenSource.CreateLinkedTokenSource(stop))
+            {
+                read.CancelAfter(IoTimeout);
+                var body = await HookProtocol.ReadFrameAsync(pipe, reply: false, read.Token).ConfigureAwait(false);
+                message = body is null ? null : HookProtocol.Decode(body);
+            }
+            if (message is null)
+            {
+                log.Info("agents", "Ignored a malformed hook message");
+                return;
+            }
+            if (message.Kind != HookKind.Permission)
+            {
+                await handle(message, stop).ConfigureAwait(false);
+                return;
+            }
+
+            using var gone = CancellationTokenSource.CreateLinkedTokenSource(stop);
+            var hangUp = WaitForHangUpAsync(pipe, gone);
+            var verdict = await handle(message, gone.Token).ConfigureAwait(false);
+            if (!gone.IsCancellationRequested)
+            {
+                using var write = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                write.CancelAfter(IoTimeout);
+                await HookProtocol.WriteFrameAsync(pipe, HookProtocol.EncodeReply(verdict), write.Token).ConfigureAwait(false);
+                // Closing first could discard the reply before the hook has read it.
+                await Task.WhenAny(hangUp, Task.Delay(IoTimeout, stop)).ConfigureAwait(false);
+            }
+            await gone.CancelAsync().ConfigureAwait(false);
+            await hangUp.ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { }
+        catch (Exception e) { log.Error("agents", "Handling a hook message failed", e); }
+        finally { _slots.Release(); }
+    }
+
+    /// <summary>A hook sends nothing after its message, so any completed read means that it is gone or misbehaving.</summary>
+    private static async Task WaitForHangUpAsync(Stream pipe, CancellationTokenSource gone)
+    {
+        try { _ = await pipe.ReadAsync(new byte[1], gone.Token).ConfigureAwait(false); }
+        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { }
+        await gone.CancelAsync().ConfigureAwait(false);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _stop.CancelAsync().ConfigureAwait(false);
+        await _loops.ConfigureAwait(false);
+    }
+}

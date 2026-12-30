@@ -11,5 +11,7 @@
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
     <InvariantGlobalization>true</InvariantGlobalization>
     <OptimizationPreference>Size</OptimizationPreference>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <ItemGroup><Compile Include="../Island.Core/Ipc/HookProtocol.cs" Link="HookProtocol.cs" /></ItemGroup>
 </Project>
