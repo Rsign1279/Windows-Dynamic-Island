@@ -1,0 +1,3 @@
+compr2r files=450 MB=241.5 zipMB=76.9 run1=728ms/ws103/priv35 run2=189ms/ws101/priv35 run3=191ms/ws101/priv35 run4=222ms/ws101/priv35
+compr2rx files=450 MB=203.6 zipMB=69.2 run1=720ms/ws105/priv30 run2=240ms/ws105/priv29 run3=218ms/ws105/priv30 run4=221ms/ws105/priv30
+comptrimfixed files=279 MB=97.5 zipMB=35.2 run1=410ms/ws91/priv27 run2=190ms/ws91/priv27 run3=212ms/ws91/priv27 run4=189ms/ws91/priv26
