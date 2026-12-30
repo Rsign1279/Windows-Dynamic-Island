@@ -26,6 +26,7 @@ public partial class App : Application, IXamlMetadataProvider {
     long ex = N.GetWindowLongPtr(h,-20); N.SetWindowLongPtr(h,-20, (nint)(ex | 0x08000000 | 0x80));
     long st = N.GetWindowLongPtr(h,-16); N.SetWindowLongPtr(h,-16,(nint)((st & ~0x00CF0000L) | 0x80000000L));
     int none = unchecked((int)0xFFFFFFFE), sq=1; N.DwmSetWindowAttribute(h,34,ref none,4); N.DwmSetWindowAttribute(h,33,ref sq,4);
+    N.SetWindowSubclass(h, _sub, 1, 0);
     var bb = new N.BB{flags=3,enable=1,rgn=N.CreateRectRgn(-2,-2,-1,-1)}; N.DwmEnableBlurBehindWindow(h, ref bb);
     var area = DisplayArea.Primary.WorkArea; w.AppWindow.MoveAndResize(new((area.Width-700)/2,0,700,400));
     var host = ElementCompositionPreview.GetElementVisual(content); var c = host.Compositor;
@@ -44,6 +45,8 @@ public partial class App : Application, IXamlMetadataProvider {
       Log("expanded wfp-inside="+(N.Root(N.WindowFromPoint(new(){x=area.Width/2,y=100}))==h)+" outside="+(N.Root(N.WindowFromPoint(new(){x=area.Width/2-340,y=100}))==h)+" fg="+(N.GetForegroundWindow()==h));
     }; t.Start();
   }
+  static readonly nint Clr = N.CreateSolidBrush(0);
+  static readonly N.SUB _sub = (h,m,wp,lp,id,d) => { if (m==0x14) { N.GetClientRect(h, out var r); N.FillRect(wp, ref r, Clr); return 1; } return N.DefSubclassProc(h,m,wp,lp); };
   static void Log(string s)=>File.AppendAllText("spike.log",DateTime.Now.ToString("O")+" "+s+"\n");
 }
 class Clear : SystemBackdrop {
@@ -53,6 +56,9 @@ class Clear : SystemBackdrop {
     c ??= new(); t.SystemBackdrop = c.CreateColorBrush(Windows.UI.Color.FromArgb(0,0,0,0)); }
 }
 static class N {
+  public struct RC{public int l,t,r,b;} public delegate nint SUB(nint h,uint m,nint w,nint l,nint id,nint d);
+  [DllImport("comctl32")] public static extern bool SetWindowSubclass(nint h,SUB s,nint id,nint d); [DllImport("comctl32")] public static extern nint DefSubclassProc(nint h,uint m,nint w,nint l);
+  [DllImport("gdi32")] public static extern nint CreateSolidBrush(int c); [DllImport("user32")] public static extern bool GetClientRect(nint h,out RC r); [DllImport("user32")] public static extern int FillRect(nint dc,ref RC r,nint b);
   public struct BB{public int flags; public int enable; public nint rgn; public int tr;} public struct PT{public int x,y;} public struct DQO{public int size,threadType,apartment;}
   [DllImport("user32")] public static extern nint GetWindowLongPtr(nint h,int i); [DllImport("user32")] public static extern nint SetWindowLongPtr(nint h,int i,nint v);
   [DllImport("user32")] public static extern bool ShowWindow(nint h,int c); [DllImport("user32")] public static extern int SetWindowRgn(nint h,nint r,bool b);
