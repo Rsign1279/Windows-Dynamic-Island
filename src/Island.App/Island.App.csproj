@@ -21,6 +21,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
   </PropertyGroup>
+  <!-- All of WinRT, of which Island calls a sliver: precompiling it adds 32 MB for no measurable gain. -->
+  <ItemGroup><PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" /></ItemGroup>
   <ItemGroup><PackageReference Include="Microsoft.WindowsAppSDK.WinUI" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Island.Core/Island.Core.csproj" />
