@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Island</AssemblyName>
+    <TargetFramework>$(WindowsTfm)</TargetFramework>
+    <TargetPlatformMinVersion>$(WindowsMinVersion)</TargetPlatformMinVersion>
+    <Platforms>x64;ARM64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <SelfContained>true</SelfContained>
+    <!-- mt.exe and makepri.exe are Windows binaries; other hosts can only type-check (tools/typecheck.sh). -->
+    <WindowsAppSDKSelfContained Condition="$([MSBuild]::IsOSPlatform(Windows))">true</WindowsAppSDKSelfContained>
+    <DisableXamlGeneratedMain>true</DisableXamlGeneratedMain>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="Microsoft.WindowsAppSDK" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Island.Core/Island.Core.csproj" />
+    <ProjectReference Include="../Island.Windows/Island.Windows.csproj" />
+  </ItemGroup>
+</Project>

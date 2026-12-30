@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows services (WinRT and Win32). No XAML or UI types here. -->
+  <PropertyGroup>
+    <TargetFramework>$(WindowsTfm)</TargetFramework>
+    <TargetPlatformMinVersion>$(WindowsMinVersion)</TargetPlatformMinVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Island.Core/Island.Core.csproj" /></ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="Island.Windows.Tests" /></ItemGroup>
+</Project>
