@@ -12,6 +12,15 @@ public static class AppIdentity
         ["Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"] = ("Media Player", "Microsoft.Media.Player"),
     };
 
+    /// <summary>One app can have several sessions; the first keeps the plain app id.</summary>
+    public static string SessionId(string appId, int ordinal) => ordinal <= 1 ? appId : $"{appId}#{ordinal}";
+
+    public static string AppIdOf(string sessionId)
+    {
+        var hash = sessionId.LastIndexOf('#');
+        return hash > 0 && int.TryParse(sessionId.AsSpan(hash + 1), out _) ? sessionId[..hash] : sessionId;
+    }
+
     /// <summary>A readable name when Windows knows none, e.g. "Spotify.exe" becomes "Spotify".</summary>
     public static string FallbackName(string appId)
     {
@@ -28,7 +37,10 @@ public static class AppIdentity
     public static bool MatchesExecutable(string appId, string executable)
     {
         var expected = Known.TryGetValue(appId, out var known) ? known.Exe : ExecutableName(appId);
-        return expected.Length > 0 && string.Equals(expected, ExecutableName(executable), StringComparison.OrdinalIgnoreCase);
+        var actual = ExecutableName(executable);
+        // Desktop apps often use reverse-domain ids, e.g. com.tidal.TIDAL for TIDAL.exe.
+        return actual.Length > 0 && (string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase)
+            || expected.EndsWith("." + actual, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Only plain ids are used to build a shell path.</summary>

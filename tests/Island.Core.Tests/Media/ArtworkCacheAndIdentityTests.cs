@@ -46,9 +46,20 @@ public class ArtworkCacheAndIdentityTests
     [InlineData("Chrome", "chrome.exe", true)]
     [InlineData("308046B0AF4A39CB", "firefox.exe", true)]
     [InlineData(@"{6D809377-6AF0-444B-8957-A3773F02200E}\VideoLAN\VLC\vlc.exe", "vlc.exe", true)]
+    [InlineData("com.squirrel.TIDAL.TIDAL", "TIDAL.exe", true)]
     [InlineData("Spotify.exe", "SpotifyHelper.exe", false)]
+    [InlineData("NotSpotify", "Spotify.exe", false)]
     [InlineData("", "", false)]
     public void Matches_executables(string id, string exe, bool match) => Assert.Equal(match, AppIdentity.MatchesExecutable(id, exe));
+
+    [Fact]
+    public void Session_ids_round_trip()
+    {
+        Assert.Equal("Chrome", AppIdentity.SessionId("Chrome", 1));
+        foreach (var n in (int[])[1, 2, 12]) Assert.Equal("Chrome", AppIdentity.AppIdOf(AppIdentity.SessionId("Chrome", n)));
+        Assert.Equal("a#b", AppIdentity.AppIdOf("a#b"));
+        Assert.Equal("", AppIdentity.AppIdOf(""));
+    }
 
     [Theory]
     [InlineData("Spotify.exe", true)]
