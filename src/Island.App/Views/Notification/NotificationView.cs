@@ -1,5 +1,6 @@
 using Island.App.Controls;
 using Island.Core.Activities;
+using Island.Core.Agents;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -9,7 +10,7 @@ using Windows.UI;
 
 namespace Island.App.Views.Notification;
 
-/// <summary>A short message with an icon for its severity, which follows from the activity's priority.</summary>
+/// <summary>A short message with an icon for its severity, which follows from the activity.</summary>
 public sealed partial class NotificationView : IslandView
 {
     private const double Icon = 20;
@@ -22,6 +23,8 @@ public sealed partial class NotificationView : IslandView
     private readonly TextBlock _detail = Ui.Paragraph(null, maxLines: DetailLines);
     private readonly StackPanel _text = new() { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
     private string _announced = "";
+    private bool _active, _compact;
+    private Activity? _bound;
     private double _peekHeight = MinPeekHeight, _compactWidth = Tokens.CompactMinWidth;
 
     public NotificationView(AppServices services)
@@ -40,8 +43,6 @@ public sealed partial class NotificationView : IslandView
         Children.Add(_icon);
         Children.Add(_text.At(column: 1));
         ApplySize(IslandSize.Peek);
-        // An element must be in the tree before a screen reader can be told about it.
-        Loaded += (_, _) => Announce();
     }
 
     public override Size PreferredSize(IslandSize size) => size is IslandSize.Compact or IslandSize.Dormant
@@ -50,19 +51,21 @@ public sealed partial class NotificationView : IslandView
 
     public override void ApplySize(IslandSize size)
     {
-        var compact = size is IslandSize.Compact or IslandSize.Dormant;
+        var compact = _compact = size is IslandSize.Compact or IslandSize.Dormant;
         Padding = compact ? new Thickness(Tokens.S2, 0, Tokens.S3, 0) : new Thickness(Tokens.PeekInset + 2, Tokens.S3, Tokens.PeekInset + 2, Tokens.S3);
-        _detail.Visibility = compact || _detail.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ShowDetail();
         _title.MaxLines = compact ? 1 : 2;
     }
 
     public override void Bind(Activity activity)
     {
-        var (glyph, color, severity) = Severity(activity.Priority);
+        if (activity == _bound) return; // the shell binds on every presentation change
+        _bound = activity;
+        var (glyph, color, severity) = Severity(activity);
         _icon.Content = Ui.Icon(glyph, Icon, color);
         _title.Text = activity.Title;
         _detail.Text = activity.Detail ?? "";
-        _detail.Visibility = _detail.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ShowDetail();
         AutomationProperties.SetName(_title, string.Join(". ", new[] { severity, activity.Title, activity.Detail }.Where(s => !string.IsNullOrEmpty(s))));
 
         var title = Ui.MeasureText(activity.Title, Tokens.TextBody, Tokens.Semibold, TextWidth, 2);
@@ -71,25 +74,38 @@ public sealed partial class NotificationView : IslandView
         _compactWidth = Math.Clamp(Math.Ceiling(Ui.MeasureText(activity.Title, Tokens.TextBody, Tokens.Semibold).Width) + Tokens.S2 + Icon + 2 * Tokens.S3,
             Tokens.CompactMinWidth, Tokens.CompactMaxWidth);
         InvalidatePreferredSize();
-        if (IsLoaded) Announce();
+        if (_active) Announce();
     }
+
+    public override void Activate()
+    {
+        _active = true;
+        Announce();
+    }
+
+    public override void Deactivate()
+    {
+        _active = false;
+        _announced = ""; // the same message shown again is news again
+    }
+
+    private void ShowDetail() => _detail.Visibility = _compact || _detail.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
 
     private void Announce()
     {
         var name = AutomationProperties.GetName(_title);
-        if (name.Length == 0 || name == _announced) return;
+        if (name == _announced) return;
         _announced = name;
         Ui.Announce(_title);
     }
 
-    public override void Deactivate() => _announced = ""; // the same message shown again is news again
-
     // Severity is spoken only when it is not obvious from the text.
-    private static (string Glyph, Color Color, string? Spoken) Severity(ActivityPriority priority) => priority switch
+    private static (string Glyph, Color Color, string? Spoken) Severity(Activity activity) => activity.Priority switch
     {
         ActivityPriority.Failure => (Icons.Error, Tokens.Danger, "Error"),
         ActivityPriority.UsageWarning or ActivityPriority.Question or ActivityPriority.Approval => (Icons.Warning, Tokens.Attention, "Attention"),
-        ActivityPriority.Completion => (Icons.Success, Tokens.Success, null),
+        // The shell posts its own messages, which can be about a failure, with this priority too.
+        ActivityPriority.Completion when activity.Payload is AgentSession => (Icons.Success, Tokens.Success, null),
         _ => (Icons.Info, Tokens.Info, null),
     };
 }

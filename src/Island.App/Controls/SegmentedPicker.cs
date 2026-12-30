@@ -24,6 +24,7 @@ public sealed partial class SegmentedPicker : Grid
     {
         _changed = changed;
         _selected = selected;
+        vertical |= Ui.TextScale > 1.3; // large text does not fit side by side
         AutomationProperties.SetName(this, name);
         Background = Tokens.Brush(Tokens.Fill);
         BorderBrush = Tokens.Brush(Tokens.Outline);

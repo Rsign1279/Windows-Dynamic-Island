@@ -1,3 +1,4 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -6,6 +7,7 @@ using Microsoft.UI.Xaml.Documents;
 using Windows.Foundation;
 using Windows.UI;
 using Windows.UI.Text;
+using Windows.UI.ViewManagement;
 
 namespace Island.App.Controls;
 
@@ -64,6 +66,15 @@ public static class Ui
         button.Padding = new Thickness(Tokens.S3, Tokens.S1, Tokens.S3, Tokens.S1);
         AutomationProperties.SetName(button, label);
         button.Click += (_, _) => onClick();
+        return button;
+    }
+
+    /// <summary>Filled text button as wide as its label, for the right side of a row.</summary>
+    public static Button SmallButton(string label, Action onClick, Color? foreground = null)
+    {
+        var button = TextButton(label, onClick, foreground);
+        button.HorizontalAlignment = HorizontalAlignment.Right;
+        button.CornerRadius = new CornerRadius(8);
         return button;
     }
 
@@ -192,13 +203,15 @@ public static class Ui
     }
 
     /// <summary>
-    /// Has a screen reader read the text without moving focus, once it is on screen. WinUI gives panels no automation
+    /// Has a screen reader read the text without moving focus. WinUI gives panels no automation
     /// peer, so this only works on text blocks and controls.
     /// </summary>
     public static void Announce(TextBlock text)
     {
         AutomationProperties.SetLiveSetting(text, AutomationLiveSetting.Polite);
-        FrameworkElementAutomationPeer.CreatePeerForElement(text)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        // Low priority, so that text which has just been shown is loaded and laid out first.
+        text.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            FrameworkElementAutomationPeer.CreatePeerForElement(text)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged));
     }
 
     /// <summary>Size the text will take, including the Windows text size setting. For views that size themselves to a message.</summary>
@@ -212,7 +225,7 @@ public static class Ui
     }
 
     /// <summary>The Windows "text size" setting, 1 to 2.25. Text blocks apply it themselves; fixed layouts must allow for it.</summary>
-    public static double TextScale => new Windows.UI.ViewManagement.UISettings().TextScaleFactor;
+    public static double TextScale => new UISettings().TextScaleFactor;
 
     public static T At<T>(this T element, int row = 0, int column = 0, int columnSpan = 1) where T : FrameworkElement
     {
