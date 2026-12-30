@@ -33,6 +33,7 @@ public sealed partial class WaveformVisualizer : Grid
     private readonly DispatcherQueueTimer _timer;
     private float[] _levels = [];
     private bool _active, _playing, _capturing, _showsBars, _breathing;
+    private bool _audioExpected = true; // false once a stream turned out not to be available
     private int _emptyReads;
     private VisualizerMode _mode;
     private bool _still;
@@ -67,10 +68,12 @@ public sealed partial class WaveformVisualizer : Grid
         ShowBars(false);
     }
 
+    public static double WidthFor(int bars) => bars * BarWidth + (bars - 1) * Gap;
+
     /// <summary>Sets the size of the control to fit this many bars.</summary>
     public void SetShape(int bars, double height)
     {
-        var size = new Vector2(bars * BarWidth + (bars - 1) * Gap, (float)height);
+        var size = new Vector2((float)WidthFor(bars), (float)height);
         (Width, Height) = (size.X, size.Y);
         _root.Size = _bars.Size = size;
         _dots.Offset = new((size.X - _dots.Size.X) / 2, (size.Y - _dots.Size.Y) / 2, 0);
@@ -120,8 +123,9 @@ public sealed partial class WaveformVisualizer : Grid
         if (capture != _capturing)
         {
             _capturing = capture;
-            _emptyReads = 0;
+            _emptyReads = 1; // the first levels count as news, see Tick
             if (capture) _spectrum.Start(); else _spectrum.Stop();
+            if (capture && _audioExpected) ShowBars(true); // flat until the first levels arrive
         }
         if (capture || (_showsBars && !_still && _mode == VisualizerMode.Automatic))
         {
@@ -143,14 +147,16 @@ public sealed partial class WaveformVisualizer : Grid
         var live = _capturing && _spectrum.TryRead(_bands);
         if (live)
         {
+            if (_emptyReads > 0) Describe();
             _emptyReads = 0;
+            _audioExpected = true;
             _timer.Interval = FrameTime;
             ShowBars(true);
             for (var i = 0; i < _levels.Length; i++) _levels[i] = LevelOf(i);
         }
         else if (_capturing && ++_emptyReads > FramesUntilDots)
         {
-            ShowBars(false);
+            ShowBars(_audioExpected = false);
             _timer.Interval = ProbeTime; // only to notice when audio becomes readable
             return;
         }
@@ -237,10 +243,12 @@ public sealed partial class WaveformVisualizer : Grid
 
     private void Describe()
     {
-        var text = !_playing ? "Paused"
-            : !_showsBars ? "Playing"
-            : _spectrum.Source == SpectrumSource.ProcessLoopback ? "Audio levels of this app"
-            : "Audio levels of all sound on this PC";
+        var text = !_playing ? "Paused" : _showsBars ? _spectrum.Source switch
+        {
+            SpectrumSource.ProcessLoopback => "Audio levels of this app",
+            SpectrumSource.SystemLoopback => "Audio levels of all sound on this PC",
+            _ => "Playing",
+        } : "Playing";
         if (AutomationProperties.GetName(this) == text) return;
         AutomationProperties.SetName(this, text);
         ToolTipService.SetToolTip(this, text);
