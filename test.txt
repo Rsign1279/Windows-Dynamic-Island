@@ -1,0 +1,19 @@
+ok: install exits 0 (was 0)
+ok: installed files match the published folder 
+ok: Start menu entry exists
+ok: sign-in entry points at the installed app
+ok: registered for this user only
+ok: a silent first install does not start the app
+ok: the installed app runs
+ok: upgrade exits 0 (was 0)
+ok: an upgrade does not turn start at sign-in back on
+ok: an upgrade closes the running app and starts the new one
+ok: the running app quit when asked, without being ended
+ok: uninstall removes the program folder
+ok: uninstall succeeds
+ok: uninstall closes the app
+ok: uninstall removes the sign-in entry
+ok: uninstall removes the Start menu entry
+ok: uninstall removes its registration
+ok: uninstall removes agent integrations
+ok: a silent uninstall keeps user data

@@ -1,0 +1,121 @@
+
+Path                   : D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\package\ISLAND-0.1.0-arm64-setup.exe
+Status                 : UnknownError
+StatusMessage          : A certificate chain processed, but terminated in a root certificate which is not trusted by the trust provider.
+SignerCertificate      : [Subject]
+                           CN=Throwaway
+                         
+                         [Issuer]
+                           CN=Throwaway
+                         
+                         [Serial Number]
+                           456D325C012A5A8C412A10CCE5429DE4
+                         
+                         [Not Before]
+                           12/29/2026 11:29:17 PM
+                         
+                         [Not After]
+                           12/29/2027 11:49:17 PM
+                         
+                         [Thumbprint]
+                           581102D606510E1F65F984F192183E91F19D6CA1
+                         
+TimeStamperCertificate : [Subject]
+                           CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O="DigiCert, Inc.", C=US
+                         
+                         [Issuer]
+                           CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+                         
+                         [Serial Number]
+                           084FDC334F7E454EDBC30F8FF9921835
+                         
+                         [Not Before]
+                           8/4/2026 5:00:00 PM
+                         
+                         [Not After]
+                           11/4/2037 3:59:59 PM
+                         
+                         [Thumbprint]
+                           51D9ABDA034973D84F4266ACA48248E6B369C439
+                         
+
+Path                   : D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\Island.exe
+Status                 : UnknownError
+StatusMessage          : A certificate chain processed, but terminated in a root certificate which is not trusted by the trust provider.
+SignerCertificate      : [Subject]
+                           CN=Throwaway
+                         
+                         [Issuer]
+                           CN=Throwaway
+                         
+                         [Serial Number]
+                           456D325C012A5A8C412A10CCE5429DE4
+                         
+                         [Not Before]
+                           12/29/2026 11:29:17 PM
+                         
+                         [Not After]
+                           12/29/2027 11:49:17 PM
+                         
+                         [Thumbprint]
+                           581102D606510E1F65F984F192183E91F19D6CA1
+                         
+TimeStamperCertificate : [Subject]
+                           CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O="DigiCert, Inc.", C=US
+                         
+                         [Issuer]
+                           CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+                         
+                         [Serial Number]
+                           084FDC334F7E454EDBC30F8FF9921835
+                         
+                         [Not Before]
+                           8/4/2026 5:00:00 PM
+                         
+                         [Not After]
+                           11/4/2037 3:59:59 PM
+                         
+                         [Thumbprint]
+                           51D9ABDA034973D84F4266ACA48248E6B369C439
+                         
+
+Path                   : D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\Microsoft.ui.xaml.dll
+Status                 : Valid
+StatusMessage          : Signature verified.
+SignerCertificate      : [Subject]
+                           CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+                         
+                         [Issuer]
+                           CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US
+                         
+                         [Serial Number]
+                           330000021D4D19C84ED70F574800000000021D
+                         
+                         [Not Before]
+                           4/16/2026 11:59:43 AM
+                         
+                         [Not After]
+                           4/15/2027 11:59:43 AM
+                         
+                         [Thumbprint]
+                           AB172913A2960A224809EE8A0C371CD47A079B72
+                         
+TimeStamperCertificate : [Subject]
+                           CN=Microsoft Time-Stamp Service, OU=nShield TSS ESN:A000-05E0-D947, OU=Microsoft America Operations, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+                         
+                         [Issuer]
+                           CN=Microsoft Time-Stamp PCA 2010, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+                         
+                         [Serial Number]
+                           330000022BBB0050FF4D3B9AA100010000022B
+                         
+                         [Not Before]
+                           2/19/2026 11:40:11 AM
+                         
+                         [Not After]
+                           5/17/2027 12:40:11 PM
+                         
+                         [Thumbprint]
+                           09AC3F74CA41E9A3FD0019BEE59B0BEC0ADA9139
+                         
+

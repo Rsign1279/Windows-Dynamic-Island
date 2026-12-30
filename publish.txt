@@ -1,0 +1,14 @@
+  Determining projects to restore...
+  Restored D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.Core\Island.Core.csproj (in 4.46 sec).
+  Restored D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.Windows\Island.Windows.csproj (in 11.49 sec).
+  Restored D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.App\Island.App.csproj (in 36.13 sec).
+  Island.Core -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.Core\bin\ARM64\Release\net10.0\Island.Core.dll
+  Island.Windows -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.Windows\bin\ARM64\Release\net10.0-windows10.0.26100.0\Island.Windows.dll
+  Island.App -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.App\bin\ARM64\Release\net10.0-windows10.0.26100.0\win-arm64\Island.dll
+  Island.App -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\
+  Determining projects to restore...
+  Restored D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.Hook\Island.Hook.csproj (in 7.84 sec).
+  Island.Hook -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\src\Island.Hook\bin\Release\net10.0\win-arm64\island-hook.dll
+  Generating native code
+  Island.Hook -> D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\hook\ARM64\
+ARM64: 470 files, 207.5 MB
