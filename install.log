@@ -1,0 +1,2492 @@
+﻿2026-12-30 07:40:52.600   Log opened. (Time zone: UTC+00:00)
+2026-12-30 07:40:52.600   Setup version: Inno Setup version 6.7.1
+2026-12-30 07:40:52.600   Original Setup EXE: D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\package\ISLAND-0.1.0-x64-setup.exe
+2026-12-30 07:40:52.600   Setup command line: /SL5="$8007A,49631104,893952,D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\package\ISLAND-0.1.0-x64-setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\installer-logs\install.log" /TASKS=startup
+2026-12-30 07:40:52.602   Windows version: 10.0.26100
+2026-12-30 07:40:52.602   Windows architecture: x64 (64-bit)
+2026-12-30 07:40:52.602   Machine types supported by system: x86 x64
+2026-12-30 07:40:52.602   User privileges: Administrative
+2026-12-30 07:40:52.605   Administrative install mode: No
+2026-12-30 07:40:52.605   Install mode root key: HKEY_CURRENT_USER
+2026-12-30 07:40:52.605   64-bit install mode: Yes
+2026-12-30 07:40:52.605   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-30 07:40:52.606   Created protected temporary directory: C:\Users\RUNNER~1\AppData\Local\Temp\is-EN6Y2HELCG.tmp
+2026-12-30 07:40:53.315   Found 253 files to register with RestartManager.
+2026-12-30 07:40:53.315   Calling RestartManager's RmGetList.
+2026-12-30 07:40:53.323   RmGetList finished successfully.
+2026-12-30 07:40:53.323   RestartManager found no applications using one of our files.
+2026-12-30 07:40:53.326   Starting the installation process.
+2026-12-30 07:40:53.326   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND
+2026-12-30 07:40:53.330   Directory for uninstall files: C:\Users\runneradmin\AppData\Local\Programs\ISLAND
+2026-12-30 07:40:53.330   Creating new uninstall log: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\unins000.dat
+2026-12-30 07:40:53.400   -- File entry --
+2026-12-30 07:40:53.400   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\unins000.exe
+2026-12-30 07:40:53.400   Non-default bitness: 32-bit
+2026-12-30 07:40:53.490   Time stamp of our file: 2026-12-30 07:40:52.377
+2026-12-30 07:40:53.490   Installing the file.
+2026-12-30 07:40:53.500   Successfully installed the file.
+2026-12-30 07:40:53.500   -- File entry --
+2026-12-30 07:40:53.500   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\clretwrc.dll
+2026-12-30 07:40:53.500   Time stamp of our file: 2026-11-19 23:25:56.000
+2026-12-30 07:40:53.500   Installing the file.
+2026-12-30 07:40:53.506   Successfully installed the file.
+2026-12-30 07:40:53.506   -- File entry --
+2026-12-30 07:40:53.506   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\clrgc.dll
+2026-12-30 07:40:53.506   Time stamp of our file: 2026-11-19 23:25:10.000
+2026-12-30 07:40:53.506   Installing the file.
+2026-12-30 07:40:53.520   Successfully installed the file.
+2026-12-30 07:40:53.521   -- File entry --
+2026-12-30 07:40:53.521   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\clrgcexp.dll
+2026-12-30 07:40:53.521   Time stamp of our file: 2026-11-19 23:25:10.000
+2026-12-30 07:40:53.521   Installing the file.
+2026-12-30 07:40:53.531   Successfully installed the file.
+2026-12-30 07:40:53.531   -- File entry --
+2026-12-30 07:40:53.531   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\clrjit.dll
+2026-12-30 07:40:53.531   Time stamp of our file: 2026-11-19 23:26:10.000
+2026-12-30 07:40:53.531   Installing the file.
+2026-12-30 07:40:53.580   Successfully installed the file.
+2026-12-30 07:40:53.580   -- File entry --
+2026-12-30 07:40:53.580   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\coreclr.dll
+2026-12-30 07:40:53.581   Time stamp of our file: 2026-11-19 23:27:00.000
+2026-12-30 07:40:53.581   Installing the file.
+2026-12-30 07:40:53.673   Successfully installed the file.
+2026-12-30 07:40:53.673   -- File entry --
+2026-12-30 07:40:53.673   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\CoreMessagingXP.dll
+2026-12-30 07:40:53.673   Time stamp of our file: 2026-12-04 23:23:00.000
+2026-12-30 07:40:53.673   Installing the file.
+2026-12-30 07:40:53.696   Successfully installed the file.
+2026-12-30 07:40:53.696   -- File entry --
+2026-12-30 07:40:53.696   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\createdump.exe
+2026-12-30 07:40:53.696   Time stamp of our file: 2026-11-19 23:25:58.000
+2026-12-30 07:40:53.696   Installing the file.
+2026-12-30 07:40:53.698   Successfully installed the file.
+2026-12-30 07:40:53.698   -- File entry --
+2026-12-30 07:40:53.698   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\dcompi.dll
+2026-12-30 07:40:53.698   Time stamp of our file: 2026-12-04 23:22:40.000
+2026-12-30 07:40:53.698   Installing the file.
+2026-12-30 07:40:53.747   Successfully installed the file.
+2026-12-30 07:40:53.747   -- File entry --
+2026-12-30 07:40:53.747   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\dwmcorei.dll
+2026-12-30 07:40:53.747   Time stamp of our file: 2026-12-04 23:22:20.000
+2026-12-30 07:40:53.747   Installing the file.
+2026-12-30 07:40:53.807   Successfully installed the file.
+2026-12-30 07:40:53.807   -- File entry --
+2026-12-30 07:40:53.807   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\DwmSceneI.dll
+2026-12-30 07:40:53.807   Time stamp of our file: 2026-12-04 23:22:30.000
+2026-12-30 07:40:53.807   Installing the file.
+2026-12-30 07:40:53.847   Successfully installed the file.
+2026-12-30 07:40:53.847   -- File entry --
+2026-12-30 07:40:53.848   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\e_sqlite3.dll
+2026-12-30 07:40:53.848   Time stamp of our file: 2026-12-30 07:40:14.000
+2026-12-30 07:40:53.848   Installing the file.
+2026-12-30 07:40:53.898   Successfully installed the file.
+2026-12-30 07:40:53.898   -- File entry --
+2026-12-30 07:40:53.898   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hostfxr.dll
+2026-12-30 07:40:53.898   Time stamp of our file: 2026-11-19 23:43:16.000
+2026-12-30 07:40:53.898   Installing the file.
+2026-12-30 07:40:53.906   Successfully installed the file.
+2026-12-30 07:40:53.906   -- File entry --
+2026-12-30 07:40:53.906   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hostpolicy.dll
+2026-12-30 07:40:53.906   Time stamp of our file: 2026-11-19 23:43:16.000
+2026-12-30 07:40:53.906   Installing the file.
+2026-12-30 07:40:54.036   Successfully installed the file.
+2026-12-30 07:40:54.036   -- File entry --
+2026-12-30 07:40:54.036   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\island-hook.exe
+2026-12-30 07:40:54.036   Time stamp of our file: 2026-12-30 07:40:14.000
+2026-12-30 07:40:54.036   Installing the file.
+2026-12-30 07:40:54.054   Successfully installed the file.
+2026-12-30 07:40:54.054   -- File entry --
+2026-12-30 07:40:54.054   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Island.Core.dll
+2026-12-30 07:40:54.054   Time stamp of our file: 2026-12-30 07:40:14.000
+2026-12-30 07:40:54.054   Installing the file.
+2026-12-30 07:40:54.059   Successfully installed the file.
+2026-12-30 07:40:54.059   -- File entry --
+2026-12-30 07:40:54.059   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Island.deps.json
+2026-12-30 07:40:54.059   Time stamp of our file: 2026-12-30 07:39:52.000
+2026-12-30 07:40:54.059   Installing the file.
+2026-12-30 07:40:54.060   Successfully installed the file.
+2026-12-30 07:40:54.060   -- File entry --
+2026-12-30 07:40:54.060   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Island.dll
+2026-12-30 07:40:54.060   Time stamp of our file: 2026-12-30 07:40:14.000
+2026-12-30 07:40:54.060   Installing the file.
+2026-12-30 07:40:54.062   Successfully installed the file.
+2026-12-30 07:40:54.062   -- File entry --
+2026-12-30 07:40:54.062   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Island.exe
+2026-12-30 07:40:54.062   Time stamp of our file: 2026-12-30 07:40:14.000
+2026-12-30 07:40:54.062   Installing the file.
+2026-12-30 07:40:54.066   Successfully installed the file.
+2026-12-30 07:40:54.066   -- File entry --
+2026-12-30 07:40:54.066   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Island.pri
+2026-12-30 07:40:54.066   Time stamp of our file: 2026-12-30 07:39:52.000
+2026-12-30 07:40:54.066   Installing the file.
+2026-12-30 07:40:54.093   Successfully installed the file.
+2026-12-30 07:40:54.093   -- File entry --
+2026-12-30 07:40:54.093   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Island.runtimeconfig.json
+2026-12-30 07:40:54.093   Time stamp of our file: 2026-12-30 07:39:52.000
+2026-12-30 07:40:54.093   Installing the file.
+2026-12-30 07:40:54.093   Successfully installed the file.
+2026-12-30 07:40:54.093   -- File entry --
+2026-12-30 07:40:54.093   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Island.Windows.dll
+2026-12-30 07:40:54.093   Time stamp of our file: 2026-12-30 07:40:14.000
+2026-12-30 07:40:54.093   Installing the file.
+2026-12-30 07:40:54.093   Successfully installed the file.
+2026-12-30 07:40:54.095   -- File entry --
+2026-12-30 07:40:54.095   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\LICENSE.txt
+2026-12-30 07:40:54.095   Time stamp of our file: 2026-12-30 07:39:04.000
+2026-12-30 07:40:54.095   Installing the file.
+2026-12-30 07:40:54.095   Successfully installed the file.
+2026-12-30 07:40:54.095   -- File entry --
+2026-12-30 07:40:54.095   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\marshal.dll
+2026-12-30 07:40:54.095   Time stamp of our file: 2026-12-04 23:22:20.000
+2026-12-30 07:40:54.095   Installing the file.
+2026-12-30 07:40:54.105   Successfully installed the file.
+2026-12-30 07:40:54.105   -- File entry --
+2026-12-30 07:40:54.105   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.CSharp.dll
+2026-12-30 07:40:54.105   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:54.105   Installing the file.
+2026-12-30 07:40:54.130   Successfully installed the file.
+2026-12-30 07:40:54.130   -- File entry --
+2026-12-30 07:40:54.130   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Data.Sqlite.dll
+2026-12-30 07:40:54.130   Time stamp of our file: 2026-12-30 07:40:14.000
+2026-12-30 07:40:54.130   Installing the file.
+2026-12-30 07:40:54.142   Successfully installed the file.
+2026-12-30 07:40:54.142   -- File entry --
+2026-12-30 07:40:54.142   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.DiaSymReader.Native.amd64.dll
+2026-12-30 07:40:54.142   Time stamp of our file: 2026-10-14 16:08:44.000
+2026-12-30 07:40:54.142   Installing the file.
+2026-12-30 07:40:54.187   Successfully installed the file.
+2026-12-30 07:40:54.187   -- File entry --
+2026-12-30 07:40:54.187   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.DirectManipulation.dll
+2026-12-30 07:40:54.187   Time stamp of our file: 2026-12-04 23:22:30.000
+2026-12-30 07:40:54.187   Installing the file.
+2026-12-30 07:40:54.199   Successfully installed the file.
+2026-12-30 07:40:54.199   -- File entry --
+2026-12-30 07:40:54.199   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Foundation.winmd
+2026-12-30 07:40:54.199   Time stamp of our file: 2026-12-05 00:10:48.000
+2026-12-30 07:40:54.199   Installing the file.
+2026-12-30 07:40:54.200   Successfully installed the file.
+2026-12-30 07:40:54.200   -- File entry --
+2026-12-30 07:40:54.200   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Graphics.Display.dll
+2026-12-30 07:40:54.200   Time stamp of our file: 2026-12-04 23:23:10.000
+2026-12-30 07:40:54.200   Installing the file.
+2026-12-30 07:40:54.204   Successfully installed the file.
+2026-12-30 07:40:54.204   -- File entry --
+2026-12-30 07:40:54.204   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Graphics.winmd
+2026-12-30 07:40:54.204   Time stamp of our file: 2026-12-05 00:10:48.000
+2026-12-30 07:40:54.204   Installing the file.
+2026-12-30 07:40:54.205   Successfully installed the file.
+2026-12-30 07:40:54.205   -- File entry --
+2026-12-30 07:40:54.205   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.InputStateManager.dll
+2026-12-30 07:40:54.206   Time stamp of our file: 2026-12-04 23:22:18.000
+2026-12-30 07:40:54.206   Installing the file.
+2026-12-30 07:40:54.213   Successfully installed the file.
+2026-12-30 07:40:54.213   -- File entry --
+2026-12-30 07:40:54.213   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.InteractiveExperiences.Projection.dll
+2026-12-30 07:40:54.213   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.213   Installing the file.
+2026-12-30 07:40:54.264   Successfully installed the file.
+2026-12-30 07:40:54.264   -- File entry --
+2026-12-30 07:40:54.264   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Internal.FrameworkUdk.dll
+2026-12-30 07:40:54.264   Time stamp of our file: 2026-12-05 00:07:38.000
+2026-12-30 07:40:54.264   Installing the file.
+2026-12-30 07:40:54.274   Successfully installed the file.
+2026-12-30 07:40:54.274   -- File entry --
+2026-12-30 07:40:54.274   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Security.Authentication.OAuth.Projection.dll
+2026-12-30 07:40:54.274   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.274   Installing the file.
+2026-12-30 07:40:54.277   Successfully installed the file.
+2026-12-30 07:40:54.277   -- File entry --
+2026-12-30 07:40:54.277   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Security.Authentication.OAuth.winmd
+2026-12-30 07:40:54.277   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.277   Installing the file.
+2026-12-30 07:40:54.278   Successfully installed the file.
+2026-12-30 07:40:54.278   -- File entry --
+2026-12-30 07:40:54.278   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Composition.OSSupport.dll
+2026-12-30 07:40:54.279   Time stamp of our file: 2026-12-04 23:23:10.000
+2026-12-30 07:40:54.279   Installing the file.
+2026-12-30 07:40:54.280   Successfully installed the file.
+2026-12-30 07:40:54.280   -- File entry --
+2026-12-30 07:40:54.280   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Designer.dll
+2026-12-30 07:40:54.280   Time stamp of our file: 2026-12-04 23:23:00.000
+2026-12-30 07:40:54.280   Installing the file.
+2026-12-30 07:40:54.282   Successfully installed the file.
+2026-12-30 07:40:54.282   -- File entry --
+2026-12-30 07:40:54.282   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.dll
+2026-12-30 07:40:54.282   Time stamp of our file: 2026-12-04 23:22:40.000
+2026-12-30 07:40:54.282   Installing the file.
+2026-12-30 07:40:54.284   Successfully installed the file.
+2026-12-30 07:40:54.284   -- File entry --
+2026-12-30 07:40:54.284   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Input.dll
+2026-12-30 07:40:54.284   Time stamp of our file: 2026-12-04 23:23:40.000
+2026-12-30 07:40:54.284   Installing the file.
+2026-12-30 07:40:54.309   Successfully installed the file.
+2026-12-30 07:40:54.309   -- File entry --
+2026-12-30 07:40:54.309   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.pri
+2026-12-30 07:40:54.309   Time stamp of our file: 2026-12-05 00:05:28.000
+2026-12-30 07:40:54.309   Installing the file.
+2026-12-30 07:40:54.311   Successfully installed the file.
+2026-12-30 07:40:54.311   -- File entry --
+2026-12-30 07:40:54.311   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Text.winmd
+2026-12-30 07:40:54.311   Time stamp of our file: 2026-12-05 05:03:30.000
+2026-12-30 07:40:54.311   Installing the file.
+2026-12-30 07:40:54.313   Successfully installed the file.
+2026-12-30 07:40:54.313   -- File entry --
+2026-12-30 07:40:54.313   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Windowing.Core.dll
+2026-12-30 07:40:54.313   Time stamp of our file: 2026-12-04 23:22:50.000
+2026-12-30 07:40:54.313   Installing the file.
+2026-12-30 07:40:54.324   Successfully installed the file.
+2026-12-30 07:40:54.324   -- File entry --
+2026-12-30 07:40:54.324   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Windowing.dll
+2026-12-30 07:40:54.324   Time stamp of our file: 2026-12-04 23:22:40.000
+2026-12-30 07:40:54.324   Installing the file.
+2026-12-30 07:40:54.335   Successfully installed the file.
+2026-12-30 07:40:54.335   -- File entry --
+2026-12-30 07:40:54.335   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.winmd
+2026-12-30 07:40:54.336   Time stamp of our file: 2026-12-05 00:11:10.000
+2026-12-30 07:40:54.336   Installing the file.
+2026-12-30 07:40:54.340   Successfully installed the file.
+2026-12-30 07:40:54.340   -- File entry --
+2026-12-30 07:40:54.340   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml.Controls.dll
+2026-12-30 07:40:54.340   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:54.340   Installing the file.
+2026-12-30 07:40:54.457   Successfully installed the file.
+2026-12-30 07:40:54.457   -- File entry --
+2026-12-30 07:40:54.457   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml.Controls.pri
+2026-12-30 07:40:54.457   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:54.457   Installing the file.
+2026-12-30 07:40:54.483   Successfully installed the file.
+2026-12-30 07:40:54.483   -- File entry --
+2026-12-30 07:40:54.483   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.ui.xaml.dll
+2026-12-30 07:40:54.483   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:54.483   Installing the file.
+2026-12-30 07:40:54.730   Successfully installed the file.
+2026-12-30 07:40:54.730   -- File entry --
+2026-12-30 07:40:54.730   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml.Internal.dll
+2026-12-30 07:40:54.730   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:54.730   Installing the file.
+2026-12-30 07:40:54.750   Successfully installed the file.
+2026-12-30 07:40:54.750   -- File entry --
+2026-12-30 07:40:54.750   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml.Phone.dll
+2026-12-30 07:40:54.750   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:54.750   Installing the file.
+2026-12-30 07:40:54.768   Successfully installed the file.
+2026-12-30 07:40:54.768   -- File entry --
+2026-12-30 07:40:54.768   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.ui.xaml.resources.19h1.dll
+2026-12-30 07:40:54.768   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:54.768   Installing the file.
+2026-12-30 07:40:54.780   Successfully installed the file.
+2026-12-30 07:40:54.780   -- File entry --
+2026-12-30 07:40:54.780   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.ui.xaml.resources.common.dll
+2026-12-30 07:40:54.780   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:54.780   Installing the file.
+2026-12-30 07:40:54.781   Successfully installed the file.
+2026-12-30 07:40:54.781   -- File entry --
+2026-12-30 07:40:54.781   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml.winmd
+2026-12-30 07:40:54.781   Time stamp of our file: 2026-12-05 05:03:30.000
+2026-12-30 07:40:54.781   Installing the file.
+2026-12-30 07:40:54.802   Successfully installed the file.
+2026-12-30 07:40:54.804   -- File entry --
+2026-12-30 07:40:54.804   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.VisualBasic.Core.dll
+2026-12-30 07:40:54.804   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:54.804   Installing the file.
+2026-12-30 07:40:54.831   Successfully installed the file.
+2026-12-30 07:40:54.831   -- File entry --
+2026-12-30 07:40:54.831   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.VisualBasic.dll
+2026-12-30 07:40:54.831   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-30 07:40:54.831   Installing the file.
+2026-12-30 07:40:54.831   Successfully installed the file.
+2026-12-30 07:40:54.831   -- File entry --
+2026-12-30 07:40:54.831   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Web.WebView2.Core.dll
+2026-12-30 07:40:54.831   Time stamp of our file: 2026-01-14 10:12:50.000
+2026-12-30 07:40:54.831   Installing the file.
+2026-12-30 07:40:54.845   Successfully installed the file.
+2026-12-30 07:40:54.845   -- File entry --
+2026-12-30 07:40:54.845   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Web.WebView2.Core.Projection.dll
+2026-12-30 07:40:54.846   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.846   Installing the file.
+2026-12-30 07:40:54.868   Successfully installed the file.
+2026-12-30 07:40:54.868   -- File entry --
+2026-12-30 07:40:54.868   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Win32.Primitives.dll
+2026-12-30 07:40:54.868   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-30 07:40:54.868   Installing the file.
+2026-12-30 07:40:54.869   Successfully installed the file.
+2026-12-30 07:40:54.869   -- File entry --
+2026-12-30 07:40:54.869   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Win32.Registry.dll
+2026-12-30 07:40:54.869   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:54.869   Installing the file.
+2026-12-30 07:40:54.871   Successfully installed the file.
+2026-12-30 07:40:54.871   -- File entry --
+2026-12-30 07:40:54.871   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.Background.Projection.dll
+2026-12-30 07:40:54.871   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.871   Installing the file.
+2026-12-30 07:40:54.873   Successfully installed the file.
+2026-12-30 07:40:54.873   -- File entry --
+2026-12-30 07:40:54.873   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll
+2026-12-30 07:40:54.873   Time stamp of our file: 2026-12-05 02:10:22.000
+2026-12-30 07:40:54.873   Installing the file.
+2026-12-30 07:40:54.874   Successfully installed the file.
+2026-12-30 07:40:54.874   -- File entry --
+2026-12-30 07:40:54.874   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.winmd
+2026-12-30 07:40:54.874   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.874   Installing the file.
+2026-12-30 07:40:54.876   Successfully installed the file.
+2026-12-30 07:40:54.876   -- File entry --
+2026-12-30 07:40:54.876   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.Background.winmd
+2026-12-30 07:40:54.876   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.876   Installing the file.
+2026-12-30 07:40:54.876   Successfully installed the file.
+2026-12-30 07:40:54.876   -- File entry --
+2026-12-30 07:40:54.876   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.DynamicDependency.Projection.dll
+2026-12-30 07:40:54.876   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.876   Installing the file.
+2026-12-30 07:40:54.878   Successfully installed the file.
+2026-12-30 07:40:54.878   -- File entry --
+2026-12-30 07:40:54.878   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.DynamicDependency.winmd
+2026-12-30 07:40:54.878   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.878   Installing the file.
+2026-12-30 07:40:54.882   Successfully installed the file.
+2026-12-30 07:40:54.882   -- File entry --
+2026-12-30 07:40:54.883   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.Resources.dll
+2026-12-30 07:40:54.883   Time stamp of our file: 2026-12-05 02:11:16.000
+2026-12-30 07:40:54.883   Installing the file.
+2026-12-30 07:40:54.886   Successfully installed the file.
+2026-12-30 07:40:54.886   -- File entry --
+2026-12-30 07:40:54.886   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.Resources.Projection.dll
+2026-12-30 07:40:54.886   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.886   Installing the file.
+2026-12-30 07:40:54.889   Successfully installed the file.
+2026-12-30 07:40:54.889   -- File entry --
+2026-12-30 07:40:54.889   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.Resources.winmd
+2026-12-30 07:40:54.889   Time stamp of our file: 2026-12-05 02:11:18.000
+2026-12-30 07:40:54.889   Installing the file.
+2026-12-30 07:40:54.890   Successfully installed the file.
+2026-12-30 07:40:54.890   -- File entry --
+2026-12-30 07:40:54.890   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.WindowsAppRuntime.Projection.dll
+2026-12-30 07:40:54.890   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.890   Installing the file.
+2026-12-30 07:40:54.892   Successfully installed the file.
+2026-12-30 07:40:54.892   -- File entry --
+2026-12-30 07:40:54.892   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.ApplicationModel.WindowsAppRuntime.winmd
+2026-12-30 07:40:54.892   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.892   Installing the file.
+2026-12-30 07:40:54.892   Successfully installed the file.
+2026-12-30 07:40:54.892   -- File entry --
+2026-12-30 07:40:54.892   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.AppLifecycle.Projection.dll
+2026-12-30 07:40:54.892   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.892   Installing the file.
+2026-12-30 07:40:54.894   Successfully installed the file.
+2026-12-30 07:40:54.894   -- File entry --
+2026-12-30 07:40:54.894   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.AppLifecycle.winmd
+2026-12-30 07:40:54.894   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.894   Installing the file.
+2026-12-30 07:40:54.896   Successfully installed the file.
+2026-12-30 07:40:54.896   -- File entry --
+2026-12-30 07:40:54.896   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.AppNotifications.Builder.Projection.dll
+2026-12-30 07:40:54.896   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.896   Installing the file.
+2026-12-30 07:40:54.898   Successfully installed the file.
+2026-12-30 07:40:54.898   -- File entry --
+2026-12-30 07:40:54.898   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.AppNotifications.Builder.winmd
+2026-12-30 07:40:54.898   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.898   Installing the file.
+2026-12-30 07:40:54.899   Successfully installed the file.
+2026-12-30 07:40:54.899   -- File entry --
+2026-12-30 07:40:54.899   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.AppNotifications.Projection.dll
+2026-12-30 07:40:54.900   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.900   Installing the file.
+2026-12-30 07:40:54.902   Successfully installed the file.
+2026-12-30 07:40:54.902   -- File entry --
+2026-12-30 07:40:54.902   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.AppNotifications.winmd
+2026-12-30 07:40:54.902   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.902   Installing the file.
+2026-12-30 07:40:54.905   Successfully installed the file.
+2026-12-30 07:40:54.905   -- File entry --
+2026-12-30 07:40:54.905   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.BadgeNotifications.Projection.dll
+2026-12-30 07:40:54.905   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.905   Installing the file.
+2026-12-30 07:40:54.906   Successfully installed the file.
+2026-12-30 07:40:54.906   -- File entry --
+2026-12-30 07:40:54.906   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.BadgeNotifications.winmd
+2026-12-30 07:40:54.906   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.906   Installing the file.
+2026-12-30 07:40:54.906   Successfully installed the file.
+2026-12-30 07:40:54.906   -- File entry --
+2026-12-30 07:40:54.906   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Foundation.Projection.dll
+2026-12-30 07:40:54.906   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.906   Installing the file.
+2026-12-30 07:40:54.908   Successfully installed the file.
+2026-12-30 07:40:54.908   -- File entry --
+2026-12-30 07:40:54.908   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Foundation.winmd
+2026-12-30 07:40:54.908   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.908   Installing the file.
+2026-12-30 07:40:54.908   Successfully installed the file.
+2026-12-30 07:40:54.908   -- File entry --
+2026-12-30 07:40:54.908   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Globalization.winmd
+2026-12-30 07:40:54.909   Time stamp of our file: 2026-12-05 02:11:18.000
+2026-12-30 07:40:54.909   Installing the file.
+2026-12-30 07:40:54.910   Successfully installed the file.
+2026-12-30 07:40:54.910   -- File entry --
+2026-12-30 07:40:54.910   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Management.Deployment.Projection.dll
+2026-12-30 07:40:54.910   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.910   Installing the file.
+2026-12-30 07:40:54.920   Successfully installed the file.
+2026-12-30 07:40:54.920   -- File entry --
+2026-12-30 07:40:54.920   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Management.Deployment.winmd
+2026-12-30 07:40:54.920   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.920   Installing the file.
+2026-12-30 07:40:54.921   Successfully installed the file.
+2026-12-30 07:40:54.921   -- File entry --
+2026-12-30 07:40:54.921   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Media.Capture.Projection.dll
+2026-12-30 07:40:54.921   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.921   Installing the file.
+2026-12-30 07:40:54.923   Successfully installed the file.
+2026-12-30 07:40:54.923   -- File entry --
+2026-12-30 07:40:54.923   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Media.Capture.winmd
+2026-12-30 07:40:54.923   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.923   Installing the file.
+2026-12-30 07:40:54.923   Successfully installed the file.
+2026-12-30 07:40:54.923   -- File entry --
+2026-12-30 07:40:54.923   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.PushNotifications.Projection.dll
+2026-12-30 07:40:54.923   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:54.923   Installing the file.
+2026-12-30 07:40:54.925   Successfully installed the file.
+2026-12-30 07:40:54.925   -- File entry --
+2026-12-30 07:40:54.925   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.PushNotifications.winmd
+2026-12-30 07:40:54.925   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:54.925   Installing the file.
+2026-12-30 07:40:54.925   Successfully installed the file.
+2026-12-30 07:40:54.925   -- File entry --
+2026-12-30 07:40:54.925   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.SDK.NET.dll
+2026-12-30 07:40:54.927   Time stamp of our file: 2024-11-11 17:23:06.000
+2026-12-30 07:40:54.927   Installing the file.
+2026-12-30 07:40:55.248   Successfully installed the file.
+2026-12-30 07:40:55.248   -- File entry --
+2026-12-30 07:40:55.248   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Security.AccessControl.Projection.dll
+2026-12-30 07:40:55.248   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:55.248   Installing the file.
+2026-12-30 07:40:55.249   Successfully installed the file.
+2026-12-30 07:40:55.249   -- File entry --
+2026-12-30 07:40:55.249   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Security.AccessControl.winmd
+2026-12-30 07:40:55.250   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:55.250   Installing the file.
+2026-12-30 07:40:55.687   Successfully installed the file.
+2026-12-30 07:40:55.687   -- File entry --
+2026-12-30 07:40:55.687   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Storage.Pickers.Projection.dll
+2026-12-30 07:40:55.688   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:55.688   Installing the file.
+2026-12-30 07:40:55.691   Successfully installed the file.
+2026-12-30 07:40:55.691   -- File entry --
+2026-12-30 07:40:55.691   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Storage.Pickers.winmd
+2026-12-30 07:40:55.691   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:55.691   Installing the file.
+2026-12-30 07:40:55.692   Successfully installed the file.
+2026-12-30 07:40:55.692   -- File entry --
+2026-12-30 07:40:55.692   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Storage.Projection.dll
+2026-12-30 07:40:55.692   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:55.692   Installing the file.
+2026-12-30 07:40:55.694   Successfully installed the file.
+2026-12-30 07:40:55.694   -- File entry --
+2026-12-30 07:40:55.694   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.Storage.winmd
+2026-12-30 07:40:55.694   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:55.694   Installing the file.
+2026-12-30 07:40:55.695   Successfully installed the file.
+2026-12-30 07:40:55.695   -- File entry --
+2026-12-30 07:40:55.695   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.System.Power.Projection.dll
+2026-12-30 07:40:55.695   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:55.695   Installing the file.
+2026-12-30 07:40:55.697   Successfully installed the file.
+2026-12-30 07:40:55.697   -- File entry --
+2026-12-30 07:40:55.697   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.System.Power.winmd
+2026-12-30 07:40:55.697   Time stamp of our file: 2026-12-05 02:11:12.000
+2026-12-30 07:40:55.697   Installing the file.
+2026-12-30 07:40:55.699   Successfully installed the file.
+2026-12-30 07:40:55.699   -- File entry --
+2026-12-30 07:40:55.699   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.System.Projection.dll
+2026-12-30 07:40:55.699   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:55.699   Installing the file.
+2026-12-30 07:40:55.699   Successfully installed the file.
+2026-12-30 07:40:55.701   -- File entry --
+2026-12-30 07:40:55.701   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.Windows.System.winmd
+2026-12-30 07:40:55.701   Time stamp of our file: 2026-12-05 02:11:10.000
+2026-12-30 07:40:55.701   Installing the file.
+2026-12-30 07:40:55.701   Successfully installed the file.
+2026-12-30 07:40:55.701   -- File entry --
+2026-12-30 07:40:55.701   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.WindowsAppRuntime.Bootstrap.dll
+2026-12-30 07:40:55.701   Time stamp of our file: 2026-12-05 02:10:22.000
+2026-12-30 07:40:55.701   Installing the file.
+2026-12-30 07:40:55.710   Successfully installed the file.
+2026-12-30 07:40:55.710   -- File entry --
+2026-12-30 07:40:55.710   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.WindowsAppRuntime.Bootstrap.Net.dll
+2026-12-30 07:40:55.710   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:55.710   Installing the file.
+2026-12-30 07:40:55.711   Successfully installed the file.
+2026-12-30 07:40:55.711   -- File entry --
+2026-12-30 07:40:55.711   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.WindowsAppRuntime.dll
+2026-12-30 07:40:55.711   Time stamp of our file: 2026-12-05 02:10:22.000
+2026-12-30 07:40:55.711   Installing the file.
+2026-12-30 07:40:55.748   Successfully installed the file.
+2026-12-30 07:40:55.748   -- File entry --
+2026-12-30 07:40:55.748   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.WindowsAppRuntime.pri
+2026-12-30 07:40:55.748   Time stamp of our file: 2026-12-05 02:10:22.000
+2026-12-30 07:40:55.748   Installing the file.
+2026-12-30 07:40:55.749   Successfully installed the file.
+2026-12-30 07:40:55.749   -- File entry --
+2026-12-30 07:40:55.749   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.WinUI.dll
+2026-12-30 07:40:55.749   Time stamp of our file: 2026-12-30 07:40:16.000
+2026-12-30 07:40:55.749   Installing the file.
+2026-12-30 07:40:55.965   Successfully installed the file.
+2026-12-30 07:40:55.965   -- File entry --
+2026-12-30 07:40:55.966   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\MRM.dll
+2026-12-30 07:40:55.966   Time stamp of our file: 2026-12-05 02:11:16.000
+2026-12-30 07:40:55.966   Installing the file.
+2026-12-30 07:40:55.974   Successfully installed the file.
+2026-12-30 07:40:55.974   -- File entry --
+2026-12-30 07:40:55.974   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mscordaccore.dll
+2026-12-30 07:40:55.974   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-30 07:40:55.974   Installing the file.
+2026-12-30 07:40:55.999   Successfully installed the file.
+2026-12-30 07:40:55.999   -- File entry --
+2026-12-30 07:40:55.999   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mscordaccore_amd64_amd64_10.0.1626.57010.dll
+2026-12-30 07:40:55.999   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-30 07:40:55.999   Installing the file.
+2026-12-30 07:40:56.011   Successfully installed the file.
+2026-12-30 07:40:56.011   -- File entry --
+2026-12-30 07:40:56.011   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mscordbi.dll
+2026-12-30 07:40:56.011   Time stamp of our file: 2026-11-19 23:25:12.000
+2026-12-30 07:40:56.011   Installing the file.
+2026-12-30 07:40:56.031   Successfully installed the file.
+2026-12-30 07:40:56.031   -- File entry --
+2026-12-30 07:40:56.031   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mscorlib.dll
+2026-12-30 07:40:56.031   Time stamp of our file: 2026-11-19 23:47:56.000
+2026-12-30 07:40:56.031   Installing the file.
+2026-12-30 07:40:56.033   Successfully installed the file.
+2026-12-30 07:40:56.033   -- File entry --
+2026-12-30 07:40:56.033   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mscorrc.dll
+2026-12-30 07:40:56.033   Time stamp of our file: 2026-11-19 23:26:04.000
+2026-12-30 07:40:56.033   Installing the file.
+2026-12-30 07:40:56.034   Successfully installed the file.
+2026-12-30 07:40:56.034   -- File entry --
+2026-12-30 07:40:56.034   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\msquic.dll
+2026-12-30 07:40:56.034   Time stamp of our file: 2026-11-13 00:07:46.000
+2026-12-30 07:40:56.034   Installing the file.
+2026-12-30 07:40:56.046   Successfully installed the file.
+2026-12-30 07:40:56.046   -- File entry --
+2026-12-30 07:40:56.046   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\netstandard.dll
+2026-12-30 07:40:56.046   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-30 07:40:56.046   Installing the file.
+2026-12-30 07:40:56.048   Successfully installed the file.
+2026-12-30 07:40:56.048   -- File entry --
+2026-12-30 07:40:56.048   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\PushNotificationsLongRunningTask.ProxyStub.dll
+2026-12-30 07:40:56.048   Time stamp of our file: 2026-12-05 02:10:20.000
+2026-12-30 07:40:56.048   Installing the file.
+2026-12-30 07:40:56.050   Successfully installed the file.
+2026-12-30 07:40:56.050   -- File entry --
+2026-12-30 07:40:56.050   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\RestartAgent.exe
+2026-12-30 07:40:56.050   Time stamp of our file: 2026-12-05 02:10:16.000
+2026-12-30 07:40:56.050   Installing the file.
+2026-12-30 07:40:56.052   Successfully installed the file.
+2026-12-30 07:40:56.052   -- File entry --
+2026-12-30 07:40:56.052   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\SQLitePCLRaw.batteries_v2.dll
+2026-12-30 07:40:56.052   Time stamp of our file: 2026-12-30 07:40:18.000
+2026-12-30 07:40:56.052   Installing the file.
+2026-12-30 07:40:56.053   Successfully installed the file.
+2026-12-30 07:40:56.053   -- File entry --
+2026-12-30 07:40:56.053   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\SQLitePCLRaw.core.dll
+2026-12-30 07:40:56.053   Time stamp of our file: 2026-12-30 07:40:18.000
+2026-12-30 07:40:56.053   Installing the file.
+2026-12-30 07:40:56.055   Successfully installed the file.
+2026-12-30 07:40:56.055   -- File entry --
+2026-12-30 07:40:56.055   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\SQLitePCLRaw.provider.e_sqlite3.dll
+2026-12-30 07:40:56.055   Time stamp of our file: 2026-12-30 07:40:18.000
+2026-12-30 07:40:56.055   Installing the file.
+2026-12-30 07:40:56.057   Successfully installed the file.
+2026-12-30 07:40:56.057   -- File entry --
+2026-12-30 07:40:56.057   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.AppContext.dll
+2026-12-30 07:40:56.057   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-30 07:40:56.057   Installing the file.
+2026-12-30 07:40:56.059   Successfully installed the file.
+2026-12-30 07:40:56.059   -- File entry --
+2026-12-30 07:40:56.059   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Buffers.dll
+2026-12-30 07:40:56.059   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-30 07:40:56.059   Installing the file.
+2026-12-30 07:40:56.059   Successfully installed the file.
+2026-12-30 07:40:56.059   -- File entry --
+2026-12-30 07:40:56.059   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Collections.Concurrent.dll
+2026-12-30 07:40:56.059   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:56.059   Installing the file.
+2026-12-30 07:40:56.065   Successfully installed the file.
+2026-12-30 07:40:56.065   -- File entry --
+2026-12-30 07:40:56.065   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Collections.dll
+2026-12-30 07:40:56.065   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:56.065   Installing the file.
+2026-12-30 07:40:56.072   Successfully installed the file.
+2026-12-30 07:40:56.072   -- File entry --
+2026-12-30 07:40:56.072   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Collections.Immutable.dll
+2026-12-30 07:40:56.072   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:56.072   Installing the file.
+2026-12-30 07:40:56.092   Successfully installed the file.
+2026-12-30 07:40:56.092   -- File entry --
+2026-12-30 07:40:56.092   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Collections.NonGeneric.dll
+2026-12-30 07:40:56.092   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:56.092   Installing the file.
+2026-12-30 07:40:56.094   Successfully installed the file.
+2026-12-30 07:40:56.094   -- File entry --
+2026-12-30 07:40:56.094   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Collections.Specialized.dll
+2026-12-30 07:40:56.094   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:56.094   Installing the file.
+2026-12-30 07:40:56.098   Successfully installed the file.
+2026-12-30 07:40:56.098   -- File entry --
+2026-12-30 07:40:56.098   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ComponentModel.Annotations.dll
+2026-12-30 07:40:56.098   Time stamp of our file: 2026-11-19 23:59:16.000
+2026-12-30 07:40:56.098   Installing the file.
+2026-12-30 07:40:56.102   Successfully installed the file.
+2026-12-30 07:40:56.102   -- File entry --
+2026-12-30 07:40:56.102   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ComponentModel.DataAnnotations.dll
+2026-12-30 07:40:56.102   Time stamp of our file: 2026-11-19 23:48:06.000
+2026-12-30 07:40:56.102   Installing the file.
+2026-12-30 07:40:56.102   Successfully installed the file.
+2026-12-30 07:40:56.102   -- File entry --
+2026-12-30 07:40:56.102   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ComponentModel.dll
+2026-12-30 07:40:56.102   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-30 07:40:56.102   Installing the file.
+2026-12-30 07:40:56.103   Successfully installed the file.
+2026-12-30 07:40:56.103   -- File entry --
+2026-12-30 07:40:56.103   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ComponentModel.EventBasedAsync.dll
+2026-12-30 07:40:56.103   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-30 07:40:56.103   Installing the file.
+2026-12-30 07:40:56.105   Successfully installed the file.
+2026-12-30 07:40:56.105   -- File entry --
+2026-12-30 07:40:56.105   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ComponentModel.Primitives.dll
+2026-12-30 07:40:56.105   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-30 07:40:56.105   Installing the file.
+2026-12-30 07:40:56.106   Successfully installed the file.
+2026-12-30 07:40:56.107   -- File entry --
+2026-12-30 07:40:56.107   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ComponentModel.TypeConverter.dll
+2026-12-30 07:40:56.107   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-30 07:40:56.107   Installing the file.
+2026-12-30 07:40:56.124   Successfully installed the file.
+2026-12-30 07:40:56.124   -- File entry --
+2026-12-30 07:40:56.124   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Configuration.dll
+2026-12-30 07:40:56.124   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-30 07:40:56.124   Installing the file.
+2026-12-30 07:40:56.140   Successfully installed the file.
+2026-12-30 07:40:56.140   -- File entry --
+2026-12-30 07:40:56.140   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Console.dll
+2026-12-30 07:40:56.140   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-30 07:40:56.140   Installing the file.
+2026-12-30 07:40:56.144   Successfully installed the file.
+2026-12-30 07:40:56.144   -- File entry --
+2026-12-30 07:40:56.144   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Core.dll
+2026-12-30 07:40:56.144   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-30 07:40:56.144   Installing the file.
+2026-12-30 07:40:56.145   Successfully installed the file.
+2026-12-30 07:40:56.145   -- File entry --
+2026-12-30 07:40:56.145   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Data.Common.dll
+2026-12-30 07:40:56.145   Time stamp of our file: 2026-11-19 23:59:18.000
+2026-12-30 07:40:56.145   Installing the file.
+2026-12-30 07:40:56.205   Successfully installed the file.
+2026-12-30 07:40:56.206   -- File entry --
+2026-12-30 07:40:56.206   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Data.DataSetExtensions.dll
+2026-12-30 07:40:56.206   Time stamp of our file: 2026-11-19 23:48:20.000
+2026-12-30 07:40:56.206   Installing the file.
+2026-12-30 07:40:56.207   Successfully installed the file.
+2026-12-30 07:40:56.207   -- File entry --
+2026-12-30 07:40:56.207   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Data.dll
+2026-12-30 07:40:56.207   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-30 07:40:56.207   Installing the file.
+2026-12-30 07:40:56.208   Successfully installed the file.
+2026-12-30 07:40:56.208   -- File entry --
+2026-12-30 07:40:56.208   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.Contracts.dll
+2026-12-30 07:40:56.208   Time stamp of our file: 2026-11-19 23:47:42.000
+2026-12-30 07:40:56.208   Installing the file.
+2026-12-30 07:40:56.209   Successfully installed the file.
+2026-12-30 07:40:56.209   -- File entry --
+2026-12-30 07:40:56.209   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.Debug.dll
+2026-12-30 07:40:56.209   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:56.209   Installing the file.
+2026-12-30 07:40:56.210   Successfully installed the file.
+2026-12-30 07:40:56.210   -- File entry --
+2026-12-30 07:40:56.210   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.DiagnosticSource.dll
+2026-12-30 07:40:56.210   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.210   Installing the file.
+2026-12-30 07:40:56.220   Successfully installed the file.
+2026-12-30 07:40:56.220   -- File entry --
+2026-12-30 07:40:56.220   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.FileVersionInfo.dll
+2026-12-30 07:40:56.222   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.222   Installing the file.
+2026-12-30 07:40:56.222   Successfully installed the file.
+2026-12-30 07:40:56.222   -- File entry --
+2026-12-30 07:40:56.222   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.Process.dll
+2026-12-30 07:40:56.222   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.222   Installing the file.
+2026-12-30 07:40:56.230   Successfully installed the file.
+2026-12-30 07:40:56.230   -- File entry --
+2026-12-30 07:40:56.230   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.StackTrace.dll
+2026-12-30 07:40:56.230   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.230   Installing the file.
+2026-12-30 07:40:56.231   Successfully installed the file.
+2026-12-30 07:40:56.231   -- File entry --
+2026-12-30 07:40:56.231   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.TextWriterTraceListener.dll
+2026-12-30 07:40:56.231   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.231   Installing the file.
+2026-12-30 07:40:56.233   Successfully installed the file.
+2026-12-30 07:40:56.233   -- File entry --
+2026-12-30 07:40:56.233   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.Tools.dll
+2026-12-30 07:40:56.234   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-30 07:40:56.234   Installing the file.
+2026-12-30 07:40:56.234   Successfully installed the file.
+2026-12-30 07:40:56.234   -- File entry --
+2026-12-30 07:40:56.234   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.TraceSource.dll
+2026-12-30 07:40:56.234   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.234   Installing the file.
+2026-12-30 07:40:56.237   Successfully installed the file.
+2026-12-30 07:40:56.237   -- File entry --
+2026-12-30 07:40:56.237   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Diagnostics.Tracing.dll
+2026-12-30 07:40:56.237   Time stamp of our file: 2026-11-19 23:44:08.000
+2026-12-30 07:40:56.237   Installing the file.
+2026-12-30 07:40:56.237   Successfully installed the file.
+2026-12-30 07:40:56.237   -- File entry --
+2026-12-30 07:40:56.237   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.dll
+2026-12-30 07:40:56.239   Time stamp of our file: 2026-11-19 23:48:22.000
+2026-12-30 07:40:56.239   Installing the file.
+2026-12-30 07:40:56.243   Successfully installed the file.
+2026-12-30 07:40:56.243   -- File entry --
+2026-12-30 07:40:56.243   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Drawing.dll
+2026-12-30 07:40:56.243   Time stamp of our file: 2026-11-19 23:48:04.000
+2026-12-30 07:40:56.243   Installing the file.
+2026-12-30 07:40:56.243   Successfully installed the file.
+2026-12-30 07:40:56.243   -- File entry --
+2026-12-30 07:40:56.243   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Drawing.Primitives.dll
+2026-12-30 07:40:56.243   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.243   Installing the file.
+2026-12-30 07:40:56.247   Successfully installed the file.
+2026-12-30 07:40:56.247   -- File entry --
+2026-12-30 07:40:56.247   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Dynamic.Runtime.dll
+2026-12-30 07:40:56.247   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:56.247   Installing the file.
+2026-12-30 07:40:56.247   Successfully installed the file.
+2026-12-30 07:40:56.247   -- File entry --
+2026-12-30 07:40:56.247   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Formats.Asn1.dll
+2026-12-30 07:40:56.247   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.247   Installing the file.
+2026-12-30 07:40:56.255   Successfully installed the file.
+2026-12-30 07:40:56.255   -- File entry --
+2026-12-30 07:40:56.255   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Formats.Tar.dll
+2026-12-30 07:40:56.255   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.255   Installing the file.
+2026-12-30 07:40:56.261   Successfully installed the file.
+2026-12-30 07:40:56.261   -- File entry --
+2026-12-30 07:40:56.261   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Globalization.Calendars.dll
+2026-12-30 07:40:56.262   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:56.262   Installing the file.
+2026-12-30 07:40:56.262   Successfully installed the file.
+2026-12-30 07:40:56.262   -- File entry --
+2026-12-30 07:40:56.262   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Globalization.dll
+2026-12-30 07:40:56.262   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-30 07:40:56.262   Installing the file.
+2026-12-30 07:40:56.263   Successfully installed the file.
+2026-12-30 07:40:56.263   -- File entry --
+2026-12-30 07:40:56.263   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Globalization.Extensions.dll
+2026-12-30 07:40:56.263   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:56.263   Installing the file.
+2026-12-30 07:40:56.264   Successfully installed the file.
+2026-12-30 07:40:56.264   -- File entry --
+2026-12-30 07:40:56.264   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Compression.Brotli.dll
+2026-12-30 07:40:56.265   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.265   Installing the file.
+2026-12-30 07:40:56.266   Successfully installed the file.
+2026-12-30 07:40:56.267   -- File entry --
+2026-12-30 07:40:56.267   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Compression.dll
+2026-12-30 07:40:56.267   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.267   Installing the file.
+2026-12-30 07:40:56.276   Successfully installed the file.
+2026-12-30 07:40:56.276   -- File entry --
+2026-12-30 07:40:56.276   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Compression.FileSystem.dll
+2026-12-30 07:40:56.276   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-30 07:40:56.276   Installing the file.
+2026-12-30 07:40:56.277   Successfully installed the file.
+2026-12-30 07:40:56.277   -- File entry --
+2026-12-30 07:40:56.277   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Compression.Native.dll
+2026-12-30 07:40:56.277   Time stamp of our file: 2026-11-19 23:43:48.000
+2026-12-30 07:40:56.277   Installing the file.
+2026-12-30 07:40:56.295   Successfully installed the file.
+2026-12-30 07:40:56.297   -- File entry --
+2026-12-30 07:40:56.297   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Compression.ZipFile.dll
+2026-12-30 07:40:56.297   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.297   Installing the file.
+2026-12-30 07:40:56.299   Successfully installed the file.
+2026-12-30 07:40:56.299   -- File entry --
+2026-12-30 07:40:56.299   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.dll
+2026-12-30 07:40:56.299   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-30 07:40:56.299   Installing the file.
+2026-12-30 07:40:56.300   Successfully installed the file.
+2026-12-30 07:40:56.300   -- File entry --
+2026-12-30 07:40:56.300   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.FileSystem.AccessControl.dll
+2026-12-30 07:40:56.300   Time stamp of our file: 2026-11-19 23:59:20.000
+2026-12-30 07:40:56.300   Installing the file.
+2026-12-30 07:40:56.302   Successfully installed the file.
+2026-12-30 07:40:56.302   -- File entry --
+2026-12-30 07:40:56.302   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.FileSystem.dll
+2026-12-30 07:40:56.303   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-30 07:40:56.303   Installing the file.
+2026-12-30 07:40:56.304   Successfully installed the file.
+2026-12-30 07:40:56.304   -- File entry --
+2026-12-30 07:40:56.304   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.FileSystem.DriveInfo.dll
+2026-12-30 07:40:56.304   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.304   Installing the file.
+2026-12-30 07:40:56.305   Successfully installed the file.
+2026-12-30 07:40:56.305   -- File entry --
+2026-12-30 07:40:56.305   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.FileSystem.Primitives.dll
+2026-12-30 07:40:56.305   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-30 07:40:56.305   Installing the file.
+2026-12-30 07:40:56.306   Successfully installed the file.
+2026-12-30 07:40:56.306   -- File entry --
+2026-12-30 07:40:56.306   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.FileSystem.Watcher.dll
+2026-12-30 07:40:56.306   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.306   Installing the file.
+2026-12-30 07:40:56.307   Successfully installed the file.
+2026-12-30 07:40:56.307   -- File entry --
+2026-12-30 07:40:56.307   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.IsolatedStorage.dll
+2026-12-30 07:40:56.307   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.307   Installing the file.
+2026-12-30 07:40:56.309   Successfully installed the file.
+2026-12-30 07:40:56.309   -- File entry --
+2026-12-30 07:40:56.309   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.MemoryMappedFiles.dll
+2026-12-30 07:40:56.311   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.311   Installing the file.
+2026-12-30 07:40:56.311   Successfully installed the file.
+2026-12-30 07:40:56.311   -- File entry --
+2026-12-30 07:40:56.311   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Pipelines.dll
+2026-12-30 07:40:56.311   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.311   Installing the file.
+2026-12-30 07:40:56.317   Successfully installed the file.
+2026-12-30 07:40:56.317   -- File entry --
+2026-12-30 07:40:56.317   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Pipes.AccessControl.dll
+2026-12-30 07:40:56.317   Time stamp of our file: 2026-11-19 23:45:34.000
+2026-12-30 07:40:56.317   Installing the file.
+2026-12-30 07:40:56.317   Successfully installed the file.
+2026-12-30 07:40:56.317   -- File entry --
+2026-12-30 07:40:56.317   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.Pipes.dll
+2026-12-30 07:40:56.317   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.317   Installing the file.
+2026-12-30 07:40:56.321   Successfully installed the file.
+2026-12-30 07:40:56.321   -- File entry --
+2026-12-30 07:40:56.321   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.IO.UnmanagedMemoryStream.dll
+2026-12-30 07:40:56.321   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-30 07:40:56.321   Installing the file.
+2026-12-30 07:40:56.321   Successfully installed the file.
+2026-12-30 07:40:56.321   -- File entry --
+2026-12-30 07:40:56.321   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Linq.AsyncEnumerable.dll
+2026-12-30 07:40:56.321   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.321   Installing the file.
+2026-12-30 07:40:56.344   Successfully installed the file.
+2026-12-30 07:40:56.344   -- File entry --
+2026-12-30 07:40:56.344   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Linq.dll
+2026-12-30 07:40:56.344   Time stamp of our file: 2026-11-19 23:59:22.000
+2026-12-30 07:40:56.344   Installing the file.
+2026-12-30 07:40:56.359   Successfully installed the file.
+2026-12-30 07:40:56.359   -- File entry --
+2026-12-30 07:40:56.359   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Linq.Expressions.dll
+2026-12-30 07:40:56.359   Time stamp of our file: 2026-11-19 23:59:24.000
+2026-12-30 07:40:56.359   Installing the file.
+2026-12-30 07:40:56.418   Successfully installed the file.
+2026-12-30 07:40:56.418   -- File entry --
+2026-12-30 07:40:56.418   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Linq.Parallel.dll
+2026-12-30 07:40:56.418   Time stamp of our file: 2026-11-19 23:59:24.000
+2026-12-30 07:40:56.418   Installing the file.
+2026-12-30 07:40:56.434   Successfully installed the file.
+2026-12-30 07:40:56.434   -- File entry --
+2026-12-30 07:40:56.434   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Linq.Queryable.dll
+2026-12-30 07:40:56.434   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.434   Installing the file.
+2026-12-30 07:40:56.437   Successfully installed the file.
+2026-12-30 07:40:56.437   -- File entry --
+2026-12-30 07:40:56.437   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Memory.dll
+2026-12-30 07:40:56.437   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.437   Installing the file.
+2026-12-30 07:40:56.442   Successfully installed the file.
+2026-12-30 07:40:56.442   -- File entry --
+2026-12-30 07:40:56.442   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.dll
+2026-12-30 07:40:56.442   Time stamp of our file: 2026-11-19 23:48:04.000
+2026-12-30 07:40:56.442   Installing the file.
+2026-12-30 07:40:56.444   Successfully installed the file.
+2026-12-30 07:40:56.444   -- File entry --
+2026-12-30 07:40:56.444   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Http.dll
+2026-12-30 07:40:56.444   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.444   Installing the file.
+2026-12-30 07:40:56.482   Successfully installed the file.
+2026-12-30 07:40:56.482   -- File entry --
+2026-12-30 07:40:56.482   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Http.Json.dll
+2026-12-30 07:40:56.482   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.482   Installing the file.
+2026-12-30 07:40:56.485   Successfully installed the file.
+2026-12-30 07:40:56.485   -- File entry --
+2026-12-30 07:40:56.485   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.HttpListener.dll
+2026-12-30 07:40:56.485   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.485   Installing the file.
+2026-12-30 07:40:56.498   Successfully installed the file.
+2026-12-30 07:40:56.498   -- File entry --
+2026-12-30 07:40:56.499   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Mail.dll
+2026-12-30 07:40:56.499   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.499   Installing the file.
+2026-12-30 07:40:56.510   Successfully installed the file.
+2026-12-30 07:40:56.510   -- File entry --
+2026-12-30 07:40:56.510   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.NameResolution.dll
+2026-12-30 07:40:56.510   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.510   Installing the file.
+2026-12-30 07:40:56.512   Successfully installed the file.
+2026-12-30 07:40:56.512   -- File entry --
+2026-12-30 07:40:56.512   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.NetworkInformation.dll
+2026-12-30 07:40:56.512   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.512   Installing the file.
+2026-12-30 07:40:56.518   Successfully installed the file.
+2026-12-30 07:40:56.518   -- File entry --
+2026-12-30 07:40:56.518   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Ping.dll
+2026-12-30 07:40:56.518   Time stamp of our file: 2026-11-19 23:59:26.000
+2026-12-30 07:40:56.518   Installing the file.
+2026-12-30 07:40:56.520   Successfully installed the file.
+2026-12-30 07:40:56.520   -- File entry --
+2026-12-30 07:40:56.520   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Primitives.dll
+2026-12-30 07:40:56.520   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.520   Installing the file.
+2026-12-30 07:40:56.525   Successfully installed the file.
+2026-12-30 07:40:56.525   -- File entry --
+2026-12-30 07:40:56.525   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Quic.dll
+2026-12-30 07:40:56.525   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.525   Installing the file.
+2026-12-30 07:40:56.532   Successfully installed the file.
+2026-12-30 07:40:56.532   -- File entry --
+2026-12-30 07:40:56.532   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Requests.dll
+2026-12-30 07:40:56.532   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.534   Installing the file.
+2026-12-30 07:40:56.542   Successfully installed the file.
+2026-12-30 07:40:56.542   -- File entry --
+2026-12-30 07:40:56.542   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Security.dll
+2026-12-30 07:40:56.542   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.542   Installing the file.
+2026-12-30 07:40:56.555   Successfully installed the file.
+2026-12-30 07:40:56.555   -- File entry --
+2026-12-30 07:40:56.555   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.ServerSentEvents.dll
+2026-12-30 07:40:56.555   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.555   Installing the file.
+2026-12-30 07:40:56.559   Successfully installed the file.
+2026-12-30 07:40:56.559   -- File entry --
+2026-12-30 07:40:56.559   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.ServicePoint.dll
+2026-12-30 07:40:56.559   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-30 07:40:56.559   Installing the file.
+2026-12-30 07:40:56.559   Successfully installed the file.
+2026-12-30 07:40:56.559   -- File entry --
+2026-12-30 07:40:56.559   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.Sockets.dll
+2026-12-30 07:40:56.559   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.559   Installing the file.
+2026-12-30 07:40:56.572   Successfully installed the file.
+2026-12-30 07:40:56.572   -- File entry --
+2026-12-30 07:40:56.572   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.WebClient.dll
+2026-12-30 07:40:56.572   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.572   Installing the file.
+2026-12-30 07:40:56.575   Successfully installed the file.
+2026-12-30 07:40:56.575   -- File entry --
+2026-12-30 07:40:56.575   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.WebHeaderCollection.dll
+2026-12-30 07:40:56.575   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.575   Installing the file.
+2026-12-30 07:40:56.577   Successfully installed the file.
+2026-12-30 07:40:56.577   -- File entry --
+2026-12-30 07:40:56.577   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.WebProxy.dll
+2026-12-30 07:40:56.577   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.577   Installing the file.
+2026-12-30 07:40:56.578   Successfully installed the file.
+2026-12-30 07:40:56.578   -- File entry --
+2026-12-30 07:40:56.578   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.WebSockets.Client.dll
+2026-12-30 07:40:56.578   Time stamp of our file: 2026-11-19 23:59:28.000
+2026-12-30 07:40:56.578   Installing the file.
+2026-12-30 07:40:56.581   Successfully installed the file.
+2026-12-30 07:40:56.581   -- File entry --
+2026-12-30 07:40:56.581   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Net.WebSockets.dll
+2026-12-30 07:40:56.581   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-30 07:40:56.581   Installing the file.
+2026-12-30 07:40:56.586   Successfully installed the file.
+2026-12-30 07:40:56.586   -- File entry --
+2026-12-30 07:40:56.586   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Numerics.dll
+2026-12-30 07:40:56.586   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:56.586   Installing the file.
+2026-12-30 07:40:56.587   Successfully installed the file.
+2026-12-30 07:40:56.587   -- File entry --
+2026-12-30 07:40:56.587   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Numerics.Vectors.dll
+2026-12-30 07:40:56.587   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-30 07:40:56.587   Installing the file.
+2026-12-30 07:40:56.588   Successfully installed the file.
+2026-12-30 07:40:56.588   -- File entry --
+2026-12-30 07:40:56.588   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ObjectModel.dll
+2026-12-30 07:40:56.588   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-30 07:40:56.588   Installing the file.
+2026-12-30 07:40:56.590   Successfully installed the file.
+2026-12-30 07:40:56.590   -- File entry --
+2026-12-30 07:40:56.590   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Private.CoreLib.dll
+2026-12-30 07:40:56.590   Time stamp of our file: 2026-11-19 23:30:22.000
+2026-12-30 07:40:56.590   Installing the file.
+2026-12-30 07:40:56.967   Successfully installed the file.
+2026-12-30 07:40:56.967   -- File entry --
+2026-12-30 07:40:56.967   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Private.DataContractSerialization.dll
+2026-12-30 07:40:56.967   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-30 07:40:56.967   Installing the file.
+2026-12-30 07:40:57.011   Successfully installed the file.
+2026-12-30 07:40:57.011   -- File entry --
+2026-12-30 07:40:57.011   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Private.Uri.dll
+2026-12-30 07:40:57.011   Time stamp of our file: 2026-11-19 23:59:30.000
+2026-12-30 07:40:57.011   Installing the file.
+2026-12-30 07:40:57.018   Successfully installed the file.
+2026-12-30 07:40:57.018   -- File entry --
+2026-12-30 07:40:57.018   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Private.Xml.dll
+2026-12-30 07:40:57.018   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-30 07:40:57.018   Installing the file.
+2026-12-30 07:40:57.181   Successfully installed the file.
+2026-12-30 07:40:57.181   -- File entry --
+2026-12-30 07:40:57.181   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Private.Xml.Linq.dll
+2026-12-30 07:40:57.181   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-30 07:40:57.181   Installing the file.
+2026-12-30 07:40:57.189   Successfully installed the file.
+2026-12-30 07:40:57.189   -- File entry --
+2026-12-30 07:40:57.189   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.DispatchProxy.dll
+2026-12-30 07:40:57.189   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-30 07:40:57.189   Installing the file.
+2026-12-30 07:40:57.193   Successfully installed the file.
+2026-12-30 07:40:57.193   -- File entry --
+2026-12-30 07:40:57.193   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.dll
+2026-12-30 07:40:57.193   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.193   Installing the file.
+2026-12-30 07:40:57.193   Successfully installed the file.
+2026-12-30 07:40:57.193   -- File entry --
+2026-12-30 07:40:57.193   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.Emit.dll
+2026-12-30 07:40:57.193   Time stamp of our file: 2026-11-19 23:59:32.000
+2026-12-30 07:40:57.193   Installing the file.
+2026-12-30 07:40:57.201   Successfully installed the file.
+2026-12-30 07:40:57.201   -- File entry --
+2026-12-30 07:40:57.201   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.Emit.ILGeneration.dll
+2026-12-30 07:40:57.201   Time stamp of our file: 2026-11-19 23:44:24.000
+2026-12-30 07:40:57.201   Installing the file.
+2026-12-30 07:40:57.201   Successfully installed the file.
+2026-12-30 07:40:57.201   -- File entry --
+2026-12-30 07:40:57.201   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.Emit.Lightweight.dll
+2026-12-30 07:40:57.201   Time stamp of our file: 2026-11-19 23:44:24.000
+2026-12-30 07:40:57.201   Installing the file.
+2026-12-30 07:40:57.205   Successfully installed the file.
+2026-12-30 07:40:57.205   -- File entry --
+2026-12-30 07:40:57.205   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.Extensions.dll
+2026-12-30 07:40:57.205   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-30 07:40:57.205   Installing the file.
+2026-12-30 07:40:57.207   Successfully installed the file.
+2026-12-30 07:40:57.207   -- File entry --
+2026-12-30 07:40:57.207   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.Metadata.dll
+2026-12-30 07:40:57.207   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.207   Installing the file.
+2026-12-30 07:40:57.232   Successfully installed the file.
+2026-12-30 07:40:57.232   -- File entry --
+2026-12-30 07:40:57.232   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.Primitives.dll
+2026-12-30 07:40:57.232   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-30 07:40:57.232   Installing the file.
+2026-12-30 07:40:57.233   Successfully installed the file.
+2026-12-30 07:40:57.233   -- File entry --
+2026-12-30 07:40:57.233   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Reflection.TypeExtensions.dll
+2026-12-30 07:40:57.233   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.233   Installing the file.
+2026-12-30 07:40:57.235   Successfully installed the file.
+2026-12-30 07:40:57.235   -- File entry --
+2026-12-30 07:40:57.235   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Resources.Reader.dll
+2026-12-30 07:40:57.235   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.235   Installing the file.
+2026-12-30 07:40:57.236   Successfully installed the file.
+2026-12-30 07:40:57.236   -- File entry --
+2026-12-30 07:40:57.236   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Resources.ResourceManager.dll
+2026-12-30 07:40:57.236   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.236   Installing the file.
+2026-12-30 07:40:57.237   Successfully installed the file.
+2026-12-30 07:40:57.237   -- File entry --
+2026-12-30 07:40:57.237   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Resources.Writer.dll
+2026-12-30 07:40:57.237   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.237   Installing the file.
+2026-12-30 07:40:57.239   Successfully installed the file.
+2026-12-30 07:40:57.239   -- File entry --
+2026-12-30 07:40:57.239   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.CompilerServices.Unsafe.dll
+2026-12-30 07:40:57.239   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.239   Installing the file.
+2026-12-30 07:40:57.240   Successfully installed the file.
+2026-12-30 07:40:57.240   -- File entry --
+2026-12-30 07:40:57.240   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.CompilerServices.VisualC.dll
+2026-12-30 07:40:57.241   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.241   Installing the file.
+2026-12-30 07:40:57.242   Successfully installed the file.
+2026-12-30 07:40:57.242   -- File entry --
+2026-12-30 07:40:57.242   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.dll
+2026-12-30 07:40:57.242   Time stamp of our file: 2026-11-19 23:44:22.000
+2026-12-30 07:40:57.242   Installing the file.
+2026-12-30 07:40:57.243   Successfully installed the file.
+2026-12-30 07:40:57.243   -- File entry --
+2026-12-30 07:40:57.243   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Extensions.dll
+2026-12-30 07:40:57.243   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.243   Installing the file.
+2026-12-30 07:40:57.244   Successfully installed the file.
+2026-12-30 07:40:57.244   -- File entry --
+2026-12-30 07:40:57.245   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Handles.dll
+2026-12-30 07:40:57.245   Time stamp of our file: 2026-11-19 23:47:26.000
+2026-12-30 07:40:57.245   Installing the file.
+2026-12-30 07:40:57.246   Successfully installed the file.
+2026-12-30 07:40:57.247   -- File entry --
+2026-12-30 07:40:57.247   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.InteropServices.dll
+2026-12-30 07:40:57.247   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.247   Installing the file.
+2026-12-30 07:40:57.250   Successfully installed the file.
+2026-12-30 07:40:57.250   -- File entry --
+2026-12-30 07:40:57.250   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.InteropServices.JavaScript.dll
+2026-12-30 07:40:57.250   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.250   Installing the file.
+2026-12-30 07:40:57.251   Successfully installed the file.
+2026-12-30 07:40:57.251   -- File entry --
+2026-12-30 07:40:57.251   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.InteropServices.RuntimeInformation.dll
+2026-12-30 07:40:57.251   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-30 07:40:57.251   Installing the file.
+2026-12-30 07:40:57.252   Successfully installed the file.
+2026-12-30 07:40:57.252   -- File entry --
+2026-12-30 07:40:57.252   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Intrinsics.dll
+2026-12-30 07:40:57.252   Time stamp of our file: 2026-11-19 23:44:18.000
+2026-12-30 07:40:57.252   Installing the file.
+2026-12-30 07:40:57.253   Successfully installed the file.
+2026-12-30 07:40:57.253   -- File entry --
+2026-12-30 07:40:57.253   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Loader.dll
+2026-12-30 07:40:57.253   Time stamp of our file: 2026-11-19 23:44:22.000
+2026-12-30 07:40:57.253   Installing the file.
+2026-12-30 07:40:57.254   Successfully installed the file.
+2026-12-30 07:40:57.254   -- File entry --
+2026-12-30 07:40:57.254   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Numerics.dll
+2026-12-30 07:40:57.254   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.254   Installing the file.
+2026-12-30 07:40:57.262   Successfully installed the file.
+2026-12-30 07:40:57.262   -- File entry --
+2026-12-30 07:40:57.262   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Serialization.dll
+2026-12-30 07:40:57.262   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-30 07:40:57.262   Installing the file.
+2026-12-30 07:40:57.263   Successfully installed the file.
+2026-12-30 07:40:57.263   -- File entry --
+2026-12-30 07:40:57.263   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Serialization.Formatters.dll
+2026-12-30 07:40:57.263   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.263   Installing the file.
+2026-12-30 07:40:57.267   Successfully installed the file.
+2026-12-30 07:40:57.267   -- File entry --
+2026-12-30 07:40:57.267   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Serialization.Json.dll
+2026-12-30 07:40:57.267   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-30 07:40:57.267   Installing the file.
+2026-12-30 07:40:57.268   Successfully installed the file.
+2026-12-30 07:40:57.268   -- File entry --
+2026-12-30 07:40:57.268   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Serialization.Primitives.dll
+2026-12-30 07:40:57.268   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.268   Installing the file.
+2026-12-30 07:40:57.269   Successfully installed the file.
+2026-12-30 07:40:57.269   -- File entry --
+2026-12-30 07:40:57.269   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Runtime.Serialization.Xml.dll
+2026-12-30 07:40:57.269   Time stamp of our file: 2026-11-19 23:47:54.000
+2026-12-30 07:40:57.269   Installing the file.
+2026-12-30 07:40:57.270   Successfully installed the file.
+2026-12-30 07:40:57.270   -- File entry --
+2026-12-30 07:40:57.270   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.AccessControl.dll
+2026-12-30 07:40:57.270   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.270   Installing the file.
+2026-12-30 07:40:57.276   Successfully installed the file.
+2026-12-30 07:40:57.276   -- File entry --
+2026-12-30 07:40:57.276   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Claims.dll
+2026-12-30 07:40:57.276   Time stamp of our file: 2026-11-19 23:59:34.000
+2026-12-30 07:40:57.276   Installing the file.
+2026-12-30 07:40:57.279   Successfully installed the file.
+2026-12-30 07:40:57.279   -- File entry --
+2026-12-30 07:40:57.279   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.Algorithms.dll
+2026-12-30 07:40:57.279   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-30 07:40:57.279   Installing the file.
+2026-12-30 07:40:57.279   Successfully installed the file.
+2026-12-30 07:40:57.279   -- File entry --
+2026-12-30 07:40:57.279   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.Cng.dll
+2026-12-30 07:40:57.279   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-30 07:40:57.279   Installing the file.
+2026-12-30 07:40:57.280   Successfully installed the file.
+2026-12-30 07:40:57.280   -- File entry --
+2026-12-30 07:40:57.280   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.Csp.dll
+2026-12-30 07:40:57.281   Time stamp of our file: 2026-11-19 23:47:40.000
+2026-12-30 07:40:57.281   Installing the file.
+2026-12-30 07:40:57.281   Successfully installed the file.
+2026-12-30 07:40:57.281   -- File entry --
+2026-12-30 07:40:57.281   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.dll
+2026-12-30 07:40:57.281   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-30 07:40:57.281   Installing the file.
+2026-12-30 07:40:57.333   Successfully installed the file.
+2026-12-30 07:40:57.333   -- File entry --
+2026-12-30 07:40:57.333   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.Encoding.dll
+2026-12-30 07:40:57.333   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-30 07:40:57.333   Installing the file.
+2026-12-30 07:40:57.334   Successfully installed the file.
+2026-12-30 07:40:57.334   -- File entry --
+2026-12-30 07:40:57.334   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.OpenSsl.dll
+2026-12-30 07:40:57.334   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-30 07:40:57.334   Installing the file.
+2026-12-30 07:40:57.334   Successfully installed the file.
+2026-12-30 07:40:57.334   -- File entry --
+2026-12-30 07:40:57.334   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.Primitives.dll
+2026-12-30 07:40:57.334   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-30 07:40:57.334   Installing the file.
+2026-12-30 07:40:57.334   Successfully installed the file.
+2026-12-30 07:40:57.334   -- File entry --
+2026-12-30 07:40:57.334   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Cryptography.X509Certificates.dll
+2026-12-30 07:40:57.334   Time stamp of our file: 2026-11-19 23:47:34.000
+2026-12-30 07:40:57.334   Installing the file.
+2026-12-30 07:40:57.336   Successfully installed the file.
+2026-12-30 07:40:57.336   -- File entry --
+2026-12-30 07:40:57.336   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.dll
+2026-12-30 07:40:57.336   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-30 07:40:57.336   Installing the file.
+2026-12-30 07:40:57.336   Successfully installed the file.
+2026-12-30 07:40:57.336   -- File entry --
+2026-12-30 07:40:57.336   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Principal.dll
+2026-12-30 07:40:57.336   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.336   Installing the file.
+2026-12-30 07:40:57.338   Successfully installed the file.
+2026-12-30 07:40:57.338   -- File entry --
+2026-12-30 07:40:57.338   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.Principal.Windows.dll
+2026-12-30 07:40:57.338   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-30 07:40:57.338   Installing the file.
+2026-12-30 07:40:57.342   Successfully installed the file.
+2026-12-30 07:40:57.342   -- File entry --
+2026-12-30 07:40:57.342   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Security.SecureString.dll
+2026-12-30 07:40:57.342   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.342   Installing the file.
+2026-12-30 07:40:57.344   Successfully installed the file.
+2026-12-30 07:40:57.344   -- File entry --
+2026-12-30 07:40:57.344   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ServiceModel.Web.dll
+2026-12-30 07:40:57.344   Time stamp of our file: 2026-11-19 23:47:58.000
+2026-12-30 07:40:57.344   Installing the file.
+2026-12-30 07:40:57.344   Successfully installed the file.
+2026-12-30 07:40:57.344   -- File entry --
+2026-12-30 07:40:57.344   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ServiceProcess.dll
+2026-12-30 07:40:57.344   Time stamp of our file: 2026-11-19 23:47:42.000
+2026-12-30 07:40:57.344   Installing the file.
+2026-12-30 07:40:57.344   Successfully installed the file.
+2026-12-30 07:40:57.344   -- File entry --
+2026-12-30 07:40:57.344   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Text.Encoding.CodePages.dll
+2026-12-30 07:40:57.344   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-30 07:40:57.344   Installing the file.
+2026-12-30 07:40:57.361   Successfully installed the file.
+2026-12-30 07:40:57.361   -- File entry --
+2026-12-30 07:40:57.361   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Text.Encoding.dll
+2026-12-30 07:40:57.361   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.361   Installing the file.
+2026-12-30 07:40:57.362   Successfully installed the file.
+2026-12-30 07:40:57.362   -- File entry --
+2026-12-30 07:40:57.362   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Text.Encoding.Extensions.dll
+2026-12-30 07:40:57.362   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-30 07:40:57.362   Installing the file.
+2026-12-30 07:40:57.362   Successfully installed the file.
+2026-12-30 07:40:57.362   -- File entry --
+2026-12-30 07:40:57.362   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Text.Encodings.Web.dll
+2026-12-30 07:40:57.362   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-30 07:40:57.362   Installing the file.
+2026-12-30 07:40:57.366   Successfully installed the file.
+2026-12-30 07:40:57.366   -- File entry --
+2026-12-30 07:40:57.366   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Text.Json.dll
+2026-12-30 07:40:57.366   Time stamp of our file: 2026-11-19 23:59:36.000
+2026-12-30 07:40:57.366   Installing the file.
+2026-12-30 07:40:57.404   Successfully installed the file.
+2026-12-30 07:40:57.404   -- File entry --
+2026-12-30 07:40:57.404   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Text.RegularExpressions.dll
+2026-12-30 07:40:57.404   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.404   Installing the file.
+2026-12-30 07:40:57.427   Successfully installed the file.
+2026-12-30 07:40:57.427   -- File entry --
+2026-12-30 07:40:57.427   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.AccessControl.dll
+2026-12-30 07:40:57.427   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.427   Installing the file.
+2026-12-30 07:40:57.430   Successfully installed the file.
+2026-12-30 07:40:57.430   -- File entry --
+2026-12-30 07:40:57.430   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Channels.dll
+2026-12-30 07:40:57.430   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.430   Installing the file.
+2026-12-30 07:40:57.434   Successfully installed the file.
+2026-12-30 07:40:57.434   -- File entry --
+2026-12-30 07:40:57.434   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.dll
+2026-12-30 07:40:57.434   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.434   Installing the file.
+2026-12-30 07:40:57.436   Successfully installed the file.
+2026-12-30 07:40:57.436   -- File entry --
+2026-12-30 07:40:57.436   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Overlapped.dll
+2026-12-30 07:40:57.436   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-30 07:40:57.436   Installing the file.
+2026-12-30 07:40:57.437   Successfully installed the file.
+2026-12-30 07:40:57.437   -- File entry --
+2026-12-30 07:40:57.437   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Tasks.Dataflow.dll
+2026-12-30 07:40:57.437   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.437   Installing the file.
+2026-12-30 07:40:57.447   Successfully installed the file.
+2026-12-30 07:40:57.447   -- File entry --
+2026-12-30 07:40:57.447   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Tasks.dll
+2026-12-30 07:40:57.447   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-30 07:40:57.447   Installing the file.
+2026-12-30 07:40:57.448   Successfully installed the file.
+2026-12-30 07:40:57.448   -- File entry --
+2026-12-30 07:40:57.448   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Tasks.Extensions.dll
+2026-12-30 07:40:57.448   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.448   Installing the file.
+2026-12-30 07:40:57.449   Successfully installed the file.
+2026-12-30 07:40:57.449   -- File entry --
+2026-12-30 07:40:57.449   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Tasks.Parallel.dll
+2026-12-30 07:40:57.449   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.449   Installing the file.
+2026-12-30 07:40:57.452   Successfully installed the file.
+2026-12-30 07:40:57.452   -- File entry --
+2026-12-30 07:40:57.452   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Thread.dll
+2026-12-30 07:40:57.453   Time stamp of our file: 2026-11-19 23:44:12.000
+2026-12-30 07:40:57.453   Installing the file.
+2026-12-30 07:40:57.453   Successfully installed the file.
+2026-12-30 07:40:57.453   -- File entry --
+2026-12-30 07:40:57.453   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.ThreadPool.dll
+2026-12-30 07:40:57.453   Time stamp of our file: 2026-11-19 23:44:14.000
+2026-12-30 07:40:57.453   Installing the file.
+2026-12-30 07:40:57.454   Successfully installed the file.
+2026-12-30 07:40:57.454   -- File entry --
+2026-12-30 07:40:57.454   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Threading.Timer.dll
+2026-12-30 07:40:57.454   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.454   Installing the file.
+2026-12-30 07:40:57.455   Successfully installed the file.
+2026-12-30 07:40:57.455   -- File entry --
+2026-12-30 07:40:57.455   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Transactions.dll
+2026-12-30 07:40:57.455   Time stamp of our file: 2026-11-19 23:47:30.000
+2026-12-30 07:40:57.455   Installing the file.
+2026-12-30 07:40:57.459   Successfully installed the file.
+2026-12-30 07:40:57.459   -- File entry --
+2026-12-30 07:40:57.459   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Transactions.Local.dll
+2026-12-30 07:40:57.459   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.459   Installing the file.
+2026-12-30 07:40:57.472   Successfully installed the file.
+2026-12-30 07:40:57.472   -- File entry --
+2026-12-30 07:40:57.472   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.ValueTuple.dll
+2026-12-30 07:40:57.472   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.472   Installing the file.
+2026-12-30 07:40:57.472   Successfully installed the file.
+2026-12-30 07:40:57.472   -- File entry --
+2026-12-30 07:40:57.472   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Web.dll
+2026-12-30 07:40:57.472   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-30 07:40:57.472   Installing the file.
+2026-12-30 07:40:57.473   Successfully installed the file.
+2026-12-30 07:40:57.473   -- File entry --
+2026-12-30 07:40:57.473   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Web.HttpUtility.dll
+2026-12-30 07:40:57.474   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.474   Installing the file.
+2026-12-30 07:40:57.475   Successfully installed the file.
+2026-12-30 07:40:57.475   -- File entry --
+2026-12-30 07:40:57.475   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Windows.dll
+2026-12-30 07:40:57.476   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-30 07:40:57.476   Installing the file.
+2026-12-30 07:40:57.476   Successfully installed the file.
+2026-12-30 07:40:57.476   -- File entry --
+2026-12-30 07:40:57.476   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.dll
+2026-12-30 07:40:57.476   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-30 07:40:57.476   Installing the file.
+2026-12-30 07:40:57.477   Successfully installed the file.
+2026-12-30 07:40:57.477   -- File entry --
+2026-12-30 07:40:57.477   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.Linq.dll
+2026-12-30 07:40:57.477   Time stamp of our file: 2026-11-19 23:47:46.000
+2026-12-30 07:40:57.477   Installing the file.
+2026-12-30 07:40:57.478   Successfully installed the file.
+2026-12-30 07:40:57.478   -- File entry --
+2026-12-30 07:40:57.478   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.ReaderWriter.dll
+2026-12-30 07:40:57.478   Time stamp of our file: 2026-11-19 23:46:48.000
+2026-12-30 07:40:57.478   Installing the file.
+2026-12-30 07:40:57.479   Successfully installed the file.
+2026-12-30 07:40:57.479   -- File entry --
+2026-12-30 07:40:57.479   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.Serialization.dll
+2026-12-30 07:40:57.479   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-30 07:40:57.479   Installing the file.
+2026-12-30 07:40:57.480   Successfully installed the file.
+2026-12-30 07:40:57.480   -- File entry --
+2026-12-30 07:40:57.480   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.XDocument.dll
+2026-12-30 07:40:57.480   Time stamp of our file: 2026-11-19 23:47:46.000
+2026-12-30 07:40:57.480   Installing the file.
+2026-12-30 07:40:57.480   Successfully installed the file.
+2026-12-30 07:40:57.481   -- File entry --
+2026-12-30 07:40:57.481   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.XmlDocument.dll
+2026-12-30 07:40:57.481   Time stamp of our file: 2026-11-19 23:47:28.000
+2026-12-30 07:40:57.481   Installing the file.
+2026-12-30 07:40:57.482   Successfully installed the file.
+2026-12-30 07:40:57.482   -- File entry --
+2026-12-30 07:40:57.482   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.XmlSerializer.dll
+2026-12-30 07:40:57.482   Time stamp of our file: 2026-11-19 23:47:36.000
+2026-12-30 07:40:57.482   Installing the file.
+2026-12-30 07:40:57.482   Successfully installed the file.
+2026-12-30 07:40:57.482   -- File entry --
+2026-12-30 07:40:57.482   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.XPath.dll
+2026-12-30 07:40:57.482   Time stamp of our file: 2026-11-19 23:47:44.000
+2026-12-30 07:40:57.482   Installing the file.
+2026-12-30 07:40:57.483   Successfully installed the file.
+2026-12-30 07:40:57.483   -- File entry --
+2026-12-30 07:40:57.483   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\System.Xml.XPath.XDocument.dll
+2026-12-30 07:40:57.484   Time stamp of our file: 2026-11-19 23:59:38.000
+2026-12-30 07:40:57.484   Installing the file.
+2026-12-30 07:40:57.485   Successfully installed the file.
+2026-12-30 07:40:57.485   -- File entry --
+2026-12-30 07:40:57.485   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\THIRD-PARTY-NOTICES.txt
+2026-12-30 07:40:57.485   Time stamp of our file: 2026-12-30 07:39:04.000
+2026-12-30 07:40:57.485   Installing the file.
+2026-12-30 07:40:57.486   Successfully installed the file.
+2026-12-30 07:40:57.486   -- File entry --
+2026-12-30 07:40:57.486   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\WebView2Loader.dll
+2026-12-30 07:40:57.486   Time stamp of our file: 2026-01-14 10:12:50.000
+2026-12-30 07:40:57.486   Installing the file.
+2026-12-30 07:40:57.489   Successfully installed the file.
+2026-12-30 07:40:57.489   -- File entry --
+2026-12-30 07:40:57.489   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\WindowsBase.dll
+2026-12-30 07:40:57.489   Time stamp of our file: 2026-11-19 23:47:32.000
+2026-12-30 07:40:57.489   Installing the file.
+2026-12-30 07:40:57.491   Successfully installed the file.
+2026-12-30 07:40:57.491   -- File entry --
+2026-12-30 07:40:57.491   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\WinRT.Runtime.dll
+2026-12-30 07:40:57.491   Time stamp of our file: 2026-12-30 07:40:20.000
+2026-12-30 07:40:57.491   Installing the file.
+2026-12-30 07:40:57.516   Successfully installed the file.
+2026-12-30 07:40:57.516   -- File entry --
+2026-12-30 07:40:57.516   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\WinUIEdit.dll
+2026-12-30 07:40:57.516   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.516   Installing the file.
+2026-12-30 07:40:57.588   Successfully installed the file.
+2026-12-30 07:40:57.588   -- File entry --
+2026-12-30 07:40:57.588   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\wuceffectsi.dll
+2026-12-30 07:40:57.588   Time stamp of our file: 2026-12-04 23:23:00.000
+2026-12-30 07:40:57.588   Installing the file.
+2026-12-30 07:40:57.598   Successfully installed the file.
+2026-12-30 07:40:57.598   -- File entry --
+2026-12-30 07:40:57.598   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\af-ZA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.598   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.598   Installing the file.
+2026-12-30 07:40:57.598   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\af-ZA
+2026-12-30 07:40:57.599   Successfully installed the file.
+2026-12-30 07:40:57.599   -- File entry --
+2026-12-30 07:40:57.599   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\af-ZA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.599   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.599   Installing the file.
+2026-12-30 07:40:57.600   Successfully installed the file.
+2026-12-30 07:40:57.600   -- File entry --
+2026-12-30 07:40:57.600   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\am-ET\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.600   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.600   Installing the file.
+2026-12-30 07:40:57.600   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\am-ET
+2026-12-30 07:40:57.601   Successfully installed the file.
+2026-12-30 07:40:57.601   -- File entry --
+2026-12-30 07:40:57.601   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\am-ET\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.601   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.601   Installing the file.
+2026-12-30 07:40:57.602   Successfully installed the file.
+2026-12-30 07:40:57.602   -- File entry --
+2026-12-30 07:40:57.602   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ar-SA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.602   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.602   Installing the file.
+2026-12-30 07:40:57.602   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ar-SA
+2026-12-30 07:40:57.603   Successfully installed the file.
+2026-12-30 07:40:57.603   -- File entry --
+2026-12-30 07:40:57.603   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ar-SA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.603   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.603   Installing the file.
+2026-12-30 07:40:57.604   Successfully installed the file.
+2026-12-30 07:40:57.604   -- File entry --
+2026-12-30 07:40:57.604   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\as-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.604   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.604   Installing the file.
+2026-12-30 07:40:57.604   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\as-IN
+2026-12-30 07:40:57.605   Successfully installed the file.
+2026-12-30 07:40:57.605   -- File entry --
+2026-12-30 07:40:57.605   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\as-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.605   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.605   Installing the file.
+2026-12-30 07:40:57.606   Successfully installed the file.
+2026-12-30 07:40:57.606   -- File entry --
+2026-12-30 07:40:57.606   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\az-Latn-AZ\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.606   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.606   Installing the file.
+2026-12-30 07:40:57.606   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\az-Latn-AZ
+2026-12-30 07:40:57.607   Successfully installed the file.
+2026-12-30 07:40:57.607   -- File entry --
+2026-12-30 07:40:57.607   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\az-Latn-AZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.607   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.607   Installing the file.
+2026-12-30 07:40:57.608   Successfully installed the file.
+2026-12-30 07:40:57.608   -- File entry --
+2026-12-30 07:40:57.608   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bg-BG\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.608   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.608   Installing the file.
+2026-12-30 07:40:57.608   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bg-BG
+2026-12-30 07:40:57.609   Successfully installed the file.
+2026-12-30 07:40:57.609   -- File entry --
+2026-12-30 07:40:57.609   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bg-BG\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.609   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.609   Installing the file.
+2026-12-30 07:40:57.610   Successfully installed the file.
+2026-12-30 07:40:57.610   -- File entry --
+2026-12-30 07:40:57.610   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bn-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.610   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.610   Installing the file.
+2026-12-30 07:40:57.610   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bn-IN
+2026-12-30 07:40:57.611   Successfully installed the file.
+2026-12-30 07:40:57.611   -- File entry --
+2026-12-30 07:40:57.611   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bn-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.611   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.611   Installing the file.
+2026-12-30 07:40:57.611   Successfully installed the file.
+2026-12-30 07:40:57.611   -- File entry --
+2026-12-30 07:40:57.611   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bs-Latn-BA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.611   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.611   Installing the file.
+2026-12-30 07:40:57.611   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bs-Latn-BA
+2026-12-30 07:40:57.613   Successfully installed the file.
+2026-12-30 07:40:57.613   -- File entry --
+2026-12-30 07:40:57.613   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\bs-Latn-BA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.613   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.613   Installing the file.
+2026-12-30 07:40:57.613   Successfully installed the file.
+2026-12-30 07:40:57.613   -- File entry --
+2026-12-30 07:40:57.613   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ca-ES\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.613   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.613   Installing the file.
+2026-12-30 07:40:57.613   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ca-ES
+2026-12-30 07:40:57.615   Successfully installed the file.
+2026-12-30 07:40:57.615   -- File entry --
+2026-12-30 07:40:57.615   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ca-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.615   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.615   Installing the file.
+2026-12-30 07:40:57.615   Successfully installed the file.
+2026-12-30 07:40:57.615   -- File entry --
+2026-12-30 07:40:57.615   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ca-Es-VALENCIA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.615   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.615   Installing the file.
+2026-12-30 07:40:57.615   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ca-Es-VALENCIA
+2026-12-30 07:40:57.616   Successfully installed the file.
+2026-12-30 07:40:57.616   -- File entry --
+2026-12-30 07:40:57.616   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ca-Es-VALENCIA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.617   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.617   Installing the file.
+2026-12-30 07:40:57.617   Successfully installed the file.
+2026-12-30 07:40:57.617   -- File entry --
+2026-12-30 07:40:57.617   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\cs-CZ\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.617   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.617   Installing the file.
+2026-12-30 07:40:57.617   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\cs-CZ
+2026-12-30 07:40:57.618   Successfully installed the file.
+2026-12-30 07:40:57.618   -- File entry --
+2026-12-30 07:40:57.618   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\cs-CZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.618   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.618   Installing the file.
+2026-12-30 07:40:57.619   Successfully installed the file.
+2026-12-30 07:40:57.619   -- File entry --
+2026-12-30 07:40:57.619   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\cy-GB\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.619   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.619   Installing the file.
+2026-12-30 07:40:57.619   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\cy-GB
+2026-12-30 07:40:57.620   Successfully installed the file.
+2026-12-30 07:40:57.620   -- File entry --
+2026-12-30 07:40:57.620   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\cy-GB\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.620   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.620   Installing the file.
+2026-12-30 07:40:57.621   Successfully installed the file.
+2026-12-30 07:40:57.621   -- File entry --
+2026-12-30 07:40:57.621   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\da-DK\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.621   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.621   Installing the file.
+2026-12-30 07:40:57.621   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\da-DK
+2026-12-30 07:40:57.622   Successfully installed the file.
+2026-12-30 07:40:57.622   -- File entry --
+2026-12-30 07:40:57.622   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\da-DK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.622   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.622   Installing the file.
+2026-12-30 07:40:57.623   Successfully installed the file.
+2026-12-30 07:40:57.623   -- File entry --
+2026-12-30 07:40:57.623   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\de-DE\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.623   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.623   Installing the file.
+2026-12-30 07:40:57.623   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\de-DE
+2026-12-30 07:40:57.624   Successfully installed the file.
+2026-12-30 07:40:57.624   -- File entry --
+2026-12-30 07:40:57.624   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\de-DE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.624   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.624   Installing the file.
+2026-12-30 07:40:57.625   Successfully installed the file.
+2026-12-30 07:40:57.625   -- File entry --
+2026-12-30 07:40:57.625   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\el-GR\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.625   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.625   Installing the file.
+2026-12-30 07:40:57.625   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\el-GR
+2026-12-30 07:40:57.628   Successfully installed the file.
+2026-12-30 07:40:57.628   -- File entry --
+2026-12-30 07:40:57.628   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\el-GR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.629   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.629   Installing the file.
+2026-12-30 07:40:57.629   Successfully installed the file.
+2026-12-30 07:40:57.629   -- File entry --
+2026-12-30 07:40:57.629   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\en-GB\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.630   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.630   Installing the file.
+2026-12-30 07:40:57.630   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\en-GB
+2026-12-30 07:40:57.630   Successfully installed the file.
+2026-12-30 07:40:57.630   -- File entry --
+2026-12-30 07:40:57.630   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\en-GB\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.630   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.630   Installing the file.
+2026-12-30 07:40:57.632   Successfully installed the file.
+2026-12-30 07:40:57.632   -- File entry --
+2026-12-30 07:40:57.632   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\en-us\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.632   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.632   Installing the file.
+2026-12-30 07:40:57.632   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\en-us
+2026-12-30 07:40:57.632   Successfully installed the file.
+2026-12-30 07:40:57.632   -- File entry --
+2026-12-30 07:40:57.632   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\en-us\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.632   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.632   Installing the file.
+2026-12-30 07:40:57.633   Successfully installed the file.
+2026-12-30 07:40:57.633   -- File entry --
+2026-12-30 07:40:57.633   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\es-ES\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.633   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.633   Installing the file.
+2026-12-30 07:40:57.633   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\es-ES
+2026-12-30 07:40:57.634   Successfully installed the file.
+2026-12-30 07:40:57.634   -- File entry --
+2026-12-30 07:40:57.634   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\es-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.635   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.635   Installing the file.
+2026-12-30 07:40:57.635   Successfully installed the file.
+2026-12-30 07:40:57.635   -- File entry --
+2026-12-30 07:40:57.635   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\es-MX\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.635   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.635   Installing the file.
+2026-12-30 07:40:57.635   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\es-MX
+2026-12-30 07:40:57.637   Successfully installed the file.
+2026-12-30 07:40:57.637   -- File entry --
+2026-12-30 07:40:57.638   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\es-MX\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.638   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.638   Installing the file.
+2026-12-30 07:40:57.638   Successfully installed the file.
+2026-12-30 07:40:57.638   -- File entry --
+2026-12-30 07:40:57.638   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\et-EE\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.639   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.639   Installing the file.
+2026-12-30 07:40:57.639   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\et-EE
+2026-12-30 07:40:57.639   Successfully installed the file.
+2026-12-30 07:40:57.639   -- File entry --
+2026-12-30 07:40:57.640   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\et-EE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.640   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.640   Installing the file.
+2026-12-30 07:40:57.640   Successfully installed the file.
+2026-12-30 07:40:57.640   -- File entry --
+2026-12-30 07:40:57.640   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\eu-ES\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.640   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.640   Installing the file.
+2026-12-30 07:40:57.640   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\eu-ES
+2026-12-30 07:40:57.641   Successfully installed the file.
+2026-12-30 07:40:57.641   -- File entry --
+2026-12-30 07:40:57.641   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\eu-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.641   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.641   Installing the file.
+2026-12-30 07:40:57.642   Successfully installed the file.
+2026-12-30 07:40:57.642   -- File entry --
+2026-12-30 07:40:57.642   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fa-IR\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.642   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.642   Installing the file.
+2026-12-30 07:40:57.642   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fa-IR
+2026-12-30 07:40:57.643   Successfully installed the file.
+2026-12-30 07:40:57.643   -- File entry --
+2026-12-30 07:40:57.643   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fa-IR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.643   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.643   Installing the file.
+2026-12-30 07:40:57.644   Successfully installed the file.
+2026-12-30 07:40:57.644   -- File entry --
+2026-12-30 07:40:57.644   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fi-FI\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.644   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.644   Installing the file.
+2026-12-30 07:40:57.644   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fi-FI
+2026-12-30 07:40:57.645   Successfully installed the file.
+2026-12-30 07:40:57.645   -- File entry --
+2026-12-30 07:40:57.645   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fi-FI\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.646   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.646   Installing the file.
+2026-12-30 07:40:57.646   Successfully installed the file.
+2026-12-30 07:40:57.646   -- File entry --
+2026-12-30 07:40:57.646   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fil-PH\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.646   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.646   Installing the file.
+2026-12-30 07:40:57.646   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fil-PH
+2026-12-30 07:40:57.648   Successfully installed the file.
+2026-12-30 07:40:57.648   -- File entry --
+2026-12-30 07:40:57.648   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fil-PH\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.648   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.648   Installing the file.
+2026-12-30 07:40:57.648   Successfully installed the file.
+2026-12-30 07:40:57.648   -- File entry --
+2026-12-30 07:40:57.648   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fr-CA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.648   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.648   Installing the file.
+2026-12-30 07:40:57.648   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fr-CA
+2026-12-30 07:40:57.649   Successfully installed the file.
+2026-12-30 07:40:57.650   -- File entry --
+2026-12-30 07:40:57.650   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fr-CA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.650   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.650   Installing the file.
+2026-12-30 07:40:57.650   Successfully installed the file.
+2026-12-30 07:40:57.650   -- File entry --
+2026-12-30 07:40:57.650   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fr-FR\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.650   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.650   Installing the file.
+2026-12-30 07:40:57.650   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fr-FR
+2026-12-30 07:40:57.651   Successfully installed the file.
+2026-12-30 07:40:57.651   -- File entry --
+2026-12-30 07:40:57.651   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\fr-FR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.651   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.651   Installing the file.
+2026-12-30 07:40:57.652   Successfully installed the file.
+2026-12-30 07:40:57.652   -- File entry --
+2026-12-30 07:40:57.652   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ga-IE\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.652   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.652   Installing the file.
+2026-12-30 07:40:57.652   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ga-IE
+2026-12-30 07:40:57.653   Successfully installed the file.
+2026-12-30 07:40:57.653   -- File entry --
+2026-12-30 07:40:57.653   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ga-IE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.653   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.653   Installing the file.
+2026-12-30 07:40:57.654   Successfully installed the file.
+2026-12-30 07:40:57.654   -- File entry --
+2026-12-30 07:40:57.654   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gd-gb\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.654   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.654   Installing the file.
+2026-12-30 07:40:57.654   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gd-gb
+2026-12-30 07:40:57.655   Successfully installed the file.
+2026-12-30 07:40:57.655   -- File entry --
+2026-12-30 07:40:57.655   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gd-gb\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.655   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.655   Installing the file.
+2026-12-30 07:40:57.656   Successfully installed the file.
+2026-12-30 07:40:57.656   -- File entry --
+2026-12-30 07:40:57.656   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gl-ES\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.656   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.656   Installing the file.
+2026-12-30 07:40:57.656   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gl-ES
+2026-12-30 07:40:57.657   Successfully installed the file.
+2026-12-30 07:40:57.657   -- File entry --
+2026-12-30 07:40:57.657   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gl-ES\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.657   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.657   Installing the file.
+2026-12-30 07:40:57.657   Successfully installed the file.
+2026-12-30 07:40:57.657   -- File entry --
+2026-12-30 07:40:57.657   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gu-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.657   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.657   Installing the file.
+2026-12-30 07:40:57.657   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gu-IN
+2026-12-30 07:40:57.659   Successfully installed the file.
+2026-12-30 07:40:57.659   -- File entry --
+2026-12-30 07:40:57.659   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\gu-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.659   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.659   Installing the file.
+2026-12-30 07:40:57.660   Successfully installed the file.
+2026-12-30 07:40:57.660   -- File entry --
+2026-12-30 07:40:57.660   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\he-IL\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.660   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.660   Installing the file.
+2026-12-30 07:40:57.660   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\he-IL
+2026-12-30 07:40:57.661   Successfully installed the file.
+2026-12-30 07:40:57.661   -- File entry --
+2026-12-30 07:40:57.661   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\he-IL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.661   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.661   Installing the file.
+2026-12-30 07:40:57.662   Successfully installed the file.
+2026-12-30 07:40:57.662   -- File entry --
+2026-12-30 07:40:57.662   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hi-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.662   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.662   Installing the file.
+2026-12-30 07:40:57.662   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hi-IN
+2026-12-30 07:40:57.662   Successfully installed the file.
+2026-12-30 07:40:57.663   -- File entry --
+2026-12-30 07:40:57.663   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hi-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.663   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.663   Installing the file.
+2026-12-30 07:40:57.664   Successfully installed the file.
+2026-12-30 07:40:57.664   -- File entry --
+2026-12-30 07:40:57.664   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hr-HR\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.664   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.664   Installing the file.
+2026-12-30 07:40:57.664   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hr-HR
+2026-12-30 07:40:57.665   Successfully installed the file.
+2026-12-30 07:40:57.665   -- File entry --
+2026-12-30 07:40:57.665   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hr-HR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.665   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.665   Installing the file.
+2026-12-30 07:40:57.665   Successfully installed the file.
+2026-12-30 07:40:57.666   -- File entry --
+2026-12-30 07:40:57.666   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hu-HU\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.666   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.666   Installing the file.
+2026-12-30 07:40:57.666   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hu-HU
+2026-12-30 07:40:57.666   Successfully installed the file.
+2026-12-30 07:40:57.666   -- File entry --
+2026-12-30 07:40:57.666   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hu-HU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.666   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.666   Installing the file.
+2026-12-30 07:40:57.666   Successfully installed the file.
+2026-12-30 07:40:57.666   -- File entry --
+2026-12-30 07:40:57.666   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hy-AM\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.668   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.668   Installing the file.
+2026-12-30 07:40:57.668   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hy-AM
+2026-12-30 07:40:57.668   Successfully installed the file.
+2026-12-30 07:40:57.668   -- File entry --
+2026-12-30 07:40:57.668   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\hy-AM\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.668   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.668   Installing the file.
+2026-12-30 07:40:57.668   Successfully installed the file.
+2026-12-30 07:40:57.668   -- File entry --
+2026-12-30 07:40:57.668   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\id-ID\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.670   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.670   Installing the file.
+2026-12-30 07:40:57.670   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\id-ID
+2026-12-30 07:40:57.670   Successfully installed the file.
+2026-12-30 07:40:57.670   -- File entry --
+2026-12-30 07:40:57.670   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\id-ID\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.670   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.670   Installing the file.
+2026-12-30 07:40:57.673   Successfully installed the file.
+2026-12-30 07:40:57.673   -- File entry --
+2026-12-30 07:40:57.673   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\is-IS\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.673   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.673   Installing the file.
+2026-12-30 07:40:57.673   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\is-IS
+2026-12-30 07:40:57.675   Successfully installed the file.
+2026-12-30 07:40:57.675   -- File entry --
+2026-12-30 07:40:57.675   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\is-IS\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.675   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.675   Installing the file.
+2026-12-30 07:40:57.675   Successfully installed the file.
+2026-12-30 07:40:57.675   -- File entry --
+2026-12-30 07:40:57.675   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\it-IT\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.675   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.675   Installing the file.
+2026-12-30 07:40:57.675   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\it-IT
+2026-12-30 07:40:57.677   Successfully installed the file.
+2026-12-30 07:40:57.677   -- File entry --
+2026-12-30 07:40:57.677   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\it-IT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.677   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.677   Installing the file.
+2026-12-30 07:40:57.677   Successfully installed the file.
+2026-12-30 07:40:57.677   -- File entry --
+2026-12-30 07:40:57.677   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ja-JP\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.677   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.677   Installing the file.
+2026-12-30 07:40:57.677   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ja-JP
+2026-12-30 07:40:57.679   Successfully installed the file.
+2026-12-30 07:40:57.679   -- File entry --
+2026-12-30 07:40:57.679   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ja-JP\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.679   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.679   Installing the file.
+2026-12-30 07:40:57.679   Successfully installed the file.
+2026-12-30 07:40:57.679   -- File entry --
+2026-12-30 07:40:57.679   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ka-GE\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.680   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.680   Installing the file.
+2026-12-30 07:40:57.680   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ka-GE
+2026-12-30 07:40:57.680   Successfully installed the file.
+2026-12-30 07:40:57.680   -- File entry --
+2026-12-30 07:40:57.680   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ka-GE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.680   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.680   Installing the file.
+2026-12-30 07:40:57.682   Successfully installed the file.
+2026-12-30 07:40:57.682   -- File entry --
+2026-12-30 07:40:57.682   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kk-KZ\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.682   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.682   Installing the file.
+2026-12-30 07:40:57.682   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kk-KZ
+2026-12-30 07:40:57.682   Successfully installed the file.
+2026-12-30 07:40:57.682   -- File entry --
+2026-12-30 07:40:57.682   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kk-KZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.682   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.682   Installing the file.
+2026-12-30 07:40:57.683   Successfully installed the file.
+2026-12-30 07:40:57.683   -- File entry --
+2026-12-30 07:40:57.684   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\km-KH\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.684   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.684   Installing the file.
+2026-12-30 07:40:57.684   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\km-KH
+2026-12-30 07:40:57.684   Successfully installed the file.
+2026-12-30 07:40:57.684   -- File entry --
+2026-12-30 07:40:57.684   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\km-KH\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.684   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.684   Installing the file.
+2026-12-30 07:40:57.685   Successfully installed the file.
+2026-12-30 07:40:57.685   -- File entry --
+2026-12-30 07:40:57.685   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kn-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.685   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.685   Installing the file.
+2026-12-30 07:40:57.685   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kn-IN
+2026-12-30 07:40:57.686   Successfully installed the file.
+2026-12-30 07:40:57.686   -- File entry --
+2026-12-30 07:40:57.686   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kn-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.686   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.686   Installing the file.
+2026-12-30 07:40:57.687   Successfully installed the file.
+2026-12-30 07:40:57.687   -- File entry --
+2026-12-30 07:40:57.687   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ko-KR\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.687   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.687   Installing the file.
+2026-12-30 07:40:57.687   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ko-KR
+2026-12-30 07:40:57.688   Successfully installed the file.
+2026-12-30 07:40:57.688   -- File entry --
+2026-12-30 07:40:57.688   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ko-KR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.689   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.689   Installing the file.
+2026-12-30 07:40:57.689   Successfully installed the file.
+2026-12-30 07:40:57.689   -- File entry --
+2026-12-30 07:40:57.689   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kok-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.689   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.689   Installing the file.
+2026-12-30 07:40:57.689   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kok-IN
+2026-12-30 07:40:57.690   Successfully installed the file.
+2026-12-30 07:40:57.690   -- File entry --
+2026-12-30 07:40:57.690   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\kok-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.690   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.690   Installing the file.
+2026-12-30 07:40:57.691   Successfully installed the file.
+2026-12-30 07:40:57.691   -- File entry --
+2026-12-30 07:40:57.691   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lb-LU\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.691   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.691   Installing the file.
+2026-12-30 07:40:57.691   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lb-LU
+2026-12-30 07:40:57.692   Successfully installed the file.
+2026-12-30 07:40:57.692   -- File entry --
+2026-12-30 07:40:57.692   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lb-LU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.692   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.692   Installing the file.
+2026-12-30 07:40:57.693   Successfully installed the file.
+2026-12-30 07:40:57.693   -- File entry --
+2026-12-30 07:40:57.693   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.netcore.app.runtime.win-x64\LICENSE.TXT
+2026-12-30 07:40:57.693   Time stamp of our file: 2026-11-19 22:04:00.000
+2026-12-30 07:40:57.693   Installing the file.
+2026-12-30 07:40:57.693   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses
+2026-12-30 07:40:57.693   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.netcore.app.runtime.win-x64
+2026-12-30 07:40:57.693   Successfully installed the file.
+2026-12-30 07:40:57.693   -- File entry --
+2026-12-30 07:40:57.693   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.netcore.app.runtime.win-x64\THIRD-PARTY-NOTICES.TXT
+2026-12-30 07:40:57.693   Time stamp of our file: 2026-11-19 22:04:00.000
+2026-12-30 07:40:57.693   Installing the file.
+2026-12-30 07:40:57.695   Successfully installed the file.
+2026-12-30 07:40:57.695   -- File entry --
+2026-12-30 07:40:57.695   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.web.webview2\LICENSE.txt
+2026-12-30 07:40:57.695   Time stamp of our file: 2026-01-14 01:15:16.000
+2026-12-30 07:40:57.695   Installing the file.
+2026-12-30 07:40:57.695   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.web.webview2
+2026-12-30 07:40:57.695   Successfully installed the file.
+2026-12-30 07:40:57.695   -- File entry --
+2026-12-30 07:40:57.695   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.web.webview2\NOTICE.txt
+2026-12-30 07:40:57.696   Time stamp of our file: 2026-01-14 01:15:16.000
+2026-12-30 07:40:57.696   Installing the file.
+2026-12-30 07:40:57.697   Successfully installed the file.
+2026-12-30 07:40:57.697   -- File entry --
+2026-12-30 07:40:57.697   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.base\license.txt
+2026-12-30 07:40:57.697   Time stamp of our file: 2026-12-04 20:27:58.000
+2026-12-30 07:40:57.697   Installing the file.
+2026-12-30 07:40:57.697   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.base
+2026-12-30 07:40:57.699   Successfully installed the file.
+2026-12-30 07:40:57.699   -- File entry --
+2026-12-30 07:40:57.699   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.base\NOTICE.txt
+2026-12-30 07:40:57.699   Time stamp of our file: 2026-12-04 20:27:58.000
+2026-12-30 07:40:57.699   Installing the file.
+2026-12-30 07:40:57.701   Successfully installed the file.
+2026-12-30 07:40:57.701   -- File entry --
+2026-12-30 07:40:57.702   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.foundation\license.txt
+2026-12-30 07:40:57.702   Time stamp of our file: 2026-12-05 02:03:10.000
+2026-12-30 07:40:57.702   Installing the file.
+2026-12-30 07:40:57.702   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.foundation
+2026-12-30 07:40:57.702   Successfully installed the file.
+2026-12-30 07:40:57.702   -- File entry --
+2026-12-30 07:40:57.702   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.interactiveexperiences\license.txt
+2026-12-30 07:40:57.703   Time stamp of our file: 2026-12-04 23:14:22.000
+2026-12-30 07:40:57.703   Installing the file.
+2026-12-30 07:40:57.703   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.interactiveexperiences
+2026-12-30 07:40:57.703   Successfully installed the file.
+2026-12-30 07:40:57.703   -- File entry --
+2026-12-30 07:40:57.703   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.winui\license.txt
+2026-12-30 07:40:57.703   Time stamp of our file: 2026-12-05 05:02:40.000
+2026-12-30 07:40:57.703   Installing the file.
+2026-12-30 07:40:57.703   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.winui
+2026-12-30 07:40:57.704   Successfully installed the file.
+2026-12-30 07:40:57.704   -- File entry --
+2026-12-30 07:40:57.704   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\licenses\microsoft.windowsappsdk.winui\NOTICE.txt
+2026-12-30 07:40:57.704   Time stamp of our file: 2026-12-05 05:03:30.000
+2026-12-30 07:40:57.704   Installing the file.
+2026-12-30 07:40:57.704   Successfully installed the file.
+2026-12-30 07:40:57.704   -- File entry --
+2026-12-30 07:40:57.704   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lo-LA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.704   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.704   Installing the file.
+2026-12-30 07:40:57.704   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lo-LA
+2026-12-30 07:40:57.706   Successfully installed the file.
+2026-12-30 07:40:57.706   -- File entry --
+2026-12-30 07:40:57.706   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lo-LA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.706   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.706   Installing the file.
+2026-12-30 07:40:57.706   Successfully installed the file.
+2026-12-30 07:40:57.706   -- File entry --
+2026-12-30 07:40:57.706   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lt-LT\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.706   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.706   Installing the file.
+2026-12-30 07:40:57.706   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lt-LT
+2026-12-30 07:40:57.708   Successfully installed the file.
+2026-12-30 07:40:57.708   -- File entry --
+2026-12-30 07:40:57.708   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lt-LT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.708   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.708   Installing the file.
+2026-12-30 07:40:57.708   Successfully installed the file.
+2026-12-30 07:40:57.708   -- File entry --
+2026-12-30 07:40:57.708   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lv-LV\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.708   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.708   Installing the file.
+2026-12-30 07:40:57.708   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lv-LV
+2026-12-30 07:40:57.710   Successfully installed the file.
+2026-12-30 07:40:57.710   -- File entry --
+2026-12-30 07:40:57.710   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\lv-LV\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.710   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.710   Installing the file.
+2026-12-30 07:40:57.710   Successfully installed the file.
+2026-12-30 07:40:57.710   -- File entry --
+2026-12-30 07:40:57.710   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mi-NZ\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.710   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.710   Installing the file.
+2026-12-30 07:40:57.710   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mi-NZ
+2026-12-30 07:40:57.710   Successfully installed the file.
+2026-12-30 07:40:57.710   -- File entry --
+2026-12-30 07:40:57.712   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mi-NZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.712   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.712   Installing the file.
+2026-12-30 07:40:57.712   Successfully installed the file.
+2026-12-30 07:40:57.712   -- File entry --
+2026-12-30 07:40:57.712   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml\Assets\map.html
+2026-12-30 07:40:57.712   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.712   Installing the file.
+2026-12-30 07:40:57.712   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml
+2026-12-30 07:40:57.712   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml\Assets
+2026-12-30 07:40:57.714   Successfully installed the file.
+2026-12-30 07:40:57.714   -- File entry --
+2026-12-30 07:40:57.714   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\Microsoft.UI.Xaml\Assets\NoiseAsset_256x256_PNG.png
+2026-12-30 07:40:57.714   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.714   Installing the file.
+2026-12-30 07:40:57.714   Successfully installed the file.
+2026-12-30 07:40:57.714   -- File entry --
+2026-12-30 07:40:57.714   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mk-MK\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.714   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.714   Installing the file.
+2026-12-30 07:40:57.714   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mk-MK
+2026-12-30 07:40:57.719   Successfully installed the file.
+2026-12-30 07:40:57.720   -- File entry --
+2026-12-30 07:40:57.720   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mk-MK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.720   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.720   Installing the file.
+2026-12-30 07:40:57.720   Successfully installed the file.
+2026-12-30 07:40:57.720   -- File entry --
+2026-12-30 07:40:57.720   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ml-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.720   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.720   Installing the file.
+2026-12-30 07:40:57.720   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ml-IN
+2026-12-30 07:40:57.722   Successfully installed the file.
+2026-12-30 07:40:57.722   -- File entry --
+2026-12-30 07:40:57.722   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ml-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.722   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.722   Installing the file.
+2026-12-30 07:40:57.722   Successfully installed the file.
+2026-12-30 07:40:57.722   -- File entry --
+2026-12-30 07:40:57.722   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mr-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.722   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.722   Installing the file.
+2026-12-30 07:40:57.722   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mr-IN
+2026-12-30 07:40:57.722   Successfully installed the file.
+2026-12-30 07:40:57.722   -- File entry --
+2026-12-30 07:40:57.722   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mr-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.722   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.722   Installing the file.
+2026-12-30 07:40:57.724   Successfully installed the file.
+2026-12-30 07:40:57.724   -- File entry --
+2026-12-30 07:40:57.724   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ms-MY\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.724   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.724   Installing the file.
+2026-12-30 07:40:57.724   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ms-MY
+2026-12-30 07:40:57.725   Successfully installed the file.
+2026-12-30 07:40:57.725   -- File entry --
+2026-12-30 07:40:57.725   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ms-MY\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.725   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.725   Installing the file.
+2026-12-30 07:40:57.726   Successfully installed the file.
+2026-12-30 07:40:57.726   -- File entry --
+2026-12-30 07:40:57.726   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mt-MT\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.726   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.726   Installing the file.
+2026-12-30 07:40:57.726   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mt-MT
+2026-12-30 07:40:57.726   Successfully installed the file.
+2026-12-30 07:40:57.726   -- File entry --
+2026-12-30 07:40:57.726   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\mt-MT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.727   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.727   Installing the file.
+2026-12-30 07:40:57.728   Successfully installed the file.
+2026-12-30 07:40:57.728   -- File entry --
+2026-12-30 07:40:57.728   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nb-NO\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.728   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.728   Installing the file.
+2026-12-30 07:40:57.728   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nb-NO
+2026-12-30 07:40:57.728   Successfully installed the file.
+2026-12-30 07:40:57.728   -- File entry --
+2026-12-30 07:40:57.728   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nb-NO\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.728   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.728   Installing the file.
+2026-12-30 07:40:57.730   Successfully installed the file.
+2026-12-30 07:40:57.730   -- File entry --
+2026-12-30 07:40:57.730   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ne-NP\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.730   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.730   Installing the file.
+2026-12-30 07:40:57.730   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ne-NP
+2026-12-30 07:40:57.731   Successfully installed the file.
+2026-12-30 07:40:57.731   -- File entry --
+2026-12-30 07:40:57.731   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ne-NP\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.731   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.731   Installing the file.
+2026-12-30 07:40:57.732   Successfully installed the file.
+2026-12-30 07:40:57.732   -- File entry --
+2026-12-30 07:40:57.732   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nl-NL\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.732   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.732   Installing the file.
+2026-12-30 07:40:57.732   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nl-NL
+2026-12-30 07:40:57.733   Successfully installed the file.
+2026-12-30 07:40:57.733   -- File entry --
+2026-12-30 07:40:57.733   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nl-NL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.733   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.733   Installing the file.
+2026-12-30 07:40:57.734   Successfully installed the file.
+2026-12-30 07:40:57.734   -- File entry --
+2026-12-30 07:40:57.734   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nn-NO\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.734   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.734   Installing the file.
+2026-12-30 07:40:57.734   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nn-NO
+2026-12-30 07:40:57.735   Successfully installed the file.
+2026-12-30 07:40:57.735   -- File entry --
+2026-12-30 07:40:57.735   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\nn-NO\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.735   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.735   Installing the file.
+2026-12-30 07:40:57.736   Successfully installed the file.
+2026-12-30 07:40:57.736   -- File entry --
+2026-12-30 07:40:57.736   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\or-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.736   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.736   Installing the file.
+2026-12-30 07:40:57.736   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\or-IN
+2026-12-30 07:40:57.736   Successfully installed the file.
+2026-12-30 07:40:57.736   -- File entry --
+2026-12-30 07:40:57.736   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\or-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.737   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.737   Installing the file.
+2026-12-30 07:40:57.737   Successfully installed the file.
+2026-12-30 07:40:57.737   -- File entry --
+2026-12-30 07:40:57.738   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pa-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.738   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.738   Installing the file.
+2026-12-30 07:40:57.738   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pa-IN
+2026-12-30 07:40:57.738   Successfully installed the file.
+2026-12-30 07:40:57.738   -- File entry --
+2026-12-30 07:40:57.738   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pa-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.739   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.739   Installing the file.
+2026-12-30 07:40:57.739   Successfully installed the file.
+2026-12-30 07:40:57.739   -- File entry --
+2026-12-30 07:40:57.739   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pl-PL\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.740   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.740   Installing the file.
+2026-12-30 07:40:57.740   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pl-PL
+2026-12-30 07:40:57.740   Successfully installed the file.
+2026-12-30 07:40:57.740   -- File entry --
+2026-12-30 07:40:57.740   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pl-PL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.741   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.741   Installing the file.
+2026-12-30 07:40:57.741   Successfully installed the file.
+2026-12-30 07:40:57.741   -- File entry --
+2026-12-30 07:40:57.741   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pt-BR\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.741   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.741   Installing the file.
+2026-12-30 07:40:57.741   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pt-BR
+2026-12-30 07:40:57.743   Successfully installed the file.
+2026-12-30 07:40:57.743   -- File entry --
+2026-12-30 07:40:57.743   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pt-BR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.743   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.743   Installing the file.
+2026-12-30 07:40:57.743   Successfully installed the file.
+2026-12-30 07:40:57.743   -- File entry --
+2026-12-30 07:40:57.743   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pt-PT\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.743   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.743   Installing the file.
+2026-12-30 07:40:57.743   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pt-PT
+2026-12-30 07:40:57.744   Successfully installed the file.
+2026-12-30 07:40:57.744   -- File entry --
+2026-12-30 07:40:57.744   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\pt-PT\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.744   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.744   Installing the file.
+2026-12-30 07:40:57.744   Successfully installed the file.
+2026-12-30 07:40:57.744   -- File entry --
+2026-12-30 07:40:57.744   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\quz-PE\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.744   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.744   Installing the file.
+2026-12-30 07:40:57.744   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\quz-PE
+2026-12-30 07:40:57.746   Successfully installed the file.
+2026-12-30 07:40:57.746   -- File entry --
+2026-12-30 07:40:57.746   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\quz-PE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.746   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.746   Installing the file.
+2026-12-30 07:40:57.746   Successfully installed the file.
+2026-12-30 07:40:57.746   -- File entry --
+2026-12-30 07:40:57.746   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ro-RO\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.746   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.746   Installing the file.
+2026-12-30 07:40:57.746   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ro-RO
+2026-12-30 07:40:57.748   Successfully installed the file.
+2026-12-30 07:40:57.748   -- File entry --
+2026-12-30 07:40:57.748   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ro-RO\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.748   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.748   Installing the file.
+2026-12-30 07:40:57.748   Successfully installed the file.
+2026-12-30 07:40:57.748   -- File entry --
+2026-12-30 07:40:57.748   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ru-RU\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.748   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.748   Installing the file.
+2026-12-30 07:40:57.748   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ru-RU
+2026-12-30 07:40:57.750   Successfully installed the file.
+2026-12-30 07:40:57.750   -- File entry --
+2026-12-30 07:40:57.750   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ru-RU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.750   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.750   Installing the file.
+2026-12-30 07:40:57.751   Successfully installed the file.
+2026-12-30 07:40:57.751   -- File entry --
+2026-12-30 07:40:57.751   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sk-SK\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.751   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.751   Installing the file.
+2026-12-30 07:40:57.751   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sk-SK
+2026-12-30 07:40:57.751   Successfully installed the file.
+2026-12-30 07:40:57.751   -- File entry --
+2026-12-30 07:40:57.751   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sk-SK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.752   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.752   Installing the file.
+2026-12-30 07:40:57.753   Successfully installed the file.
+2026-12-30 07:40:57.753   -- File entry --
+2026-12-30 07:40:57.753   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sl-SI\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.753   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.753   Installing the file.
+2026-12-30 07:40:57.753   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sl-SI
+2026-12-30 07:40:57.753   Successfully installed the file.
+2026-12-30 07:40:57.753   -- File entry --
+2026-12-30 07:40:57.753   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sl-SI\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.754   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.754   Installing the file.
+2026-12-30 07:40:57.755   Successfully installed the file.
+2026-12-30 07:40:57.755   -- File entry --
+2026-12-30 07:40:57.755   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sq-AL\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.755   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.755   Installing the file.
+2026-12-30 07:40:57.755   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sq-AL
+2026-12-30 07:40:57.756   Successfully installed the file.
+2026-12-30 07:40:57.756   -- File entry --
+2026-12-30 07:40:57.756   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sq-AL\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.756   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.756   Installing the file.
+2026-12-30 07:40:57.756   Successfully installed the file.
+2026-12-30 07:40:57.756   -- File entry --
+2026-12-30 07:40:57.756   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Cyrl-BA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.756   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.756   Installing the file.
+2026-12-30 07:40:57.756   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Cyrl-BA
+2026-12-30 07:40:57.757   Successfully installed the file.
+2026-12-30 07:40:57.757   -- File entry --
+2026-12-30 07:40:57.757   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Cyrl-BA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.757   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.757   Installing the file.
+2026-12-30 07:40:57.758   Successfully installed the file.
+2026-12-30 07:40:57.758   -- File entry --
+2026-12-30 07:40:57.758   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Cyrl-RS\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.758   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.758   Installing the file.
+2026-12-30 07:40:57.758   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Cyrl-RS
+2026-12-30 07:40:57.761   Successfully installed the file.
+2026-12-30 07:40:57.761   -- File entry --
+2026-12-30 07:40:57.761   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Cyrl-RS\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.761   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.761   Installing the file.
+2026-12-30 07:40:57.763   Successfully installed the file.
+2026-12-30 07:40:57.763   -- File entry --
+2026-12-30 07:40:57.763   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Latn-RS\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.763   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.763   Installing the file.
+2026-12-30 07:40:57.763   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Latn-RS
+2026-12-30 07:40:57.763   Successfully installed the file.
+2026-12-30 07:40:57.763   -- File entry --
+2026-12-30 07:40:57.763   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sr-Latn-RS\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.763   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.763   Installing the file.
+2026-12-30 07:40:57.763   Successfully installed the file.
+2026-12-30 07:40:57.763   -- File entry --
+2026-12-30 07:40:57.765   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sv-SE\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.765   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.765   Installing the file.
+2026-12-30 07:40:57.765   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sv-SE
+2026-12-30 07:40:57.765   Successfully installed the file.
+2026-12-30 07:40:57.765   -- File entry --
+2026-12-30 07:40:57.765   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\sv-SE\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.765   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.765   Installing the file.
+2026-12-30 07:40:57.766   Successfully installed the file.
+2026-12-30 07:40:57.766   -- File entry --
+2026-12-30 07:40:57.766   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ta-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.766   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.766   Installing the file.
+2026-12-30 07:40:57.766   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ta-IN
+2026-12-30 07:40:57.766   Successfully installed the file.
+2026-12-30 07:40:57.768   -- File entry --
+2026-12-30 07:40:57.768   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ta-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.768   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.768   Installing the file.
+2026-12-30 07:40:57.768   Successfully installed the file.
+2026-12-30 07:40:57.768   -- File entry --
+2026-12-30 07:40:57.768   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\te-IN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.768   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.768   Installing the file.
+2026-12-30 07:40:57.768   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\te-IN
+2026-12-30 07:40:57.770   Successfully installed the file.
+2026-12-30 07:40:57.770   -- File entry --
+2026-12-30 07:40:57.770   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\te-IN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.770   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.770   Installing the file.
+2026-12-30 07:40:57.770   Successfully installed the file.
+2026-12-30 07:40:57.770   -- File entry --
+2026-12-30 07:40:57.770   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\th-TH\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.770   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.770   Installing the file.
+2026-12-30 07:40:57.770   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\th-TH
+2026-12-30 07:40:57.772   Successfully installed the file.
+2026-12-30 07:40:57.772   -- File entry --
+2026-12-30 07:40:57.772   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\th-TH\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.772   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.772   Installing the file.
+2026-12-30 07:40:57.772   Successfully installed the file.
+2026-12-30 07:40:57.772   -- File entry --
+2026-12-30 07:40:57.772   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\tr-TR\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.772   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.772   Installing the file.
+2026-12-30 07:40:57.772   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\tr-TR
+2026-12-30 07:40:57.774   Successfully installed the file.
+2026-12-30 07:40:57.774   -- File entry --
+2026-12-30 07:40:57.774   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\tr-TR\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.774   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.774   Installing the file.
+2026-12-30 07:40:57.774   Successfully installed the file.
+2026-12-30 07:40:57.774   -- File entry --
+2026-12-30 07:40:57.774   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\tt-RU\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.774   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.774   Installing the file.
+2026-12-30 07:40:57.774   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\tt-RU
+2026-12-30 07:40:57.776   Successfully installed the file.
+2026-12-30 07:40:57.776   -- File entry --
+2026-12-30 07:40:57.776   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\tt-RU\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.776   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.776   Installing the file.
+2026-12-30 07:40:57.776   Successfully installed the file.
+2026-12-30 07:40:57.776   -- File entry --
+2026-12-30 07:40:57.776   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ug-CN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.776   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.776   Installing the file.
+2026-12-30 07:40:57.776   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ug-CN
+2026-12-30 07:40:57.778   Successfully installed the file.
+2026-12-30 07:40:57.778   -- File entry --
+2026-12-30 07:40:57.778   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ug-CN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.778   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.778   Installing the file.
+2026-12-30 07:40:57.778   Successfully installed the file.
+2026-12-30 07:40:57.778   -- File entry --
+2026-12-30 07:40:57.778   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\uk-UA\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.778   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.778   Installing the file.
+2026-12-30 07:40:57.778   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\uk-UA
+2026-12-30 07:40:57.780   Successfully installed the file.
+2026-12-30 07:40:57.780   -- File entry --
+2026-12-30 07:40:57.780   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\uk-UA\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.780   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.780   Installing the file.
+2026-12-30 07:40:57.780   Successfully installed the file.
+2026-12-30 07:40:57.780   -- File entry --
+2026-12-30 07:40:57.780   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ur-PK\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.780   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.780   Installing the file.
+2026-12-30 07:40:57.780   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ur-PK
+2026-12-30 07:40:57.782   Successfully installed the file.
+2026-12-30 07:40:57.782   -- File entry --
+2026-12-30 07:40:57.782   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\ur-PK\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.782   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.782   Installing the file.
+2026-12-30 07:40:57.782   Successfully installed the file.
+2026-12-30 07:40:57.782   -- File entry --
+2026-12-30 07:40:57.782   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\uz-Latn-UZ\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.782   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.782   Installing the file.
+2026-12-30 07:40:57.782   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\uz-Latn-UZ
+2026-12-30 07:40:57.784   Successfully installed the file.
+2026-12-30 07:40:57.784   -- File entry --
+2026-12-30 07:40:57.784   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\uz-Latn-UZ\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.784   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.784   Installing the file.
+2026-12-30 07:40:57.784   Successfully installed the file.
+2026-12-30 07:40:57.784   -- File entry --
+2026-12-30 07:40:57.784   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\vi-VN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.784   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.784   Installing the file.
+2026-12-30 07:40:57.784   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\vi-VN
+2026-12-30 07:40:57.786   Successfully installed the file.
+2026-12-30 07:40:57.786   -- File entry --
+2026-12-30 07:40:57.786   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\vi-VN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.786   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.786   Installing the file.
+2026-12-30 07:40:57.786   Successfully installed the file.
+2026-12-30 07:40:57.786   -- File entry --
+2026-12-30 07:40:57.786   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\zh-CN\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.786   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.786   Installing the file.
+2026-12-30 07:40:57.786   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\zh-CN
+2026-12-30 07:40:57.788   Successfully installed the file.
+2026-12-30 07:40:57.788   -- File entry --
+2026-12-30 07:40:57.788   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\zh-CN\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.788   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.788   Installing the file.
+2026-12-30 07:40:57.788   Successfully installed the file.
+2026-12-30 07:40:57.788   -- File entry --
+2026-12-30 07:40:57.788   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\zh-TW\Microsoft.ui.xaml.dll.mui
+2026-12-30 07:40:57.788   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.788   Installing the file.
+2026-12-30 07:40:57.788   Creating directory: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\zh-TW
+2026-12-30 07:40:57.790   Successfully installed the file.
+2026-12-30 07:40:57.790   -- File entry --
+2026-12-30 07:40:57.790   Dest filename: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\zh-TW\Microsoft.UI.Xaml.Phone.dll.mui
+2026-12-30 07:40:57.790   Time stamp of our file: 2026-12-05 05:03:48.000
+2026-12-30 07:40:57.790   Installing the file.
+2026-12-30 07:40:57.790   Successfully installed the file.
+2026-12-30 07:40:57.790   -- Icon entry --
+2026-12-30 07:40:57.790   Dest filename: C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\ISLAND.lnk
+2026-12-30 07:40:57.790   Creating the icon.
+2026-12-30 07:40:58.322   Successfully created the icon.
+2026-12-30 07:40:58.326   -- Registry entry --
+2026-12-30 07:40:58.326   Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run
+2026-12-30 07:40:58.326   Value name: ISLAND
+2026-12-30 07:40:58.326   Creating or opening the key.
+2026-12-30 07:40:58.326   Creating or setting the value.
+2026-12-30 07:40:58.326   Successfully created or set the value.
+2026-12-30 07:40:58.326   Saving uninstall information.
+2026-12-30 07:40:58.326   Writing uninstaller messages: C:\Users\runneradmin\AppData\Local\Programs\ISLAND\unins000.msg
+2026-12-30 07:40:58.326   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4E6B0DD9-3F52-4129-A873-7B280552046E}_is1
+2026-12-30 07:40:58.326   Writing uninstall key values.
+2026-12-30 07:40:58.327   Detected previous administrative 64-bit install? No
+2026-12-30 07:40:58.327   Detected previous administrative 32-bit install? No
+2026-12-30 07:40:58.339   Installation process succeeded.
+2026-12-30 07:40:58.339   Need to restart Windows? No
+2026-12-30 07:40:58.341   Deinitializing Setup.
+2026-12-30 07:40:58.345   Log closed.

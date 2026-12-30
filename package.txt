@@ -1,0 +1,37 @@
+signed e_sqlite3.dll
+signed island-hook.exe
+signed Island.Core.dll
+signed Island.dll
+signed Island.exe
+signed Island.Windows.dll
+signed Microsoft.Data.Sqlite.dll
+signed Microsoft.InteractiveExperiences.Projection.dll
+signed Microsoft.Security.Authentication.OAuth.Projection.dll
+signed Microsoft.Web.WebView2.Core.Projection.dll
+signed Microsoft.Windows.ApplicationModel.Background.Projection.dll
+signed Microsoft.Windows.ApplicationModel.DynamicDependency.Projection.dll
+signed Microsoft.Windows.ApplicationModel.Resources.Projection.dll
+signed Microsoft.Windows.ApplicationModel.WindowsAppRuntime.Projection.dll
+signed Microsoft.Windows.AppLifecycle.Projection.dll
+signed Microsoft.Windows.AppNotifications.Builder.Projection.dll
+signed Microsoft.Windows.AppNotifications.Projection.dll
+signed Microsoft.Windows.BadgeNotifications.Projection.dll
+signed Microsoft.Windows.Foundation.Projection.dll
+signed Microsoft.Windows.Management.Deployment.Projection.dll
+signed Microsoft.Windows.Media.Capture.Projection.dll
+signed Microsoft.Windows.PushNotifications.Projection.dll
+signed Microsoft.Windows.Security.AccessControl.Projection.dll
+signed Microsoft.Windows.Storage.Pickers.Projection.dll
+signed Microsoft.Windows.Storage.Projection.dll
+signed Microsoft.Windows.System.Power.Projection.dll
+signed Microsoft.Windows.System.Projection.dll
+signed Microsoft.WindowsAppRuntime.Bootstrap.Net.dll
+signed Microsoft.WinUI.dll
+signed SQLitePCLRaw.batteries_v2.dll
+signed SQLitePCLRaw.core.dll
+signed SQLitePCLRaw.provider.e_sqlite3.dll
+signed WinRT.Runtime.dll
+
+
+PreprocessingISLAND-0.1.0-x64-portable.zip: 73.6 MB
+ISLAND-0.1.0-x64-setup.exe: 48.5 MB
