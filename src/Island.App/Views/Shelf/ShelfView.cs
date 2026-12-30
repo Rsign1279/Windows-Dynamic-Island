@@ -17,7 +17,7 @@ namespace Island.App.Views.Shelf;
 /// Files parked for later. The shelf only holds references: dragging out copies or links, and removing an item never
 /// touches the file.
 /// </summary>
-public sealed partial class ShelfView : IslandView
+public sealed partial class ShelfView : IslandView, IDropTarget
 {
     private const string Hint = "Files stay where they are";
     private const double TileWidth = 114, TileHeight = 84, HeaderHeight = 28;
