@@ -17,13 +17,15 @@ jobs:
           (New-Object -ComObject Shell.Application).MinimizeAll()
           $meta = '<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />'
           $comp = '<PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />'
+          $x = '<PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />'
           $variants = [ordered]@{
-            meta = @($meta,@()); comp = @($comp,@()); compr2r = @($comp,@('-p:PublishReadyToRun=true'))
-            comptrim = @($comp,@('-p:PublishTrimmed=true','-p:TrimMode=partial')); compr2rtrim = @($comp,@('-p:PublishReadyToRun=true','-p:PublishTrimmed=true','-p:TrimMode=partial')) }
+            compr2r = @($comp,@('-p:PublishReadyToRun=true')); compr2rx = @("$comp$x",@('-p:PublishReadyToRun=true'))
+            comptrimfixed = @("$comp$x",@('-p:PublishReadyToRun=true','-p:PublishTrimmed=true','-p:TrimMode=partial')) }
           $src = Get-Content spikes/overlay/spike.csproj -Raw
           foreach ($v in $variants.Keys) {
             $d = "w/$v"; mkdir $d -Force | Out-Null; Copy-Item spikes/overlay/* $d
             $src.Replace($meta, $variants[$v][0]) | Set-Content "$d/spike.csproj"
+            (Get-Content "$d/Program.cs" -Raw).Replace('class Clear :', 'partial class Clear :') | Set-Content "$d/Program.cs"
             $out = "$pwd/pub/$v"
             dotnet publish "$d/spike.csproj" -c Release "-p:Platform=${{ matrix.p }}" "-p:RuntimeIdentifier=${{ matrix.rid }}" -p:DebugType=none -p:EnableMsixTooling=true @($variants[$v][1]) -o $out 2>&1 | Out-File "ev/$v.build.txt" -Encoding utf8
             $f = Get-ChildItem $out -Recurse -File
