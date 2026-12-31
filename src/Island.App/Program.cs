@@ -24,10 +24,13 @@ public static class Program
             if (args.Contains("--delete-data")) return Instance.RequestQuit(TimeSpan.FromSeconds(10)) && Composition.Reset() ? 0 : 1;
             if (args.Contains("--reset"))
             {
-                if (!Instance.RequestQuit(TimeSpan.FromSeconds(10)) || !Composition.Reset()) return 1;
-                Instance.Dispose(); // the clean instance must be the first one
+                if (!Instance.RequestQuit(TimeSpan.FromSeconds(10))) return 1; // it is still running, with everything in place
+                var done = Composition.Reset();
+                // A virus scanner or a hook that is just finishing can hold a file for a moment.
+                for (var i = 0; !done && i < 5; i++) { Thread.Sleep(400); done = Composition.Reset(); }
+                Instance.Dispose(); // the new instance must be the first one
                 using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false });
-                return 0;
+                return done ? 0 : 1;
             }
             if (!Instance.IsFirst)
             {

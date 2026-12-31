@@ -32,7 +32,13 @@ public sealed partial class App : Application, IXamlMetadataProvider
     {
         Resources.MergedDictionaries.Add(new XamlControlsResources());
         _composition = new Composition(Program.Instance);
-        _composition.Start();
+        try { _composition.Start(); }
+        catch (Exception e)
+        {
+            // Half an app without a tray icon would be worse than none: it could not even be closed.
+            Fatal("startup", e);
+            _composition.Quit();
+        }
     }
 
     /// <summary>Records an unexpected exception. Always written, because without it a crash cannot be diagnosed.</summary>

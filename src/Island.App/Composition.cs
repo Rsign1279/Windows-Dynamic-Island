@@ -48,7 +48,7 @@ internal sealed class Composition(SingleInstance instance)
     private TrayIcon _tray = null!;
     private FullscreenWatcher _fullscreen = null!;
     private ClipboardService _clipboard = null!;
-    private bool _quitting;
+    private bool _quitting, _saveFailed;
 
     private T Own<T>(T item) where T : IDisposable { _owned.Push(item); return item; }
 
@@ -65,6 +65,8 @@ internal sealed class Composition(SingleInstance instance)
         _shell = Own(new IslandShell(scheduler, _settings, system, s => HostWindowFinder.Focus(s.HostProcessId, s.ProjectName), _log));
         _hotkeys = Own(new Hotkeys(_shell.Window.Hwnd, _log));
         _shell.Window.MessageHook = OnMessage;
+        // Before anything that can fail or take time: a running instance can always be found and asked to quit.
+        instance.Listen(() => _ui.TryEnqueue(() => { if (!_quitting) _shell.OpenCurrent(); }), () => _ui.TryEnqueue(Quit));
 
         // The island appears before any service starts; none of them may delay it.
         _shell.Start();
@@ -97,7 +99,14 @@ internal sealed class Composition(SingleInstance instance)
         _shell.Register(ActivityKind.Settings, () => new SettingsView(services, host));
         _shell.Register(ActivityKind.Home, () => new HomeView(services));
         _shell.Register(ActivityKind.Notification, () => new NotificationView(services));
-        _shell.FilesDropped = shelf.AddAsync;
+        _shell.FilesDropped = async paths =>
+        {
+            var added = await shelf.AddAsync(paths);
+            if (added == paths.Count) return;
+            var left = paths.Count - added;
+            _shell.Notify(left == 1 ? "1 item was not added" : $"{left} items were not added",
+                shelf.Items.Count >= ShelfService.MaxItems ? "The shelf is full." : "They are on the shelf already, or no longer exist.");
+        };
         _shell.Presented += MeasureFrames;
 
         Own(new ActivityBridge(scheduler, media, agents, usage, _settings));
@@ -108,11 +117,16 @@ internal sealed class Composition(SingleInstance instance)
         _tray = Own(new TrayIcon(_shell.Window.Hwnd, () => _shell.ToggleCurrent(), TrayMenu));
         _fullscreen = Own(new FullscreenWatcher(() => _shell.Monitor?.Handle ?? 0));
         _fullscreen.Changed += _shell.SetFullscreen;
-        _fullscreen.ForegroundChanged += () => { if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true); };
+        _fullscreen.Failed += e => _log.Error("shell", "checking for a fullscreen window failed", e);
+        _fullscreen.ForegroundChanged += () =>
+        {
+            if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
+            _shell.OnForegroundChanged();
+        };
+        _shell.Placed += _fullscreen.Evaluate;
         _fullscreen.Evaluate();
         ApplyHotkeys();
         _settings.Changed += OnSettings;
-        instance.Listen(() => _ui.TryEnqueue(_shell.ToggleCurrent), () => _ui.TryEnqueue(Quit));
         _log.Info("app", $"ready after {(DateTime.Now - Program.StartedAt).TotalMilliseconds:0} ms");
     }
 
@@ -136,7 +150,12 @@ internal sealed class Composition(SingleInstance instance)
                 _ui.TryEnqueue(() => { if (!_quitting) _shell.Place(); }); // after WinUI has processed it as well
                 return null;
             case Win32.WM_POWERBROADCAST when w == 0x12: // PBT_APMRESUMEAUTOMATIC
-                _ui.TryEnqueue(() => { if (!_quitting) _shell.Place(); });
+                _ui.TryEnqueue(() =>
+                {
+                    if (_quitting) return;
+                    _shell.Place();
+                    if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
+                });
                 return null;
             case Win32.WM_ENDSESSION when w != 0: Teardown(); return 0;
         }
@@ -147,6 +166,8 @@ internal sealed class Composition(SingleInstance instance)
     {
         if (_quitting) return;
         _log.Enabled = now.DiagnosticLogging;
+        if (_settings.LastSaveFailed && !_saveFailed) _shell.Notify("Settings could not be saved", "They apply until ISLAND closes.");
+        _saveFailed = _settings.LastSaveFailed;
         if ((old.HotkeyToggle, old.HotkeyLauncher, old.HotkeyClipboard) != (now.HotkeyToggle, now.HotkeyLauncher, now.HotkeyClipboard)) ApplyHotkeys();
         if (old.LaunchAtStartup != now.LaunchAtStartup) SetStartup(now.LaunchAtStartup);
     });
@@ -169,12 +190,13 @@ internal sealed class Composition(SingleInstance instance)
     {
         if (_hotkeyPauses > 0) return;
         var s = _settings.Current;
-        _hotkeys.Apply(
+        var taken = _hotkeys.Apply(
         [
             (s.HotkeyToggle, () => _shell.ToggleCurrent()),
             (s.HotkeyLauncher, () => _shell.Toggle(ActivityKind.Launcher)),
             (s.HotkeyClipboard, () => _shell.Toggle(ActivityKind.Clipboard)),
         ]);
+        if (taken.Count > 0) _shell.Notify($"{string.Join(" and ", taken)} {(taken.Count == 1 ? "does" : "do")} not work", "Another app uses it. Choose a different shortcut in Settings.");
     }
 
     private string? ValidateHotkey(string text) => HotkeyGesture.Parse(text) is { } g && _hotkeys.IsAvailable(g) ? null : "Another app already uses this shortcut.";
@@ -255,7 +277,7 @@ internal sealed class Composition(SingleInstance instance)
         }).GetAwaiter().GetResult();
     }
 
-    private void Quit()
+    internal void Quit()
     {
         Teardown();
         App.Current.Exit();

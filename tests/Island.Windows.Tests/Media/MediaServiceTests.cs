@@ -118,11 +118,12 @@ public sealed class MediaServiceTests : IDisposable
     {
         using var player = new TestPlayer("--gap --tracks 4");
         await Until(player, c => c is { Title: "Test Track 1" });
-        var blanks = 0;
-        _media.Changed += () => { if (_media.Current is null or { Title: null }) Interlocked.Increment(ref blanks); };
+        var blanks = new ConcurrentQueue<string>();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        _media.Changed += () => { if (_media.Current is not { Title: not null } c) blanks.Enqueue($"{clock.ElapsedMilliseconds} ms: {_media.Current?.ToString() ?? "no session"}"); };
         player.Send("next");
         await Until(player, c => c is { Title: "Test Track 2" });
-        Assert.Equal(0, blanks);
+        Assert.Empty(blanks);
     }
 
     [Fact]

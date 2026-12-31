@@ -240,7 +240,9 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             int left = b.Left + _window.Px((OverlayWindow.CanvasWidth - _target.X) / 2), top = b.Top + _window.Px(OverlayWindow.TopInset);
             _shadow.Show(new(left, top, left + _window.Px(_target.X), top + _window.Px(_target.Y)), _radius * _window.PixelScale, _window.PixelScale, _window.Hwnd);
         }
-        if (!ShouldBeVisible(_shown)) _window.SetVisible(false);
+        if (ShouldBeVisible(_shown) || !_window.IsVisible) return;
+        _window.SetVisible(false);
+        if (_pointerInside) { _pointerInside = false; ApplyHover(); } // a hidden window is not told that the pointer left
     }
 
     private void UpdateRegion()
@@ -313,6 +315,12 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         if (_shown.IsUserSession) Close(); else OpenShown();
     }
 
+    /// <summary>For a second start of the program: it shows the island, and never closes what is open.</summary>
+    public void OpenCurrent()
+    {
+        if (!_shown.IsUserSession) OpenShown();
+    }
+
     public void Notify(string title, string? detail = null) =>
         _scheduler.Post(new("shell:message", ActivityKind.Notification, ActivityPriority.Completion, IslandSize.Peek, title, detail, TimeSpan.FromSeconds(4)));
 
@@ -346,7 +354,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _content.Background = _root.Background;
         _content.Tapped += (_, e) =>
         {
-            if (!_shown.IsUserSession) OpenShown();
+            if (!_shown.IsUserSession && !IsInButton(e.OriginalSource)) OpenShown();
             e.Handled = true;
         };
         _content.RightTapped += (_, e) =>
@@ -367,6 +375,14 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _root.DragOver += OnDragOver;
         _root.DragLeave += (_, _) => EndDrag(false);
         _root.Drop += OnDrop;
+    }
+
+    /// <summary>A click on a control inside the island is not a click on the island.</summary>
+    private static bool IsInButton(object source)
+    {
+        for (var e = source as DependencyObject; e is not null; e = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(e))
+            if (e is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase) return true;
+        return false;
     }
 
     private void Hover(bool inside)
@@ -393,7 +409,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         var target = a switch
         {
             { Kind: ActivityKind.Notification, Payload: AgentSession } => ActivityKind.Agents,
-            { Kind: ActivityKind.Notification, Payload: Core.Usage.UsageAlert } => ActivityKind.Usage,
+            { Kind: ActivityKind.Notification, Payload: Core.Usage.UsageWarning } => ActivityKind.Usage,
             { Kind: ActivityKind.Notification } => ActivityKind.None,
             _ => a.Kind,
         };

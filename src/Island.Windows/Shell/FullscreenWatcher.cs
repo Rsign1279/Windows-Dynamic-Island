@@ -25,27 +25,39 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
         (_monitor, s_instance) = (monitor, this);
         _foregroundHook = SetWinEventHook(Foreground, Foreground, 0, &OnEvent, 0, 0, 0);
         _minimizeHook = SetWinEventHook(MoveSizeEnd, MinimizeEnd, 0, &OnEvent, 0, 0, 0);
-        OnForeground();
+        Watch(); // the state itself is only read by Evaluate, once somebody listens to Changed
     }
 
     public event Action<bool>? Changed;
     /// <summary>Another application came to the front. Some topmost windows push others down when they do.</summary>
     public event Action? ForegroundChanged;
+    public event Action<Exception>? Failed;
 
     [UnmanagedCallersOnly]
     private static void OnEvent(nint hook, uint evt, nint hwnd, int obj, int child, uint thread, uint time)
     {
         if (s_instance is not { } self || obj != 0) return;
-        if (evt == Foreground) self.OnForeground();
+        try { self.Handle(evt, hwnd); }
+        catch (Exception e) { self.Failed?.Invoke(e); } // an exception must not cross into native code
+    }
+
+    private void Handle(uint evt, nint hwnd)
+    {
+        if (evt == Foreground)
+        {
+            Watch();
+            Evaluate();
+            ForegroundChanged?.Invoke();
+        }
         else if (evt is >= Destroy and <= Hide)
         {
             // When the last window closes nothing comes to the front, so there is no foreground event.
-            if (hwnd == self._fullscreenWindow) self.Evaluate();
+            if (hwnd == _fullscreenWindow) Evaluate();
         }
-        else if (evt != LocationChange || hwnd == Win32.GetForegroundWindow()) self.Evaluate();
+        else if (evt != LocationChange || hwnd == Win32.GetForegroundWindow() || hwnd == _fullscreenWindow) Evaluate();
     }
 
-    private void OnForeground()
+    private void Watch()
     {
         // While our own panel is in front, keep watching the application behind it.
         if (Win32.GetWindowThreadProcessId(Win32.GetForegroundWindow(), out var pid) != 0 && pid != Environment.ProcessId)
@@ -54,16 +66,15 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
             _locationHook = SetWinEventHook(LocationChange, LocationChange, 0, &OnEvent, pid, 0, 0);
             _goneHook = SetWinEventHook(Destroy, Hide, 0, &OnEvent, pid, 0, 0);
         }
-        Evaluate();
-        ForegroundChanged?.Invoke();
     }
 
     public void Evaluate()
     {
-        var foreground = Win32.GetForegroundWindow();
-        // Our own panel in front of a game must not count as leaving fullscreen.
-        if (Win32.GetWindowThreadProcessId(foreground, out var pid) != 0 && pid == Environment.ProcessId) foreground = _fullscreenWindow;
-        var now = IsFullscreen(foreground, _monitor());
+        var (foreground, monitor) = (Win32.GetForegroundWindow(), _monitor());
+        // Our own panel in front of a game, or a click on another monitor, must not count as leaving fullscreen.
+        if (foreground == 0 || (Win32.GetWindowThreadProcessId(foreground, out var pid) != 0 && pid == Environment.ProcessId)
+            || (_fullscreenWindow != 0 && Monitors.MonitorFromWindow(foreground, 0) != monitor)) foreground = _fullscreenWindow;
+        var now = IsFullscreen(foreground, monitor);
         _fullscreenWindow = now ? foreground : 0;
         if (now == _isFullscreen) return;
         _isFullscreen = now;
@@ -75,8 +86,8 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
         if (hwnd == 0 || monitor == 0 || !Win32.IsWindowVisible(hwnd) || Monitors.MonitorFromWindow(hwnd, 0) != monitor) return false;
         if (Win32.ClassName(hwnd) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "XamlExplorerHostIslandWindow") return false;
         if (Win32.DwmGetWindowAttribute(hwnd, 14, out var cloaked, 4) == 0 && cloaked != 0) return false;
-        if (!Win32.GetWindowRect(hwnd, out var w) || Monitors.All().FirstOrDefault(m => m.Handle == monitor) is not { } m) return false;
-        var covers = w.Left <= m.Bounds.Left && w.Top <= m.Bounds.Top && w.Right >= m.Bounds.Right && w.Bottom >= m.Bounds.Bottom;
+        if (!Win32.GetWindowRect(hwnd, out var w) || Monitors.BoundsOf(monitor) is not { } m) return false;
+        var covers = w.Left <= m.Left && w.Top <= m.Top && w.Right >= m.Right && w.Bottom >= m.Bottom;
         // A maximized window also covers the monitor when the taskbar hides itself; it still has a caption.
         return covers && (Win32.GetWindowLongPtr(hwnd, Win32.GWL_STYLE) & Win32.WS_CAPTION) != Win32.WS_CAPTION;
     }
