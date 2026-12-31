@@ -65,6 +65,13 @@ internal static partial class Desktop
     [ThreadStatic] private static List<nint>? t_windows;
     [UnmanagedCallersOnly] private static int Collect(nint h, nint state) { t_windows!.Add(h); return 1; }
 
+    /// <summary>The window that has the keyboard.</summary>
+    public static string Foreground()
+    {
+        var window = GetForegroundWindow();
+        GetWindowThreadProcessId(window, out var pid);
+        try { return $"{ClassOf(window)} of {Process.GetProcessById((int)pid).ProcessName}"; } catch (ArgumentException) { return "nothing"; }
+    }
     public static unsafe string ClassOf(nint h) { var b = stackalloc char[128]; return new(b, 0, GetClassName(h, b, 128)); }
 
     /// <summary>Ordinary windows with a title bar that belong to neither the shell, the island nor this test.</summary>

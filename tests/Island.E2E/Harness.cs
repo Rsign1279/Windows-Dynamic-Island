@@ -80,7 +80,7 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
             {
                 var file = "FAIL-" + string.Concat(name.Where(c => c is ' ' || char.IsAsciiLetterOrDigit(c))).Replace(' ', '-'); // a colon would hide it in a stream
                 Shot(file, full: true);
-                File.WriteAllLines(Path.Combine(outDir, file + ".txt"), Desktop.Texts(Island));
+                File.WriteAllLines(Path.Combine(outDir, file + ".txt"), [$"In front: {Desktop.Foreground()}", .. Desktop.Texts(Island)]);
                 if (Region.H > 60) { Desktop.Press(0x1B); Thread.Sleep(300); Desktop.Press(0x1B); } // no panel may be left for the next scenario
             }
             catch (Exception) { /* the evidence is a bonus */ }

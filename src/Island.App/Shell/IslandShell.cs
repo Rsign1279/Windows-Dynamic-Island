@@ -274,7 +274,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             if (foreground != _window.Hwnd) _previousForeground = foreground;
             _window.SetActivatable(true);
             Win32.SetForegroundWindow(_window.Hwnd); // Windows may refuse, for example while the Start menu is open
-            _ui.TryEnqueue(DispatcherQueuePriority.Low, () => (_view?.InitialFocus ?? _view)?.Focus(FocusState.Programmatic));
+            _ui.TryEnqueue(DispatcherQueuePriority.Low, FocusView);
         }
         else if (WantsFocus(before))
         {
@@ -282,6 +282,32 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             _window.SetActivatable(false);
             if (hadFocus) Win32.SetForegroundWindow(Win32.IsWindowVisible(_previousForeground) ? _previousForeground : Win32.GetShellWindow());
         }
+    }
+
+    /// <summary>
+    /// Puts the keyboard focus into the open panel. A panel that was only just built refuses it until it is loaded, and
+    /// without a focus the first key, usually Escape, would do nothing.
+    /// </summary>
+    private async void FocusView()
+    {
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            if (_disposed || !WantsFocus(_shown) || _view is not { } view) return;
+            // The user, or the view itself, may have put the focus somewhere in the meantime.
+            if (attempt > 0 && view.XamlRoot is { } root && IsWithin(FocusManager.GetFocusedElement(root), view)) return;
+            // Not every view names an element, and the one it names can be disabled.
+            var target = attempt < 5 ? view.InitialFocus : null;
+            if ((target ?? FocusManager.FindFirstFocusableElement(view) as UIElement)?.Focus(FocusState.Programmatic) == true) return;
+            await Task.Delay(25);
+        }
+        _log.Info("shell", $"{_shown.Primary?.Kind} did not take the keyboard focus");
+    }
+
+    private static bool IsWithin(object? element, DependencyObject ancestor)
+    {
+        for (var e = element as DependencyObject; e is not null; e = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(e))
+            if (e == ancestor) return true;
+        return false;
     }
 
     private void OnActiveChanged(bool active)

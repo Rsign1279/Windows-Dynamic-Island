@@ -191,7 +191,9 @@ Scenario("Approval while a panel is open: a pill, not an interruption", () =>
     h.Settle(); h.Shot("38-approval-pill");
     Check(ByName(h.Island, "General") is not null, "the request replaced the panel in use");
     ClickOn(h.Island, "An agent needs your approval");
-    Eventually(() => ByName(h.Island, "Deny") is not null, "the pill does not open the request");
+    Eventually(() => ByName(h.Island, "Review request") is not null, "the pill does not open the request");
+    h.Settle(); ClickOn(h.Island, "Review request");
+    Eventually(() => ByName(h.Island, "Deny") is not null, "no Deny button");
     h.Settle(); Thread.Sleep(900);
     Check(ClickOn(h.Island, "Deny"), "no Deny button");
     Check(hook.Wait(5000) && hook.Result.Output.Contains("\"deny\""), "the decision did not reach the agent");
@@ -416,8 +418,8 @@ Scenario("High contrast gives the island an outline at once", () =>
     finally { HighContrast.Set(was); Thread.Sleep(3000); }
     Move(midX, h.Region.T + 8); Thread.Sleep(700); Press(0x11, 0x12, 0x49);
     Eventually(() => h.Region.H > 100, "the island did not open afterwards"); h.Settle(); Thread.Sleep(500);
-    using var plain = Capture(midX, h.Region.T + h.Region.H - 5, 1, 4);
-    Check(Enumerable.Range(0, 4).All(y => plain.GetPixel(0, y).R < 60), "the outline stays after high contrast was turned off");
+    using var plain = Capture(midX, h.Region.T + h.Region.H - 6, 1, 5); // the shadow below is never this bright, even on white
+    Check(Enumerable.Range(0, 5).All(y => plain.GetPixel(0, y).R < 200), "the outline stays after high contrast was turned off");
     Press(0x1B); Away();
 });
 Scenario("Survives an Explorer restart", () =>
