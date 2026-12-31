@@ -18,7 +18,7 @@ internal sealed partial class WindowsAnimations : IDisposable
 
     public static void Set(bool on)
     {
-        Write(0x1043, 0, on ? 1 : 0, 2 /* tell every program */);
+        Write(0x1043, 0, on ? 1 : 0, 3 /* save it and tell every program, as the Settings app does; Windows does not tell without saving */);
         if (IsOn != on) throw new InvalidOperationException($"Windows did not turn its animations {(on ? "on" : "off")} (error {Marshal.GetLastPInvokeError()})");
     }
 
