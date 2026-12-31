@@ -20,9 +20,11 @@ public sealed unsafe partial class DpapiProtector : IDataProtector
 
     private static byte[] Transform(ReadOnlySpan<byte> input, bool protect)
     {
+        byte nothing = 0;
         fixed (byte* data = input, purpose = Purpose)
         {
-            Blob source = new() { Size = (uint)input.Length, Data = data }, entropy = new() { Size = (uint)Purpose.Length, Data = purpose }, result = default;
+            // An empty span has no address, and DPAPI refuses a null pointer even for zero bytes.
+            Blob source = new() { Size = (uint)input.Length, Data = data is null ? &nothing : data }, entropy = new() { Size = (uint)Purpose.Length, Data = purpose }, result = default;
             var ok = protect
                 ? CryptProtectData(&source, null, &entropy, 0, 0, UiForbidden, &result)
                 : CryptUnprotectData(&source, 0, &entropy, 0, 0, UiForbidden, &result);

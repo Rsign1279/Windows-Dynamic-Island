@@ -163,7 +163,7 @@ public sealed class ShelfServiceTests : IDisposable
         var shelf = NewService();
         await shelf.AddAsync([@"C:\a.txt"]);
         shelf.Dispose();
-        Assert.Empty(NewService().Items);
+        using (var restarted = NewService()) Assert.Empty(restarted.Items); // two at once would overwrite each other
 
         shelf = NewService();
         await shelf.AddAsync([@"C:\a.txt"]);

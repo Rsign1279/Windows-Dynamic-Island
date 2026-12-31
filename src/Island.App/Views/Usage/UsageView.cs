@@ -421,6 +421,9 @@ public sealed partial class UsageView : IslandView
             CornerRadius = new CornerRadius(Tokens.S2),
         };
         Ui.Style(button, Color.FromArgb(0, 0, 0, 0));
+        // The highlight reaches a little past the text, which stays aligned with the rest of the panel.
+        button.Padding = new Thickness(Tokens.S2, 0, Tokens.S2, 0);
+        button.Margin = new Thickness(-Tokens.S2, 0, -Tokens.S2, 0);
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => onClick();
         return Focusable(button, tag);

@@ -54,5 +54,10 @@ internal sealed class FullscreenWindow : IDisposable
     }
 
     public static FullscreenWindow Show() => new();
+    public string Describe()
+    {
+        var front = Desktop.GetForegroundWindow();
+        return $"{(string)_form.Invoke(() => $"window {_form.Bounds}, visible {_form.Visible}, in front {_form.Handle == front}")}; in front {Desktop.ClassOf(front)}; screen {Desktop.ScreenWidth}x{Desktop.ScreenHeight}";
+    }
     public void Dispose() { if (_thread.IsAlive) { _form.BeginInvoke(_form.Close); _thread.Join(3000); } }
 }

@@ -25,13 +25,12 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
 
     public void Launch()
     {
-        var info = new ProcessStartInfo(Path.Combine(appDir, "Island.exe")) { UseShellExecute = false };
-        info.Environment["ISLAND_DATA_DIR"] = DataDir;
         var sw = Stopwatch.StartNew();
-        _app = Process.Start(info)!;
+        _app = NormalUser.Start(Path.Combine(appDir, "Island.exe"), new Dictionary<string, string> { ["ISLAND_DATA_DIR"] = DataDir });
         if (!Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && Desktop.IsWindowVisible(Island) && Desktop.RegionOf(Island).W > 10, 20))
             throw new Failure($"no island window; exited={_app.HasExited}");
         Measure("startup_ms", sw.ElapsedMilliseconds);
+        Note = $"integrity 0x{NormalUser.Integrity(_app):X}";
     }
 
     /// <summary>A runner shows dialogs, prompts and leftovers of a failed scenario at any time. On a real PC nothing is closed.</summary>
@@ -40,7 +39,12 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is null) return;
         if (Desktop.ClassOf(Desktop.GetForegroundWindow()) is "Windows.UI.Core.CoreWindow") Desktop.Press(0x1B); // Start or search
         var closed = false;
-        foreach (var w in Desktop.OtherWindows(_app?.Id)) { Desktop.CloseWindow(w); closed = true; }
+        foreach (var w in Desktop.OtherWindows(_app?.Id)) 
+        {
+            // The runner itself lives in a terminal, so those are only put away.
+            if (Desktop.ClassOf(w) is "CASCADIA_HOSTING_WINDOW_CLASS" or "ConsoleWindowClass") Desktop.Minimize(w); else Desktop.CloseWindow(w);
+            closed = true;
+        }
         if (closed) Thread.Sleep(400);
     }
 
