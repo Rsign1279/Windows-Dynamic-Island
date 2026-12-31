@@ -52,6 +52,42 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal([50, 90], s.UsageThresholds);
     }
 
+    /// <summary>A virus scanner or editor can hold the file for a moment. That must not cost the user their settings.</summary>
+    [Fact]
+    public void A_file_that_was_locked_at_startup_is_kept_before_it_is_replaced()
+    {
+        File.WriteAllText(_paths.Settings, """{ "scale": 1.25 }""");
+        SettingsStore store;
+        using (new FileStream(_paths.Settings, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) store = Open();
+        Assert.Equal(1.0, store.Current.Scale);
+        store.Update(s => s with { AutoHide = true });
+        store.Update(s => s with { AutoHide = false });
+        Assert.Contains("1.25", File.ReadAllText(Assert.Single(Directory.GetFiles(_paths.Root, "settings.unread-*"))));
+    }
+
+    [Fact]
+    public void A_file_that_is_still_locked_is_not_replaced()
+    {
+        File.WriteAllText(_paths.Settings, """{ "scale": 1.25 }""");
+        using (new FileStream(_paths.Settings, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var store = Open();
+            store.Update(s => s with { AutoHide = true });
+            Assert.True(store.LastSaveFailed);
+            Assert.True(store.Current.AutoHide);
+        }
+        Assert.Equal(1.25, Open().Current.Scale);
+    }
+
+    [Theory]
+    [InlineData("{ broken", 1), InlineData("""{ "version": 99 }""", 0)]
+    public void Starting_again_and_again_does_not_pile_up_backups(string text, int expected)
+    {
+        File.WriteAllText(_paths.Settings, text);
+        for (var i = 0; i < 5; i++) { Open(); Thread.Sleep(2); }
+        Assert.Equal(expected, Directory.GetFiles(_paths.Root, "settings.*-*").Length);
+    }
+
     [Fact]
     public void Newer_version_is_backed_up()
     {

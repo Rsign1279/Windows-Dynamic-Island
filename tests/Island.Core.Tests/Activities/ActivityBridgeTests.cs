@@ -98,4 +98,40 @@ public class ActivityBridgeTests
         _time.Advance(TimeSpan.FromSeconds(9)); _settings.Update(s => s with { NotifyUsage = false });
         _usage.Cross(95); Assert.Null(Primary);
     }
+
+    [Theory]
+    [InlineData(AgentState.WaitingForInput, AgentState.Completed), InlineData(AgentState.WaitingForInput, AgentState.Failed)]
+    [InlineData(AgentState.Blocked, AgentState.WaitingForInput), InlineData(AgentState.Failed, AgentState.Completed)]
+    public void Only_the_latest_news_about_an_agent_is_shown(AgentState older, AgentState newer)
+    {
+        _agents.Move("a", older);
+        var first = Primary!.Title;
+        _agents.Move("a", newer);
+        for (var i = 0; i < 40; i++)
+        {
+            Assert.NotEqual(first, Primary?.Title);
+            _time.Advance(TimeSpan.FromSeconds(0.5));
+        }
+    }
+
+    /// <summary>Services raise events on any thread, at the same time.</summary>
+    [Fact]
+    public async Task Media_agents_and_approvals_at_once_leave_nothing_behind()
+    {
+        PlaybackState?[] states = [PlaybackState.Playing, PlaybackState.Paused, PlaybackState.Changing, null];
+        await Task.WhenAll(
+            Task.Run(() => { for (var i = 0; i < 2000; i++) _media.Set(states[i % 4]); _media.Set(null); }),
+            Task.Run(() =>
+            {
+                for (var i = 0; i < 2000; i++)
+                {
+                    if (i % 3 == 0) _agents.P = [Ask($"{i}"), Ask($"{i + 1}")]; else _agents.P = [];
+                    _agents.Move($"s{i % 30}", (AgentState)(i % Enum.GetValues<AgentState>().Length));
+                }
+                _agents.P = []; _agents.S.Clear(); _agents.Raise();
+            }),
+            Task.Run(() => { for (var i = 0; i < 2000; i++) { _s.SetHover(i % 2 == 0); _s.OpenUser(ActivityKind.Media); _s.CloseUser(); } _s.SetHover(false); }));
+        for (var i = 0; i < 60; i++) _time.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(IslandPresentation.Dormant, _s.Current);
+    }
 }

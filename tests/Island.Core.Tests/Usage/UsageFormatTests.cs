@@ -63,4 +63,13 @@ public sealed class UsageFormatTests
         Assert.Equal("5-hour limit · Resets in 1h 5m", activity.Detail);
         Assert.NotNull(activity.Lifetime);
     }
+
+    [Fact]
+    public void A_reading_from_the_future_is_not_current()
+    {
+        var now = new DateTimeOffset(2026, 12, 30, 15, 0, 0, TimeSpan.Zero);
+        UsageSnapshot Read(TimeSpan ahead) => FakeProvider.Snapshot("p", now + ahead, 40, null);
+        Assert.Equal(("Current", "Updated just now"), (UsageFormat.State(Read(TimeSpan.FromSeconds(30)), now), UsageFormat.Updated(Read(TimeSpan.FromSeconds(30)), now)));
+        Assert.Equal(("Stale", null), (UsageFormat.State(Read(TimeSpan.FromHours(5)), now), UsageFormat.Updated(Read(TimeSpan.FromHours(5)), now)));
+    }
 }

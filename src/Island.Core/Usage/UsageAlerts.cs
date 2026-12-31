@@ -8,7 +8,7 @@ internal sealed class UsageAlerts(Dictionary<string, AlertState>? saved = null)
     /// <summary>Without a reset time, usage has to fall this far below a threshold before it can warn again.</summary>
     private const double Rearm = 5;
 
-    public Dictionary<string, AlertState> State { get; } = saved ?? [];
+    public Dictionary<string, AlertState> State { get; } = saved?.Where(s => s.Value is not null).ToDictionary() ?? [];
 
     /// <summary>
     /// Returns the thresholds to announce. A jump past several announces only the highest one.

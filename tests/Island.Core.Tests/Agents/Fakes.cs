@@ -12,6 +12,13 @@ internal sealed class ManualTime : TimeProvider
     public DateTimeOffset Now { get; private set; } = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
     public override DateTimeOffset GetUtcNow() => Now;
 
+    /// <summary>The user or time synchronization sets the clock. Timers count elapsed time, so they are not affected.</summary>
+    public void SetBack(TimeSpan by)
+    {
+        Now -= by;
+        lock (_timers) foreach (var t in _timers) t.Shift(-by);
+    }
+
     public void Advance(TimeSpan by)
     {
         var end = Now + by;
@@ -38,8 +45,11 @@ internal sealed class ManualTime : TimeProvider
     {
         public DateTimeOffset Due { get; private set; } = DateTimeOffset.MaxValue;
         public void Fire() { Due = DateTimeOffset.MaxValue; fire(); }
+        public void Shift(TimeSpan by) { if (Due != DateTimeOffset.MaxValue) Due += by; }
         public bool Change(TimeSpan dueTime, TimeSpan period)
         {
+            // As the real one does.
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(dueTime.TotalMilliseconds, uint.MaxValue - 1);
             Due = dueTime == Timeout.InfiniteTimeSpan ? DateTimeOffset.MaxValue : owner.Now + dueTime;
             return true;
         }

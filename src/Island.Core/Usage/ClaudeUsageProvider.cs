@@ -35,7 +35,7 @@ public sealed class ClaudeUsageProvider : IFileUsageProvider, IPushUsageProvider
     {
         _time = time ?? TimeProvider.System;
         _state = new(Path.Combine(stateFolder, "usage-claude.json"), UsageJson.Default.ClaudeLimits, log);
-        _limits = _state.Load() is { Windows: not null } saved ? saved : null;
+        _limits = _state.Load() is { Windows: { } windows } saved ? saved with { Windows = windows.Where(w => w.Value is not null).ToDictionary() } : null;
         _projects = Path.Combine(configFolder ?? AgentFolder("CLAUDE_CONFIG_DIR", ".claude"), "projects");
         _log = new(() => TokenLog.List(_projects, "*.jsonl"), ["\"assistant\""u8.ToArray(), "\"usage\""u8.ToArray()], ParseLine);
     }

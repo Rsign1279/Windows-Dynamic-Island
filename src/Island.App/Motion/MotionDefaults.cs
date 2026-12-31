@@ -8,7 +8,19 @@ public static class MotionDefaults
 {
     private static readonly long Origin = Stopwatch.GetTimestamp();
 
-    public static MotionProfile Profile { get; set; } = MotionProfile.Default;
+    public static MotionProfile Profile
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            ProfileChanged?.Invoke();
+        }
+    } = MotionProfile.Default;
+
+    /// <summary>For motion that is already running and would otherwise never look at the profile again. Raised on the UI thread.</summary>
+    internal static event Action? ProfileChanged;
 
     internal static TimeSpan Now => Stopwatch.GetElapsedTime(Origin);
 }

@@ -164,6 +164,34 @@ public sealed class ClipboardMonitorTests : IDisposable
     }
 
     [Fact]
+    public async Task A_huge_item_is_skipped_and_the_next_one_is_not()
+    {
+        await Copy(Text(new string('x', 20_000_000)));
+        await Task.Delay(500);
+        await Copy(Text("small again"));
+        Assert.Equal("small again", (await Next()).Text);
+    }
+
+    [Fact]
+    public async Task Works_again_after_a_program_held_the_clipboard_too_long()
+    {
+        await Copy(Text("lost behind the lock"));
+        await Task.Run(() =>
+        {
+            for (var i = 0; !ClipboardNative.OpenClipboard(0); i++)
+            {
+                Assert.True(i < 200, "The test could not lock the clipboard");
+                Thread.Sleep(5);
+            }
+            Thread.Sleep(9000); // longer than all retries together
+            ClipboardNative.CloseClipboard();
+        });
+        _captured.Clear();
+        await Copy(Text("after the lock"));
+        Assert.Equal("after the lock", (await Next()).Text);
+    }
+
+    [Fact]
     public async Task Service_records_encrypts_and_copies_back()
     {
         var root = Path.Combine(Path.GetTempPath(), "island-" + Guid.NewGuid().ToString("N"));

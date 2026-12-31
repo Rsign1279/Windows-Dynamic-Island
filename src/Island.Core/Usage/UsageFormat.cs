@@ -96,6 +96,7 @@ public static class UsageFormat
     {
         if (s.AsOf is not { } at) return null;
         var age = now - at;
+        if (age < -StaleAfter) return null;
         if (age < TimeSpan.FromMinutes(1)) return "Updated just now";
         if (age < TimeSpan.FromHours(1)) return $"Updated {(int)age.TotalMinutes} min ago";
         if (age < TimeSpan.FromDays(1)) return $"Updated {(int)age.TotalHours} h ago";

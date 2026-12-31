@@ -178,6 +178,15 @@ public sealed class LauncherServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Setting_the_clock_back_does_not_keep_the_old_list()
+    {
+        await _launcher.RefreshAsync();
+        _clock.Advance(TimeSpan.FromDays(-30));
+        await _launcher.RefreshAsync();
+        Assert.Equal(2, _shell.Reads);
+    }
+
+    [Fact]
     public void Damaged_history_counts_as_none()
     {
         using (var db = _temp.Database.Open())
