@@ -8,6 +8,8 @@ try
     {
         case ["claude" or "codex" or "gemini"]: Relay.Run(args[0]); break;
         case ["statusline", .. var rest]: StatusLine.Run(rest); break;
+        // Claude Code before 2.1.140 drops the arguments. It must not see a broken pipe either.
+        default: if (Console.IsInputRedirected) Relay.ReadInput(); break;
     }
 }
 catch { }

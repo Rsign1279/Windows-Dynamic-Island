@@ -158,7 +158,6 @@ internal static class HookAdapter
                     Prompt = new(name, summary, Detail(details), CanDecide: false,
                         IsSensitive: command is not null && ToolCalls.IsSensitive("run_shell_command", details, command)),
                 };
-            case "PreCompress": return Event(AgentState.Thinking, "Compacting the conversation");
             case "AfterAgent": return Event(AgentState.Completed, settles: Settles.Session);
             case "SessionEnd":
                 var ended = Event(AgentState.Idle, settles: Settles.Session);
