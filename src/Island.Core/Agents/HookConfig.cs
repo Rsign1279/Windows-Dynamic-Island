@@ -75,7 +75,8 @@ internal static partial class HookConfig
     /// <summary>Gemini CLI runs the line with PowerShell on Windows, and counts timeouts in milliseconds.</summary>
     public static Dictionary<string, JsonObject> Gemini(string hook, bool windows)
     {
-        var command = windows ? $"& '{hook.Replace("'", "''")}' gemini" : $"'{hook.Replace("'", "'\\''")}' gemini";
+        // PowerShell ends a quoted text at typographic quotes too.
+        var command = windows ? $"& '{Regex.Replace(hook, "['\u2018-\u201B]", "$0$0")}' gemini" : $"'{hook.Replace("'", "'\\''")}' gemini";
         return new[] { "SessionStart", "SessionEnd", "BeforeAgent", "AfterAgent", "BeforeTool", "AfterTool", "Notification", "PreCompress" }
             .ToDictionary(e => e, _ => new JsonObject { ["type"] = "command", ["name"] = "island", ["command"] = command, ["timeout"] = 5000 });
     }

@@ -46,8 +46,10 @@ public static class AgentText
     private static bool IsHidden(Rune r) => r.Value is not ('\n' or '\t') && (Rune.GetUnicodeCategory(r) is
         UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
         or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned
-        // Blank but not classified as such: Hangul fillers, the Braille blank, variation selectors.
-        || r.Value is 0x115F or 0x1160 or 0x3164 or 0xFFA0 or 0x2800 or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF));
+        // Blank but not classified as such: Hangul fillers, the Braille blank, variation selectors, the grapheme joiner,
+        // Khmer inherent vowels, the null notehead.
+        || r.Value is 0x115F or 0x1160 or 0x3164 or 0xFFA0 or 0x2800 or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF)
+            or 0x034F or 0x17B4 or 0x17B5 or (>= 0x180B and <= 0x180D) or 0x180F or 0x1D159);
 
     private static string Cut(string text, int max) =>
         max < text.Length && char.IsHighSurrogate(text[max - 1]) ? text[..(max - 1)] : text[..Math.Min(max, text.Length)];
