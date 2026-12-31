@@ -59,7 +59,7 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is null) return;
         if (Desktop.ClassOf(Desktop.GetForegroundWindow()) is "Windows.UI.Core.CoreWindow") Desktop.Press(0x1B); // Start or search
-        // The runner's image starts wsl.exe by itself, now and then. Its window asks to install WSL and takes the keyboard.
+        // The runner's image starts wsl.exe while it is still being set up. Its window asks to install WSL and takes the keyboard.
         foreach (var p in Process.GetProcessesByName("wsl")) { try { p.Kill(); } catch (Exception) { /* it just ended */ } }
         var closed = false;
         foreach (var w in Desktop.OtherWindows(_app?.Id)) 

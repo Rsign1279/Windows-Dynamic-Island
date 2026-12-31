@@ -51,7 +51,7 @@ the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-D
 | Many, huge, locked or secret clipboard contents | Limited or skipped. Secret detection is a heuristic |
 | Large, missing, duplicate or network files on the shelf | Limited; the message says what was not added |
 | Fullscreen window, before and after start | ISLAND hides and returns. Found and fixed: fullscreen windows were missed |
-| Focus: typing in another app, Start menu open, second start | Passive updates never take the keyboard. Found and fixed: panels stayed open when Windows refused them the keyboard |
+| Focus: typing in another app, Start menu open, second start | Passive updates never take the keyboard. Found and fixed: panels stayed open when Windows refused them the keyboard, and closed when a background program took the front for a few milliseconds |
 | Explorer restart | Tray icon and position come back |
 | Damaged, locked, read-only settings or database | ISLAND starts, keeps a backup and says so |
 | Clock set back | Nothing freezes. Found and fixed in four services |

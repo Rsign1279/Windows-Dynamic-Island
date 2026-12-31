@@ -163,6 +163,20 @@ Scenario("Clicking elsewhere closes the panel", () =>
 string Json(string evt, string extra = "", string session = "e2e-1") =>
     $$"""{"session_id":"{{session}}","transcript_path":"","cwd":"C:\\src\\island-windows","hook_event_name":"{{evt}}"{{extra}}}""";
 var bash = ""","tool_name":"Bash","tool_input":{"command":"dotnet build Island.slnx -c Release","description":"Build the solution"}""";
+Scenario("A program that takes the front for a moment does not close the panel", () =>
+{
+    var shell = FindWindow("Progman", null);
+    OpenFromHome("Settings");
+    Eventually(() => GetForegroundWindow() == h.Island, "the panel is not in front");
+    Check(BringToFront(shell), "the test could not take the front");
+    Thread.Sleep(10);
+    Check(BringToFront(h.Island), "the test could not give the front back");
+    Thread.Sleep(600);
+    Check(h.Region.H > 250 && ByName(h.Island, "General") is not null, "the panel closed");
+    BringToFront(shell);
+    Eventually(() => h.Region.H < 60, "the panel stays open although another window is in front");
+    Away();
+});
 Scenario("Agent activity is shown beside music", () =>
 {
     Eventually(() => Shows(h.Island, "Test Track"), "no music", 15);

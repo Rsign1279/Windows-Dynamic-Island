@@ -52,6 +52,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private readonly DispatcherQueueTimer _hoverTimer;
     private readonly DispatcherQueueTimer _regionTimer;
     private readonly DispatcherQueueTimer _idleTimer;
+    private readonly OneShot _leave = new();
 
     private IslandPresentation _shown = IslandPresentation.Dormant;
     private IslandView? _view;
@@ -348,12 +349,22 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout(window);
     }
 
-    /// <summary>Going anywhere else closes the panel, as with any flyout.</summary>
+    /// <summary>
+    /// Going anywhere else closes the panel, as with any flyout. A background program can take the front for a few
+    /// milliseconds, though; OneDrive does when it starts. That must not fold away a request while it is read,
+    /// so the panel closes only if the front is still somewhere else a moment later.
+    /// </summary>
     private void CloseLikeFlyout(nint inFront)
     {
         if (_holds != 0 || _dragCount != 0 || !_shown.IsUserSession) return;
-        _log.Info("shell", $"{_shown.Primary?.Kind} closed, a window of class {Win32.ClassName(inFront)} came to the front"); // never its title
-        _scheduler.CloseUser();
+        var kind = Win32.ClassName(inFront); // now, because the window may be gone in a moment; never its title, which is content
+        _leave.After(TimeSpan.FromMilliseconds(50), () =>
+        {
+            if (_disposed || _holds != 0 || _dragCount != 0 || !_shown.IsUserSession) return;
+            var stays = Win32.GetForegroundWindow() == _window.Hwnd;
+            _log.Info("shell", $"{_shown.Primary?.Kind} {(stays ? "stays open, a window of class" : "closed, a window of class")} {kind} came to the front{(stays ? " for a moment" : "")}");
+            if (!stays) _scheduler.CloseUser();
+        });
     }
 
     public void Open(ActivityKind kind) => _scheduler.OpenUser(kind);
@@ -598,6 +609,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _hoverTimer.Stop();
         _regionTimer.Stop();
         _idleTimer.Stop();
+        _leave.Cancel();
         foreach (var v in _active.ToList()) Deactivate(v);
         _transition.Dispose();
         _surface.Dispose();

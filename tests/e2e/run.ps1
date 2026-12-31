@@ -10,13 +10,16 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 $root = Resolve-Path "$PSScriptRoot/../.."
 if ($env:GITHUB_ACTIONS) {
     # A fresh runner covers the desktop with first-run and server dialogs.
-    'WWAHost', 'UserOOBEBroker', 'ServerManager', 'msedge', 'wsl' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
+    'WWAHost', 'UserOOBEBroker', 'ServerManager', 'msedge', 'wsl', 'OneDriveSetup', 'OneDrive' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
     # Restarting Explorer would bring the privacy page back.
     New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE' -Force | New-ItemProperty -Name DisablePrivacyExperience -Value 1 -Force | Out-Null
-    # Something on the image starts wsl.exe at random. Its elevated window asks to install WSL and takes the keyboard, which
-    # closes our panel in the middle of a scenario. Here systray.exe runs in its place, which ends at once without a window.
-    New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe' -Force |
-        New-ItemProperty -Name Debugger -Value "$env:SystemRoot\System32\systray.exe" -Force | Out-Null
+    # A new image is still being set up while we test: its provisioner starts wsl.exe, whose elevated window asks to install WSL,
+    # and OneDrive installs itself. Both take the front, which closes our panel in the middle of a scenario. Here systray.exe
+    # runs in their place, which ends at once without a window.
+    'wsl.exe', 'OneDriveSetup.exe', 'OneDrive.exe' | ForEach-Object {
+        New-Item "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$_" -Force |
+            New-ItemProperty -Name Debugger -Value "$env:SystemRoot\System32\systray.exe" -Force | Out-Null
+    }
     # Edge opens its welcome window by itself, some time after the start.
     New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
     'HideFirstRunExperience', 'StartupBoostEnabled', 'BackgroundModeEnabled' | ForEach-Object {

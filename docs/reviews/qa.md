@@ -103,6 +103,14 @@ Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same
 - **Regression tests:** "Switches work with mouse and keyboard, and their page can be left at any moment", "A restart replaces the
   running instance" and "No unhandled error in the whole run".
 
+## The panel that folded away
+
+- **Seen:** on ARM64, a request under review closed while it was still pending, in two of three runs.
+- **Cause:** the log of process starts and of the window class that closed the panel showed it: OneDrive was installing itself, and its
+  hidden window took the front for less than 15 ms. ISLAND closes panels when another program comes to the front, as flyouts do.
+- **Fix:** a panel closes only if the front is still somewhere else a moment (84 ms) later.
+- **Regression test:** "A program that takes the front for a moment does not close the panel".
+
 ## E2E scenarios to add
 
 1. Open Start, then Home by click: Escape closes it; so does a click elsewhere.
