@@ -29,7 +29,7 @@ public sealed class HookPipe(AgentService agents, ILog log) : IDisposable
         security.SetOwner(identity.User!);
         security.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));
         security.AddAccessRule(new(identity.User!, PipeAccessRights.FullControl, AccessControlType.Allow));
-        // The buffer lets a hook leave as soon as it has written an event of ordinary size.
+        // The buffer takes a message of ordinary size, so that a hook does not depend on when Island reads.
         // FirstPipeInstance fails when another program has already claimed the name.
         return NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte,
             PipeOptions.Asynchronous | (first ? PipeOptions.FirstPipeInstance : PipeOptions.None), inBufferSize: 64 * 1024, outBufferSize: 1024, security);

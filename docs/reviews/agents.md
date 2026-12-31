@@ -31,9 +31,10 @@ installer. Events that really reached the relay:
 ## Sources
 
 - https://code.claude.com/docs/en/hooks.md, https://code.claude.com/docs/en/statusline.md
-- openai/codex at cfbdbdc: `codex-rs/hooks`, `codex-rs/protocol/src/hooks.rs`, `codex-rs/features/src/lib.rs`
+- openai/codex at cfbdbdc: `codex-rs/hooks` (`command_runner.rs` also at rust-v0.180.0), `codex-rs/protocol/src/hooks.rs`, `codex-rs/features/src/lib.rs`
 - google-gemini/gemini-cli at d27a931: `docs/hooks/reference.md`, `hookRunner.ts`, `shell-utils.ts`, `settings.ts`
 - github/docs: `content/copilot/reference/hooks-reference.md`; dotnet/runtime v10.0.0: `System.IO.Pipes`
+- microsoft/terminal main: `ConsoleArguments.cpp`, `exemain.cpp`, `IoDispatchers.cpp`, `windowio.cpp` (who owns a console window)
 - Not reachable: cursor.com, developers.openai.com, the OpenCode plugin page
 
 ## Alternatives rejected
@@ -58,8 +59,8 @@ installer. Events that really reached the relay:
 ## Performance
 
 Linux, native relay (2.8 MB): 100 calls with ISLAND closed took 0.31 s, so about 3 ms each. The coordinator measured 11 to 22 ms per
-call on Windows runners. Frequent Claude Code events run in the background. Codex and Gemini CLI wait for each hook, and Gemini CLI
-starts PowerShell for it on Windows; that delay was not measured.
+call on Windows runners. Frequent Claude Code events run in the background. Codex and Gemini CLI wait for each hook and
+start PowerShell for it on Windows; that delay was not measured. If ISLAND hangs, each event costs the agent up to 1.5 seconds.
 
 ## Security
 
@@ -71,11 +72,19 @@ in its own block with a line at the left edge, labels use another font, and text
 
 - `tests/Island.Core.Tests/Agents`: protocol, server, adapters, registry, approvals, review rules, configuration editor, and the real
   relay process end to end, including closed, hanging-up and lying servers. Passed on Linux. The end-to-end part also passed
-  60 times in a row with the native build, after a rare broken pipe found that way was fixed (the relay left without reading its input
+  60 times in a row with the native build (and 8 times after the changes below), after a rare broken pipe found that way was fixed (the relay left without reading its input
   when it got no arguments).
 - `tests/Island.Windows.Tests/Agents`: access list, foreign owner, taken name, commands through cmd, PowerShell and Git Bash, window
-  lookup. **Compiled only.** The foreign-owner test needs an elevated account, as on GitHub runners.
+  lookup. The three failures below aside, run by CI only, not by me. The foreign-owner test needs an elevated account, as on GitHub runners.
 - Both views: **compiled only**, never seen by me.
+
+First Windows CI run (42e9c7c), three failures:
+
+| Failure | Finding | State |
+|---|---|---|
+| Codex command in a folder with spaces and `&` | Real defect, and wider: PowerShell, which Codex normally uses, rejects a line that starts with a quoted path, so any space was enough. Reproduced with PowerShell 7.5.4 on Linux | New line parses and runs there; `cmd` and Windows PowerShell 5.1 left to CI |
+| Console window not found | Probably the test: by its source, `conhost.exe` becomes a pseudo console when it gets the redirected handles of the test host | Reasoned only. Test starts it through the shell, covers both ways of searching and reports details |
+| One event missing, once | Not reproduced. Two ways to lose an event found by reading: the server gave up 2 s after connecting, while the hook still prepared its message; and Windows drops a client that leaves before it is accepted | Limit is 5 s, the hook waits for the server to close, 16 instead of 4 waiting instances |
 
 ## Remaining uncertainties
 

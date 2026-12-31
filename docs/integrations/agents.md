@@ -30,6 +30,9 @@ Remove takes out ISLAND's entries only, wherever ISLAND was installed when they 
 file, the user's own too. ISLAND therefore asks `claude --version`: an older version than 2.1.140 is refused; if the version
 cannot be read, only events that 2.0.76 already knew are installed. If you go back to an old version later, press Remove first.
 
+**Codex on Windows.** Codex runs hooks with PowerShell, or with `cmd` if it finds none. ISLAND writes a line that both accept, such as
+`C:\Users\"Ann Lee\Island\island-hook.exe" codex`. If the path contains `$`, `%`, a backtick or a double quote, Connect is refused.
+
 **Status line.** Claude Code has one status line command. ISLAND puts itself in front and runs yours, with the same input, so its
 output does not change. Without one, ISLAND shows model, folder and limits. Removing restores the original setting.
 
@@ -66,7 +69,8 @@ One connection per hook call. Each message is a 4-byte little-endian length and 
 
     {"v":1,"provider":"claude","kind":"event|permission|statusline","ts":<ms>,"pid":…,"started":<ms>,"truncated":true,"payload":{…}}
 
-Only `permission` gets a reply: `{"v":1,"verdict":"allow|deny|defer"}`. Anything else counts as defer. The hook sends only the
+Only `permission` gets a reply: `{"v":1,"verdict":"allow|deny|defer"}`. Anything else counts as defer. For the other kinds ISLAND
+closes the connection once it has the message; the hook waits for that for up to 0.5 seconds. The hook sends only the
 fields that are shown, cut to 1,000 characters, except the input of a permission request. The pipe is
 `island-agents-1-<user SID>-<logon session>`; `ISLAND_PIPE` overrides the name for tests.
 
