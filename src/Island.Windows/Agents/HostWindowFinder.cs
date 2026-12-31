@@ -13,9 +13,9 @@ public static partial class HostWindowFinder
     /// foreground window, which it only does right after user input. Cannot select a tab inside the window.
     /// </summary>
     /// <param name="titleHint">Chooses between several windows of one program; editors have the project name in the title.</param>
-    public static bool Focus(int agentPid, string? titleHint = null)
+    public static bool Focus(int? agentPid, string? titleHint = null)
     {
-        var window = Find(agentPid, titleHint);
+        var window = agentPid is { } pid ? Find(pid, titleHint) : 0;
         if (window == 0) return false;
         if (IsIconic(window)) ShowWindowAsync(window, 9 /* SW_RESTORE */);
         return SetForegroundWindow(window);

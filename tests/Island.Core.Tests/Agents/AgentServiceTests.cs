@@ -329,7 +329,6 @@ public class ApprovalReviewTests
         review.BeginReview();
         review.MarkRead();
         _time.Advance(ApprovalReview.Guard);
-        review.Select(b);
         review.Update([b, a]);
         Assert.Equal(("a", 2, true), (review.Current!.Id, review.PendingCount, review.CanAllow));
         review.Update([b]);

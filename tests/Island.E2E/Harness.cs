@@ -1,0 +1,133 @@
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Text;
+
+namespace Island.E2E;
+
+/// <summary>Thrown when an expectation is not met.</summary>
+internal sealed class Failure(string message) : Exception(message);
+
+/// <summary>Runs scenarios against one app instance, and records results, timings and screenshots.</summary>
+internal sealed class Harness(string appDir, string outDir) : IDisposable
+{
+    private readonly List<(string Name, bool Ok, double Seconds, string Note)> _results = [];
+    private readonly StringBuilder _measurements = new();
+    private Process? _app;
+
+    public string AppDir => appDir;
+    public string OutDir => outDir;
+    public string DataDir { get; } = Path.Combine(Path.GetTempPath(), "island-e2e-" + Environment.ProcessId);
+    public nint Island { get; private set; }
+    public Process App => _app ?? throw new Failure("app is not running");
+    public string Note { get; set; } = "";
+    public string HookExe => Path.Combine(appDir, "island-hook.exe");
+
+    public void Launch()
+    {
+        var info = new ProcessStartInfo(Path.Combine(appDir, "Island.exe")) { UseShellExecute = false };
+        info.Environment["ISLAND_DATA_DIR"] = DataDir;
+        var sw = Stopwatch.StartNew();
+        _app = Process.Start(info)!;
+        if (!Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && Desktop.IsWindowVisible(Island) && Desktop.RegionOf(Island).W > 10, 20))
+            throw new Failure($"no island window; exited={_app.HasExited}");
+        Measure("startup_ms", sw.ElapsedMilliseconds);
+    }
+
+    public void Measure(string name, double value) { _measurements.AppendLine($"{name}={value:0.##}"); Console.WriteLine($"   {name}={value:0.##}"); }
+
+    public void Run(string name, Action scenario)
+    {
+        var sw = Stopwatch.StartNew();
+        Note = "";
+        try
+        {
+            scenario();
+            if (_app is { HasExited: true }) throw new Failure($"the app exited with 0x{_app.ExitCode:X8}");
+            _results.Add((name, true, sw.Elapsed.TotalSeconds, Note));
+        }
+        catch (Exception e)
+        {
+            _results.Add((name, false, sw.Elapsed.TotalSeconds, e is Failure ? e.Message : e.ToString()));
+            try { Shot("FAIL-" + name.Replace(' ', '-'), full: true); File.WriteAllLines(Path.Combine(outDir, $"FAIL-{name.Replace(' ', '-')}.txt"), Desktop.Texts(Island)); }
+            catch (Exception) { /* the evidence is a bonus */ }
+        }
+        var r = _results[^1];
+        Console.WriteLine($"{(r.Ok ? "PASS" : "FAIL")} {name} ({r.Seconds:0.0}s) {r.Note}");
+        File.WriteAllLines(Path.Combine(outDir, "results.md"),
+            ["| Scenario | Result | Seconds | Note |", "|---|---|---|---|", .. _results.Select(x => $"| {x.Name} | {(x.Ok ? "pass" : "**FAIL**")} | {x.Seconds:0.0} | {x.Note.ReplaceLineEndings(" ").Replace("|", "\\|")} |")]);
+        File.WriteAllText(Path.Combine(outDir, "measurements.txt"), _measurements.ToString());
+    }
+
+    public bool AllPassed => _results.Count > 0 && _results.All(r => r.Ok);
+
+    public static void Check(bool ok, string message) { if (!ok) throw new Failure(message); }
+    public static void Eventually(Func<bool> condition, string message, double seconds = 5) => Check(Desktop.WaitFor(condition, seconds), message);
+
+    public Desktop.RECT Region => Desktop.RegionOf(Island);
+
+    /// <summary>Waits until the island has stopped changing size.</summary>
+    public void Settle()
+    {
+        var last = Region; var stable = 0;
+        Desktop.WaitFor(() => { var r = Region; stable = r.Equals(last) ? stable + 1 : 0; last = r; return stable >= 7; }, 6);
+    }
+
+    /// <summary>Saves the part of the desktop around the island.</summary>
+    public void Shot(string name, bool full = false)
+    {
+        using var bmp = full ? Desktop.Capture(0, 0, Desktop.ScreenWidth, Desktop.ScreenHeight)
+            : Desktop.Capture(Math.Max(0, Desktop.ScreenWidth / 2 - 330), 0, Math.Min(660, Desktop.ScreenWidth), Math.Min(560, Desktop.ScreenHeight));
+        bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
+    }
+
+    /// <summary>Records what is on screen as numbered frames while an action runs.</summary>
+    public void Record(string name, double seconds, Action action)
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(outDir, "rec-" + name)).FullName;
+        var frames = new List<(long Ms, Bitmap Bmp)>();
+        var clock = Stopwatch.StartNew();
+        var worker = Task.Run(async () => { await Task.Delay(150); action(); });
+        while (clock.Elapsed.TotalSeconds < seconds)
+        {
+            var t = clock.ElapsedMilliseconds;
+            frames.Add((t, Desktop.Capture(Math.Max(0, Desktop.ScreenWidth / 2 - 260), 0, 520, 340)));
+            var wait = 33 - (clock.ElapsedMilliseconds - t);
+            if (wait > 0) Thread.Sleep((int)wait);
+        }
+        worker.GetAwaiter().GetResult();
+        foreach (var (ms, bmp) in frames) { bmp.Save(Path.Combine(dir, $"{ms:00000}.png"), ImageFormat.Png); bmp.Dispose(); }
+    }
+
+    public int Quit()
+    {
+        using var p = Process.Start(new ProcessStartInfo(Path.Combine(appDir, "Island.exe"), "--quit") { UseShellExecute = false })!;
+        p.WaitForExit(15000);
+        return App.WaitForExit(5000) ? App.ExitCode : -1;
+    }
+
+    public (int Exit, string Output, TimeSpan Took) Hook(string arguments, string stdin, int timeoutMs = 60000)
+    {
+        var info = new ProcessStartInfo(HookExe, arguments) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true };
+        info.Environment["ISLAND_DATA_DIR"] = DataDir;
+        var sw = Stopwatch.StartNew();
+        using var p = Process.Start(info)!;
+        p.StandardInput.Write(stdin);
+        p.StandardInput.Close();
+        var output = p.StandardOutput.ReadToEndAsync();
+        if (!p.WaitForExit(timeoutMs)) { p.Kill(); throw new Failure("hook relay did not exit"); }
+        return (p.ExitCode, output.Result, sw.Elapsed);
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (_app is { HasExited: false }) _app.Kill();
+            foreach (var f in Directory.Exists(Path.Combine(DataDir, "logs")) ? Directory.GetFiles(Path.Combine(DataDir, "logs")) : [])
+                File.Copy(f, Path.Combine(outDir, Path.GetFileName(f)), true);
+            Directory.Delete(DataDir, true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+}

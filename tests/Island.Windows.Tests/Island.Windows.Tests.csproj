@@ -16,5 +16,7 @@
     <ProjectReference Include="../../src/Island.Hook/Island.Hook.csproj" ReferenceOutputAssembly="false" />
     <AssemblyMetadata Include="HookFolder" Value="$(MSBuildThisFileDirectory)../../src/Island.Hook/bin/$(Configuration)/net10.0" />
   </ItemGroup>
+  <!-- Started as a separate process, so that media sessions are tested across processes as in real use. -->
+  <ItemGroup><ProjectReference Include="../Island.TestMediaPlayer/Island.TestMediaPlayer.csproj" /></ItemGroup>
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
 </Project>

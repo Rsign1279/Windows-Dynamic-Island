@@ -1,0 +1,59 @@
+name: probe
+on: { push: { branches: [agent/release], paths: [.github/workflows/probe.yml] } }
+permissions: { contents: write }
+jobs:
+  run:
+    strategy: { fail-fast: false, matrix: { include: [ {os: windows-2025, p: x64, rid: win-x64}, {os: windows-11-arm, p: ARM64, rid: win-arm64} ] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { ref: spike/overlay-feasibility }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with: { dotnet-version: 10.0.116 }
+      - shell: pwsh
+        run: |
+          mkdir ev | Out-Null
+          '{ "sdk": { "version": "10.0.116", "rollForward": "disable" } }' | Set-Content global.json
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          $meta = '<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />'
+          $comp = '<PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />'
+          $x = '<PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />'
+          $variants = [ordered]@{
+            compr2r = @($comp,@('-p:PublishReadyToRun=true')); compr2rx = @("$comp$x",@('-p:PublishReadyToRun=true'))
+            comptrimfixed = @("$comp$x",@('-p:PublishReadyToRun=true','-p:PublishTrimmed=true','-p:TrimMode=partial')) }
+          $src = Get-Content spikes/overlay/spike.csproj -Raw
+          foreach ($v in $variants.Keys) {
+            $d = "w/$v"; mkdir $d -Force | Out-Null; Copy-Item spikes/overlay/* $d
+            $src.Replace($meta, $variants[$v][0]) | Set-Content "$d/spike.csproj"
+            (Get-Content "$d/Program.cs" -Raw).Replace('class Clear :', 'partial class Clear :') | Set-Content "$d/Program.cs"
+            $out = "$pwd/pub/$v"
+            dotnet publish "$d/spike.csproj" -c Release "-p:Platform=${{ matrix.p }}" "-p:RuntimeIdentifier=${{ matrix.rid }}" -p:DebugType=none -p:EnableMsixTooling=true @($variants[$v][1]) -o $out 2>&1 | Out-File "ev/$v.build.txt" -Encoding utf8
+            $f = Get-ChildItem $out -Recurse -File
+            $f | Sort-Object Length -Descending | ForEach-Object { "{0,10} {1}" -f $_.Length, $_.FullName.Substring($out.Length+1) } | Out-File "ev/$v.files.txt" -Encoding utf8
+            Compress-Archive "$out/*" "pub/$v.zip"
+            $line = "$v files=$($f.Count) MB=$([math]::Round(($f|Measure-Object Length -Sum).Sum/1MB,1)) zipMB=$([math]::Round((Get-Item "pub/$v.zip").Length/1MB,1))"
+            foreach ($n in 1..4) {
+              Remove-Item "$out/spike.log" -EA 0
+              $p = Start-Process "$out/spike.exe" -WorkingDirectory $out -PassThru
+              Start-Sleep 8
+              if ($n -eq 4) { ./spikes/overlay/shot.ps1 "$pwd/ev/$v.png" }
+              $p.Refresh()
+              if ($p.HasExited) { $line += " run$n=EXITED($($p.ExitCode))"; continue }
+              if (-not (Select-String ' shown' "$out/spike.log" -Quiet)) { $line += " run$n=NOTSHOWN"; $p.Kill(); continue }
+              $t0 = $p.StartTime; $l = Get-Content "$out/spike.log"
+              $shown = [datetime]::Parse((($l | Select-String ' shown')[0].Line -split ' ')[0])
+              $line += " run$n=$([int]($shown-$t0).TotalMilliseconds)ms/ws$([int]($p.WorkingSet64/1MB))/priv$([int]($p.PrivateMemorySize64/1MB))"
+              $p.Kill(); $p.WaitForExit()
+            }
+            if (Test-Path "$out/spike.log") { Copy-Item "$out/spike.log" "ev/$v.log" }
+            $line | Tee-Object -Append ev/summary.txt
+          }
+          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' /? | Select-Object -First 3 | Out-File ev/inno.txt
+          dotnet --info | Out-File ev/dotnet.txt
+      - if: always()
+        shell: bash
+        run: |
+          B=ci-evidence/probe-${{ matrix.os }}
+          cd ev && git init -q && git checkout -q -b e && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Evidence for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" e:refs/heads/$B

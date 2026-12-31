@@ -37,9 +37,13 @@ public sealed record MediaSnapshot(
 
 public sealed record MediaSessionInfo(string Id, string AppName, bool IsSystemCurrent);
 
+/// <summary>Which way the last track change went. Next unless the user just asked for the previous track.</summary>
+public enum NavigationDirection { Next, Previous }
+
 public interface IMediaService
 {
     MediaSnapshot? Current { get; }
+    NavigationDirection Direction => NavigationDirection.Next;
     IReadOnlyList<MediaSessionInfo> Sessions { get; }
     /// <summary>Null follows the session Windows considers current.</summary>
     string? PinnedSessionId { get; set; }

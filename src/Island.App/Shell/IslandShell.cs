@@ -1,0 +1,490 @@
+using System.Numerics;
+using Island.App.Controls;
+using Island.App.Motion;
+using Island.App.Views;
+using Island.Core.Activities;
+using Island.Core.Agents;
+using Island.Core.Motion;
+using Island.Core.Platform;
+using Island.Core.Settings;
+using Island.Core.Shelf;
+using Island.Windows.Shell;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.ApplicationModel.DataTransfer;
+using Color = Windows.UI.Color;
+using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
+using DispatcherQueuePriority = Microsoft.UI.Dispatching.DispatcherQueuePriority;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
+using VirtualKey = Windows.System.VirtualKey;
+
+namespace Island.App.Shell;
+
+/// <summary>
+/// Shows what the scheduler decides: picks the view, morphs the surface, keeps the window region, shadow and focus in
+/// step, and turns pointer, keyboard, hotkey and drag input into scheduler calls. Everything here runs on the UI thread.
+/// </summary>
+internal sealed class IslandShell : IShellNavigator, IDisposable
+{
+    private static readonly TimeSpan HoverIn = TimeSpan.FromMilliseconds(90), HoverOut = TimeSpan.FromMilliseconds(280);
+
+    private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();
+    private readonly ActivityScheduler _scheduler;
+    private readonly ISettingsService _settings;
+    private readonly ILog _log;
+    private readonly SystemState _system;
+    private readonly Func<AgentSession, bool> _focusHost;
+    private readonly Dictionary<ActivityKind, Func<IslandView>> _factories = [];
+    private readonly Dictionary<ActivityKind, IslandView> _views = [];
+    private readonly HashSet<IslandView> _active = [];
+
+    private readonly Grid _root = new() { RequestedTheme = ElementTheme.Dark, AllowDrop = true, Background = Tokens.Brush(Color.FromArgb(0, 0, 0, 0)) };
+    private readonly Grid _content = new();
+    private readonly SatelliteBar _satellites = new();
+    private readonly OverlayWindow _window;
+    private readonly ShadowWindow _shadow = new();
+    private readonly MorphSurface _surface;
+    private readonly ContentTransition _transition;
+    private readonly DispatcherQueueTimer _hoverTimer;
+    private readonly DispatcherQueueTimer _regionTimer;
+
+    private IslandPresentation _shown = IslandPresentation.Dormant;
+    private IslandView? _view;
+    private Vector2 _target;
+    private float _radius;
+    private bool _pointerInside, _fullscreen, _disposed;
+    private int _holds, _dragCount;
+    private double _wheel;
+    private nint _previousForeground;
+    private MonitorInfo? _monitor;
+
+    public IslandShell(ActivityScheduler scheduler, ISettingsService settings, SystemState system, Func<AgentSession, bool> focusHost, ILog log)
+    {
+        (_scheduler, _settings, _system, _focusHost, _log) = (scheduler, settings, system, focusHost, log);
+        var background = new Border();
+        _root.Children.Add(background);
+        _root.Children.Add(_content);
+        _root.Children.Add(_satellites);
+        _root.Width = OverlayWindow.CanvasWidth;
+        _root.Height = OverlayWindow.CanvasHeight;
+        _root.HorizontalAlignment = HorizontalAlignment.Left;
+        _root.VerticalAlignment = VerticalAlignment.Top;
+
+        _window = new OverlayWindow(_root);
+        _surface = new MorphSurface(background, _content);
+        _surface.SetLayout(new((float)OverlayWindow.CanvasWidth, (float)OverlayWindow.CanvasHeight), (float)OverlayWindow.TopInset);
+        _surface.Settled += OnSettled;
+        _transition = new ContentTransition(_content);
+        _transition.Exited += e => { if (e is IslandView v && v != _view) Deactivate(v); };
+        _satellites.Clicked += a => Open(a.Kind);
+
+        _hoverTimer = _ui.CreateTimer();
+        _hoverTimer.IsRepeating = false;
+        _hoverTimer.Tick += (_, _) => ApplyHover();
+        _regionTimer = _ui.CreateTimer();
+        _regionTimer.IsRepeating = false;
+        _regionTimer.Tick += (_, _) => OnSettled();
+
+        WireInput();
+        _scheduler.Changed += OnScheduler;
+        _settings.Changed += OnSettings;
+        _system.Changed += OnSystem;
+        _window.ActiveChanged += OnActiveChanged;
+    }
+
+    public OverlayWindow Window => _window;
+    public MonitorInfo? Monitor => _monitor;
+    /// <summary>Raised with the file paths the user dropped.</summary>
+    public Func<IReadOnlyList<string>, Task>? FilesDropped { get; set; }
+    /// <summary>Lets the owner react to each presentation, e.g. to measure frames.</summary>
+    public event Action<IslandPresentation>? Presented;
+
+    public void Register(ActivityKind kind, Func<IslandView> factory) => _factories[kind] = factory;
+
+    public void Start()
+    {
+        ApplyProfile();
+        Place();
+        var (size, radius) = DormantGeometry();
+        (_target, _radius) = (size, radius);
+        _surface.JumpTo(size, radius);
+        UpdateRegion();
+        _window.SetTopmost(_settings.Current.AlwaysOnTop);
+        Render(_scheduler.Current);
+        _window.SetVisible(ShouldBeVisible(_scheduler.Current));
+    }
+
+    // ---- presentation -------------------------------------------------------------------------------------------
+
+    private void OnScheduler(IslandPresentation _) => _ui.TryEnqueue(() =>
+    {
+        // Events can overtake each other on the way here, so always render the latest state.
+        if (!_disposed) Render(_scheduler.Current);
+    });
+
+    private void Render(IslandPresentation p)
+    {
+        var previous = _shown;
+        _shown = p;
+        try
+        {
+            var next = p.Primary is { } a ? GetView(a.Kind) : null;
+            if (next is not null)
+            {
+                if (next != _view || previous.Size != p.Size) next.ApplySize(p.Size);
+                next.Bind(p.Primary!);
+                if (next is IDropTarget shelf) shelf.SetDropState(_dragCount > 0, _dragCount);
+            }
+            if (next != _view)
+            {
+                if (_view is not null) _view.PreferredSizeChanged -= Remorph;
+                _view = next;
+                if (next is not null)
+                {
+                    next.PreferredSizeChanged += Remorph;
+                    if (_active.Add(next)) next.Activate();
+                }
+                _transition.Show(next);
+            }
+        }
+        catch (Exception e)
+        {
+            // One broken view must not take the island down with it.
+            _log.Error("shell", $"view {p.Primary?.Kind} failed", e);
+        }
+        Remorph();
+        UpdateFocus(previous, p);
+        if (ShouldBeVisible(p)) _window.SetVisible(true);
+        if (p.Primary is { Priority: ActivityPriority.Approval } && previous.Primary?.Id != p.Primary.Id && !p.IsUserSession) _surface.Pulse();
+        Presented?.Invoke(p);
+    }
+
+    private IslandView? GetView(ActivityKind kind)
+    {
+        if (_views.TryGetValue(kind, out var v)) return v;
+        if (!_factories.TryGetValue(kind, out var make)) return null;
+        v = make();
+        v.HorizontalAlignment = HorizontalAlignment.Center;
+        v.VerticalAlignment = VerticalAlignment.Top;
+        v.Margin = new Thickness(0, OverlayWindow.TopInset, 0, 0);
+        return _views[kind] = v;
+    }
+
+    private void Deactivate(IslandView v)
+    {
+        if (!_active.Remove(v)) return;
+        try { v.Deactivate(); }
+        catch (Exception e) { _log.Error("shell", "view deactivation failed", e); }
+    }
+
+    private (Vector2, float) DormantGeometry()
+    {
+        // With auto-hide only a sliver stays, so there is still something to point at.
+        double w = Tokens.DormantWidth, h = _settings.Current.AutoHide ? 3 : Tokens.DormantHeight;
+        return (new((float)w, (float)h), (float)h / 2);
+    }
+
+    /// <summary>Morphs to the current view's size. Safe to call at any time, including in the middle of a morph.</summary>
+    private void Remorph()
+    {
+        var (size, radius) = DormantGeometry();
+        if (_view is { } view)
+        {
+            var want = view.PreferredSize(_shown.Size);
+            var w = Math.Clamp(want.Width, Tokens.CompactHeight, OverlayWindow.CanvasWidth - 24);
+            var h = Math.Clamp(want.Height, Tokens.DormantHeight, OverlayWindow.CanvasHeight - 24);
+            (view.Width, view.Height) = (w, h);
+            size = new((float)w, (float)h);
+            radius = (float)(_shown.Size switch
+            {
+                IslandSize.Expanded => Tokens.ExpandedRadius,
+                IslandSize.Peek => Tokens.PeekRadius,
+                _ => h / 2,
+            });
+        }
+        _satellites.Update(_shown.Satellites, size.X);
+        if (size != _target || radius != _radius)
+        {
+            var expanding = size.X * size.Y > _target.X * _target.Y;
+            (_target, _radius) = (size, radius);
+            _shadow.Hide();
+            _surface.MorphTo(size, radius, expanding);
+        }
+        UpdateRegion();
+        // The region has to outlive the motion; the timer covers hover and pulse, which do not raise Settled.
+        _regionTimer.Stop();
+        _regionTimer.Interval = _surface.TimeToSettle + TimeSpan.FromMilliseconds(30);
+        _regionTimer.Start();
+    }
+
+    private void OnSettled()
+    {
+        if (_disposed) return;
+        UpdateRegion();
+        if (_shown.Size is IslandSize.Peek or IslandSize.Expanded && _view is not null && _window.IsVisible)
+        {
+            var b = _window.Bounds;
+            int left = b.Left + _window.Px((OverlayWindow.CanvasWidth - _target.X) / 2), top = b.Top + _window.Px(OverlayWindow.TopInset);
+            _shadow.Show(new(left, top, left + _window.Px(_target.X), top + _window.Px(_target.Y)), _radius * _window.PixelScale, _window.PixelScale, _window.Hwnd);
+        }
+        if (!ShouldBeVisible(_shown)) _window.SetVisible(false);
+    }
+
+    private void UpdateRegion()
+    {
+        // While moving, allow for everything the springs will reach, so nothing is cut off; at rest this is the exact shape.
+        var peak = Vector2.Max(_surface.PeakSize, _target);
+        var moving = _surface.TimeToSettle > TimeSpan.Zero;
+        var radius = moving ? Math.Min(_radius, Tokens.CompactHeight / 2) : Math.Min(_radius, peak.Y / 2);
+        var island = new RegionShape((OverlayWindow.CanvasWidth - peak.X) / 2, OverlayWindow.TopInset, peak.X, peak.Y, radius);
+        _window.SetRegion([island, .. _satellites.Shapes]);
+    }
+
+    private bool ShouldBeVisible(IslandPresentation p) => p.Primary is not null || !_fullscreen || _settings.Current.Fullscreen == FullscreenBehavior.AlwaysShow;
+
+    // ---- focus --------------------------------------------------------------------------------------------------
+
+    /// <summary>Only an expanded panel the user asked for may take the keyboard. During a drag the source keeps it.</summary>
+    private static bool WantsFocus(IslandPresentation p) => p.IsUserSession && p.Size == IslandSize.Expanded;
+
+    private void UpdateFocus(IslandPresentation before, IslandPresentation now)
+    {
+        if (WantsFocus(now))
+        {
+            // Updates to a panel that is already open must not move the focus the user has put somewhere.
+            if (WantsFocus(before) && before.Primary?.Kind == now.Primary?.Kind) return;
+            var foreground = Win32.GetForegroundWindow();
+            if (foreground != _window.Hwnd) _previousForeground = foreground;
+            _window.SetActivatable(true);
+            Win32.SetForegroundWindow(_window.Hwnd);
+            _ui.TryEnqueue(DispatcherQueuePriority.Low, () => (_view?.InitialFocus ?? _view)?.Focus(FocusState.Programmatic));
+        }
+        else if (WantsFocus(before))
+        {
+            var hadFocus = Win32.GetForegroundWindow() == _window.Hwnd;
+            _window.SetActivatable(false);
+            if (hadFocus && Win32.IsWindow(_previousForeground)) Win32.SetForegroundWindow(_previousForeground);
+        }
+    }
+
+    private void OnActiveChanged(bool active)
+    {
+        // Clicking anywhere else closes the panel, as with any flyout.
+        if (!active && _holds == 0 && _shown.IsUserSession && _dragCount == 0) _scheduler.CloseUser();
+    }
+
+    public void Open(ActivityKind kind) => _scheduler.OpenUser(kind);
+    public void Close() => _scheduler.CloseUser();
+    public void Toggle(ActivityKind kind)
+    {
+        if (_scheduler.UserKind == kind) Close(); else Open(kind);
+    }
+
+    /// <summary>Opens whatever is on the island now, or home.</summary>
+    public void ToggleCurrent()
+    {
+        if (_shown.IsUserSession) Close(); else OpenShown();
+    }
+
+    public void Notify(string title, string? detail = null) =>
+        _scheduler.Post(new("shell:message", ActivityKind.Notification, ActivityPriority.Completion, IslandSize.Peek, title, detail, TimeSpan.FromSeconds(4)));
+
+    public bool FocusAgentHost(AgentSession session) => _focusHost(session);
+
+    public IDisposable HoldOpen()
+    {
+        _holds++;
+        return new Hold(this);
+    }
+
+    private sealed class Hold(IslandShell shell) : IDisposable
+    {
+        private IslandShell? _shell = shell;
+        public void Dispose() { if (_shell is not null) _shell._holds--; _shell = null; }
+    }
+
+    // ---- input --------------------------------------------------------------------------------------------------
+
+    private void WireInput()
+    {
+        _root.PointerEntered += (_, _) => Hover(true);
+        _root.PointerExited += (_, _) => Hover(false);
+        _root.PointerCanceled += (_, _) => Hover(false);
+        _content.Background = _root.Background;
+        _content.Tapped += (_, e) =>
+        {
+            if (!_shown.IsUserSession) OpenShown();
+            e.Handled = true;
+        };
+        _root.KeyDown += (_, e) =>
+        {
+            if (e.Key != VirtualKey.Escape) return;
+            Close();
+            e.Handled = true;
+        };
+        _root.PointerWheelChanged += OnWheel;
+
+        _root.DragEnter += OnDragOver;
+        _root.DragOver += OnDragOver;
+        _root.DragLeave += (_, _) => EndDrag(false);
+        _root.Drop += OnDrop;
+    }
+
+    private void Hover(bool inside)
+    {
+        _pointerInside = inside;
+        _hoverTimer.Stop();
+        _hoverTimer.Interval = inside ? HoverIn : HoverOut; // short delays so passing over the island does nothing
+        _hoverTimer.Start();
+    }
+
+    private void ApplyHover()
+    {
+        _surface.SetHover(_pointerInside && !_shown.IsUserSession);
+        _scheduler.SetHover(_pointerInside);
+        Remorph();
+    }
+
+    private void OpenShown()
+    {
+        var a = _shown.Primary;
+        if (a is null) { Open(ActivityKind.Home); return; }
+        var target = a switch
+        {
+            { Kind: ActivityKind.Notification, Payload: AgentSession } => ActivityKind.Agents,
+            { Kind: ActivityKind.Notification, Payload: Core.Usage.UsageSnapshot } => ActivityKind.Usage,
+            { Kind: ActivityKind.Notification } => ActivityKind.None,
+            _ => a.Kind,
+        };
+        if (a.Kind == ActivityKind.Notification) _scheduler.Dismiss(a.Id);
+        if (target != ActivityKind.None) Open(target);
+    }
+
+    /// <summary>Wheel or two-finger swipe: down expands, up puts away.</summary>
+    private void OnWheel(object sender, PointerRoutedEventArgs e)
+    {
+        if (e.Handled) return; // a list inside the panel is scrolling
+        var delta = e.GetCurrentPoint(_root).Properties.MouseWheelDelta;
+        if (Math.Sign(delta) != Math.Sign(_wheel)) _wheel = 0;
+        _wheel += delta;
+        if (Math.Abs(_wheel) < 120) return;
+        var down = _wheel < 0;
+        _wheel = 0;
+        if (_shown.IsUserSession) { if (!down && _shown.Primary?.Kind is ActivityKind.Media or ActivityKind.Home) Close(); }
+        else if (down) OpenShown();
+        else if (_shown.Primary is { } a) _scheduler.Dismiss(a.Id);
+        e.Handled = true;
+    }
+
+    private async void OnDragOver(object sender, DragEventArgs e)
+    {
+        if (_holds > 0) return; // our own shelf items being dragged out
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) { e.AcceptedOperation = DataPackageOperation.None; return; }
+        // Link, because the shelf keeps a reference: the source must never treat this as a move and delete the file.
+        e.AcceptedOperation = e.AllowedOperations.HasFlag(DataPackageOperation.Link) ? DataPackageOperation.Link : DataPackageOperation.Copy;
+        e.DragUIOverride.Caption = "Keep on shelf";
+        e.Handled = true;
+        if (_dragCount > 0) return;
+        _dragCount = 1;
+        _scheduler.BeginDrag();
+        var deferral = e.GetDeferral();
+        try
+        {
+            var count = (await e.DataView.GetStorageItemsAsync()).Count;
+            if (_dragCount > 0 && count > 0)
+            {
+                _dragCount = count;
+                if (_view is IDropTarget shelf) shelf.SetDropState(true, count);
+            }
+        }
+        catch (Exception ex) { _log.Error("shell", "reading dragged items failed", ex); }
+        finally { deferral.Complete(); }
+    }
+
+    private async void OnDrop(object sender, DragEventArgs e)
+    {
+        if (_holds > 0) return;
+        var deferral = e.GetDeferral();
+        try
+        {
+            var items = await e.DataView.GetStorageItemsAsync();
+            // Items without a path live inside another application, e.g. an email attachment. There is no file to refer to.
+            var paths = items.Select(i => i.Path).Where(p => p.Length > 0).ToList();
+            e.AcceptedOperation = paths.Count == 0 ? DataPackageOperation.None
+                : e.AllowedOperations.HasFlag(DataPackageOperation.Link) ? DataPackageOperation.Link : DataPackageOperation.Copy;
+            EndDrag(paths.Count > 0);
+            if (paths.Count > 0 && FilesDropped is { } handler) await handler(paths);
+            if (paths.Count < items.Count) Notify("Some items were not added", "They are not files on this PC.");
+        }
+        catch (Exception ex)
+        {
+            EndDrag(false);
+            _log.Error("shell", "drop failed", ex);
+            Notify("Could not add the files");
+        }
+        finally { deferral.Complete(); }
+    }
+
+    private void EndDrag(bool dropped)
+    {
+        if (_dragCount == 0) return;
+        _dragCount = 0;
+        if (_view is IDropTarget shelf) shelf.SetDropState(false, 0);
+        _scheduler.EndDrag(dropped);
+    }
+
+    // ---- environment --------------------------------------------------------------------------------------------
+
+    public void SetFullscreen(bool fullscreen)
+    {
+        _fullscreen = fullscreen;
+        _scheduler.SetFullscreen(fullscreen);
+        if (ShouldBeVisible(_shown)) _window.SetVisible(true); else Remorph();
+        _log.Info("shell", $"fullscreen={fullscreen}");
+    }
+
+    /// <summary>Displays, DPI or work area changed, or Explorer restarted.</summary>
+    public void Place()
+    {
+        var s = _settings.Current;
+        // Nothing is connected for a moment while docking; the next display event brings a monitor.
+        if (Monitors.Resolve(s.MonitorId) is not { } monitor) return;
+        _monitor = monitor;
+        _window.Place(monitor, s.Scale, s.OffsetX, s.OffsetY);
+        _root.RenderTransform = s.Scale == 1 ? null : new Microsoft.UI.Xaml.Media.ScaleTransform { ScaleX = s.Scale, ScaleY = s.Scale };
+        _shadow.Hide();
+        OnSettled();
+    }
+
+    private void OnSettings(IslandSettings old, IslandSettings now) => _ui.TryEnqueue(() =>
+    {
+        if (_disposed) return;
+        if ((old.AnimationIntensity, old.ReducedMotion, old.BatterySaver) != (now.AnimationIntensity, now.ReducedMotion, now.BatterySaver)) ApplyProfile();
+        if ((old.MonitorId, old.OffsetX, old.OffsetY, old.Scale) != (now.MonitorId, now.OffsetX, now.OffsetY, now.Scale)) Place();
+        if (old.AlwaysOnTop != now.AlwaysOnTop) _window.SetTopmost(now.AlwaysOnTop);
+        if (old.AutoHide != now.AutoHide) Remorph();
+        if (old.Fullscreen != now.Fullscreen) SetFullscreen(_fullscreen);
+    });
+
+    private void OnSystem() => _ui.TryEnqueue(() => { if (!_disposed) ApplyProfile(); });
+
+    private void ApplyProfile() => _surface.Profile = MotionProfile.From(_settings.Current,
+        !_system.AnimationsEnabled || (_settings.Current.BatterySaver && _system.EnergySaver));
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _scheduler.Changed -= OnScheduler;
+        _settings.Changed -= OnSettings;
+        _system.Changed -= OnSystem;
+        _hoverTimer.Stop();
+        _regionTimer.Stop();
+        foreach (var v in _active.ToList()) Deactivate(v);
+        _transition.Dispose();
+        _surface.Dispose();
+        _shadow.Dispose();
+        _window.Close();
+    }
+}

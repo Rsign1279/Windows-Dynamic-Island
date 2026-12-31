@@ -134,6 +134,9 @@
           "Microsoft.Data.Sqlite": "[10.0.16, )"
         }
       },
+      "island.testmediaplayer": {
+        "type": "Project"
+      },
       "island.windows": {
         "type": "Project",
         "dependencies": {
