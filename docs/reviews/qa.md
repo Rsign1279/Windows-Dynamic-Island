@@ -4,6 +4,10 @@ Everything below ran on Linux (756 Core tests) or was only compiled. **Nothing w
 about Windows behavior come from reading the code and from the evidence branches of runs 5845e45 and 76a343c.
 "Failed first" means that the regression test was seen failing before the fix.
 
+**Status since:** everything under "Changes needed" was applied afterwards, except two low items named there. The scenarios under
+"E2E scenarios to add" that exist now, and what they showed on Windows, are in [TEST_REPORT.md](../../TEST_REPORT.md). The table of failures
+below describes the runs named above, not the current state.
+
 ## What the Windows runs show
 
 | Failure | Cause |
@@ -12,8 +16,8 @@ about Windows behavior come from reading the code and from the evidence branches
 | Island gone after Explorer restart (ARM, 5845e45) | **Not the product.** Windows' fullscreen privacy page was in front (screenshot, and `fullscreen=True` in the log); hiding was right. |
 | Relay did not exit in 60 s (both, 76a343c) | **Test.** The run was filtered, so the scenario that quits ISLAND was skipped. ISLAND showed the approval (last log line) and the relay waited for the user. |
 | "Agent activity beside music", "Agent list" (x64, 76a343c) | **Test.** Same filter: the player started just before, its session arrived after the agent, and at equal priority the newest is in front. |
-| Fullscreen window not detected (both, 76a343c) | **Unknown.** The window covered the screen and was in front, yet the log has no `fullscreen=` line. a2eb96b traces it. `WindowTests` checks `IsFullscreen` alone, which separates a wrong decision from a missing event. |
-| File drop ignored (both, 76a343c) | **Unknown.** Not a difference in rights: ISLAND runs at 0x3000 only if Explorer does too (`NormalUser.Start`). The recording shows no reaction to the drag at all. |
+| Fullscreen window not detected (both, 76a343c) | **Product**, found later with a trace: `GetForegroundWindow` can still return 0 while the foreground event is delivered. The watcher now uses the window that the event names. |
+| File drop ignored (both, 76a343c) | **Product**, found later: XAML's `AllowDrop` never registered the overlay window as a drop target. It now registers its own OLE drop target. |
 
 ## The list
 
@@ -33,8 +37,8 @@ about Windows behavior come from reading the code and from the evidence branches
 | Monitor removal, DPI | By reading | C4 below | `WindowTests`, not run. DPI change and removal: not testable here |
 | Sleep and resume | By reading | C4 below | Not testable here or on a runner |
 | Explorer restart | By reading | Icon and position are restored | Existing E2E |
-| Fullscreen | **Open** | See above, and C3, F1, F2 | `WindowTests`, not run |
-| Focus conflicts | **Open** | S0, S3, S4 | E2E below |
+| Fullscreen | Fixed later | See above, and C3, F1, F2 | `WindowTests`, E2E |
+| Focus conflicts | Fixed later | S0, S3, S4 | E2E |
 | Reduced motion, energy saver | Fixed | V1 low: the waveform ignored the change until reopened. | None; compiled only |
 | Extended idle | Partly | M3 low: one token source leaked per track. | Hours of idling: not tested |
 | Network loss | Fixed | U2 low: a connection lost while reading was reported as an error, not as offline. | `HttpProvidersTests` |
@@ -48,6 +52,8 @@ about Windows behavior come from reading the code and from the evidence branches
 
 ## Changes needed in files outside this review
 
+All applied, except the two marked *not applied*.
+
 **High**
 - **S0** `IslandShell.UpdateFocus`: check `GetForegroundWindow() == _window.Hwnd` after `SetForegroundWindow`. If not, close the panel on
   the next foreground change unless it is ours, a hold or a drag. Closing must not depend on having been active.
@@ -57,7 +63,8 @@ about Windows behavior come from reading the code and from the evidence branches
 
 **Medium**
 - **C3** `FullscreenWatcher` constructor evaluates before `Changed` has a subscriber, so an app already fullscreen at start is never reported.
-- **C4** Call `_fullscreen.Evaluate()` after every `Place()`; after resume also `SetTopmost` and refresh usage.
+- **C4** Call `_fullscreen.Evaluate()` after every `Place()`; after resume also `SetTopmost` and refresh usage
+  (the refresh is *not applied*: the next regular refresh does it, and old readings are marked as such).
 - **C5, C6** Tell the user about hotkeys that `Apply` returns as taken, and about `SettingsStore.LastSaveFailed`.
 - **C8** `--reset` exits without restarting ISLAND when quitting or deleting fails. Retry briefly, then always restart.
 - **S1** `Render`: if `Activate` throws, the old view stays at the new size. In the catch, set `_view = null` and show nothing.
@@ -74,7 +81,8 @@ about Windows behavior come from reading the code and from the evidence branches
 - **S8** The shadow is painted twice per morph: 0.6 ms at 100 %, 2.5 ms at 200 % here. Cache it by size.
 - **S10** `ApplyHover` needs a `_disposed` check. **S12** Audio capture goes on while the PC is locked. **S13** High contrast is read once.
 - **F3** `IsFullscreen` lists all monitors on every move event; ask for the one. **H1** `Hotkeys._nextId` never restarts.
-- `HostWindowFinder.Focus` lists processes on the UI thread. No defects found in `AgentsView`, `ApprovalView`, `HookPipe` or `IntegrationInstaller`.
+- `HostWindowFinder.Focus` lists processes on the UI thread (*not applied*: it runs only on a click, and Windows allows the change of
+  focus only right after one). No defects found in `AgentsView`, `ApprovalView`, `HookPipe` or `IntegrationInstaller`.
 
 ## E2E scenarios to add
 
