@@ -51,7 +51,7 @@ public sealed partial class ClipboardView : IslandView
             Menu = (item, target, at) => PanelUi.ShowMenu(target, at, services.Shell,
                 ("\uE8C8", "Copy", () => Copy(item)),
                 (item.Pinned ? "\uE77A" : "\uE718", item.Pinned ? "Unpin" : "Pin", () => TogglePin(item)),
-                ("\uE74D", "Delete", () => services.Clipboard.Delete(item.Id))),
+                ("\uE74D", "Delete", () => Task.Run(() => services.Clipboard.Delete(item.Id)))),
         };
         _search.Invoked += Copy;
         _search.QueryChanged += () => Refresh(resetHighlight: true);
@@ -141,7 +141,7 @@ public sealed partial class ClipboardView : IslandView
     {
         var row = new ItemRow();
         row.AddAction("\uE718", "Pin", () => { if (row.Item is ClipItem item) TogglePin(item); });
-        row.AddAction("\uE74D", "Delete", () => { if (row.Item is ClipItem item) _services.Clipboard.Delete(item.Id); });
+        row.AddAction("\uE74D", "Delete", () => { if (row.Item is ClipItem item) Delete(item); });
         return row;
     }
 
@@ -177,7 +177,7 @@ public sealed partial class ClipboardView : IslandView
 
     private bool OnItemKey(ClipItem item, VirtualKey key)
     {
-        if (key == VirtualKey.Delete) _services.Clipboard.Delete(item.Id);
+        if (key == VirtualKey.Delete) Delete(item);
         else if (key == VirtualKey.P) TogglePin(item);
         else return false;
         return true;
@@ -189,9 +189,12 @@ public sealed partial class ClipboardView : IslandView
         else if (_active) _footer.Show("Another program is using the clipboard. Try again.", announce: true);
     }
 
-    private void TogglePin(ClipItem item) => _services.Clipboard.SetPinned(item.Id, !item.Pinned);
+    // Off the UI thread: the database may be busy, and deleting overwrites what was there. Changed updates the list.
+    private void Delete(ClipItem item) => Task.Run(() => _services.Clipboard.Delete(item.Id));
+
+    private void TogglePin(ClipItem item) => Task.Run(() => _services.Clipboard.SetPinned(item.Id, !item.Pinned));
 
     private void TogglePause() => _services.Clipboard.IsPaused = !_services.Clipboard.IsPaused; // Changed updates the button
 
-    private void AskClear() => _footer.Ask("Delete everything except pinned items?", "Delete", () => _services.Clipboard.Clear(includePinned: false));
+    private void AskClear() => _footer.Ask("Delete everything except pinned items?", "Delete", () => Task.Run(() => _services.Clipboard.Clear(includePinned: false)));
 }

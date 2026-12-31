@@ -54,8 +54,11 @@ public sealed partial class UsageView : IslandView
 
     public override void Bind(Activity activity)
     {
-        _warning = activity.Payload as UsageWarning;
-        Render();
+        // Called for every change on the island. Building the panel again would wipe a key being typed and scroll to the top.
+        var warning = activity.Payload as UsageWarning;
+        if (warning == _warning) return;
+        _warning = warning;
+        if (!_editingKey) Render();
     }
 
     public override void Activate()

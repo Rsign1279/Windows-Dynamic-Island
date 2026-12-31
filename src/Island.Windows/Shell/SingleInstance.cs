@@ -1,7 +1,9 @@
+using System.Runtime.InteropServices;
+
 namespace Island.Windows.Shell;
 
 /// <summary>One instance per user session. A second start signals the first and exits.</summary>
-public sealed class SingleInstance : IDisposable
+public sealed partial class SingleInstance : IDisposable
 {
     public const string MutexName = @"Local\IslandApp";
     private readonly Mutex _mutex;
@@ -24,7 +26,19 @@ public sealed class SingleInstance : IDisposable
         _quitWait = ThreadPool.RegisterWaitForSingleObject(_quit, (_, _) => quit(), null, Timeout.Infinite, true);
     }
 
-    public void SignalOpen() => _open.Set();
+    public void SignalOpen()
+    {
+        // This process was started by the user, so it may pass on the right to come to the front. Without it the running
+        // instance opens its panel but cannot take the keyboard.
+        AllowSetForegroundWindow(AnyProcess);
+        _open.Set();
+    }
+
+    private const uint AnyProcess = uint.MaxValue;
+
+    [LibraryImport("user32"), DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool AllowSetForegroundWindow(uint processId);
 
     /// <summary>Asks the running instance to quit and waits for it. True when none is running afterwards.</summary>
     public bool RequestQuit(TimeSpan timeout)

@@ -173,6 +173,7 @@ public sealed partial class MediaView : IslandView
         _services.Media.Changed += OnMediaChanged;
         _services.Settings.Changed += OnSettingsChanged;
         PowerManager.EnergySaverStatusChanged += OnPowerChanged;
+        MotionDefaults.ProfileChanged += ApplySettings;
         Refresh();
         ApplySettings();
         _wave.Activate();
@@ -186,6 +187,7 @@ public sealed partial class MediaView : IslandView
         _services.Media.Changed -= OnMediaChanged;
         _services.Settings.Changed -= OnSettingsChanged;
         PowerManager.EnergySaverStatusChanged -= OnPowerChanged;
+        MotionDefaults.ProfileChanged -= ApplySettings;
         _wave.Deactivate();
         _clock.Stop();
         Hold(false);
