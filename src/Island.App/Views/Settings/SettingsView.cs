@@ -74,7 +74,6 @@ public sealed partial class SettingsView : IslandView
         Children.Add(_scroll.At(row: 1));
         _content.SizeChanged += (_, e) => Fit(e.NewSize.Height);
         KeyDown += OnKeyDown;
-        Build();
     }
 
     public override UIElement? InitialFocus => _open is null ? _content.Children.FirstOrDefault() : _back;

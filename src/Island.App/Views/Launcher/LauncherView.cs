@@ -78,14 +78,16 @@ public sealed partial class LauncherView : IslandView
     {
         _active = true;
         _launching = false;
-        _loading = true;
         _services.Launcher.Changed += OnChanged;
         _search.Box.Text = "";
         _footer.Show(Hint);
+        var refresh = _services.Launcher.RefreshAsync();
+        _loading = !refresh.IsCompleted;
         ShowContent(resetHighlight: true);
+        if (!_loading) return; // read a moment ago
         try
         {
-            await _services.Launcher.RefreshAsync();
+            await refresh;
         }
         catch (Exception ex)
         {

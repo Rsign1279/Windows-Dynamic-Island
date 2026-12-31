@@ -486,6 +486,9 @@ Scenario("The relay lets agents continue when Island is closed", () =>
     Check(r is { Exit: 0, Output: "" } && r.Took.TotalSeconds < 2, $"exit {r.Exit}, output '{r.Output}', {r.Took.TotalMilliseconds:0} ms");
 });
 
+// Takes about twenty minutes and measures instead of testing, so it has to be asked for.
+if (filter.Contains("Performance", StringComparison.OrdinalIgnoreCase)) Performance.Run(h, Scenario);
+
 Scenario("No unhandled error in the whole run", () =>
 {
     if (h.IsRunning) h.Quit();

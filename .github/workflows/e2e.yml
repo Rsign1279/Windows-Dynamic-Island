@@ -54,7 +54,7 @@ jobs:
               Get-Content evidence/results.md | Where-Object { $_ -match 'FAIL' } | ForEach-Object { "::error title=Scenario failed::$_" }
           }
           & { Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version, OSArchitecture, TotalVisibleMemorySize
-              Get-CimInstance Win32_Processor | Format-List Name, NumberOfLogicalProcessors
+              Get-CimInstance Win32_Processor | Format-List Name, NumberOfLogicalProcessors, L3CacheSize
               Get-CimInstance Win32_VideoController | Format-List Name, CurrentRefreshRate } | Out-File evidence/machine.txt -Encoding utf8
           Set-Content evidence/commit.txt $env:GITHUB_SHA
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

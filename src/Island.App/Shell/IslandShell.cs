@@ -28,6 +28,7 @@ namespace Island.App.Shell;
 internal sealed class IslandShell : IShellNavigator, IDisposable
 {
     private static readonly TimeSpan HoverIn = TimeSpan.FromMilliseconds(90), HoverOut = TimeSpan.FromMilliseconds(280);
+    private static readonly TimeSpan IdleAfter = TimeSpan.FromSeconds(30);
 
     private static readonly Activity s_home = new("shell:home", ActivityKind.Home, ActivityPriority.Ambient, IslandSize.Expanded, "Home");
 
@@ -50,6 +51,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private readonly ContentTransition _transition;
     private readonly DispatcherQueueTimer _hoverTimer;
     private readonly DispatcherQueueTimer _regionTimer;
+    private readonly DispatcherQueueTimer _idleTimer;
 
     private IslandPresentation _shown = IslandPresentation.Dormant;
     private IslandView? _view;
@@ -89,6 +91,10 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _regionTimer = _ui.CreateTimer();
         _regionTimer.IsRepeating = false;
         _regionTimer.Tick += (_, _) => OnSettled();
+        _idleTimer = _ui.CreateTimer();
+        _idleTimer.IsRepeating = false;
+        _idleTimer.Interval = IdleAfter;
+        _idleTimer.Tick += (_, _) => ReleaseUnused();
 
         WireInput();
         _scheduler.Changed += OnScheduler;
@@ -166,6 +172,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         Remorph();
         if (ShouldBeVisible(p)) _window.SetVisible(true); // first, because a hidden window cannot take the keyboard
         UpdateFocus(previous, p);
+        if (p.IsUserSession) _idleTimer.Stop(); else if (previous.IsUserSession) _idleTimer.Start();
         if (p.Primary is { Priority: ActivityPriority.Approval } && previous.Primary?.Id != p.Primary.Id && !p.IsUserSession) _surface.Pulse();
         Presented?.Invoke(p);
     }
@@ -179,6 +186,21 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         v.VerticalAlignment = VerticalAlignment.Top;
         v.Margin = new Thickness(0, OverlayWindow.TopInset, 0, 0);
         return _views[kind] = v;
+    }
+
+    /// <summary>
+    /// Some time after the last panel closed, gives back what it took: views that are off screen, which are built again when
+    /// opened, and the .NET heap, which nothing would collect while the app is idle.
+    /// </summary>
+    private void ReleaseUnused()
+    {
+        foreach (var (kind, v) in _views.ToList())
+        {
+            if (v == _view || _active.Contains(v)) continue;
+            _views.Remove(kind);
+            _content.Children.Remove(v);
+        }
+        Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true));
     }
 
     private void Deactivate(IslandView v)
@@ -573,6 +595,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _drop?.Dispose();
         _hoverTimer.Stop();
         _regionTimer.Stop();
+        _idleTimer.Stop();
         foreach (var v in _active.ToList()) Deactivate(v);
         _transition.Dispose();
         _surface.Dispose();
