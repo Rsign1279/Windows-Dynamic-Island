@@ -30,7 +30,7 @@ public sealed class MediaServiceTests : IDisposable
         return $"""
             Now: {c?.SessionId} "{c?.Title}" / "{c?.Artist}" {c?.State} {c?.Commands} {c?.Position} of {c?.Duration}, artwork {c?.Artwork?.Bytes.Length}
             Sessions: {string.Join(", ", _media.Sessions)}
-            Log: {string.Join(" | ", _log.Lines)}
+            Log: {string.Join("\n  ", _log.Lines)}
             Player: {player.Output}
             """;
     }
@@ -123,7 +123,7 @@ public sealed class MediaServiceTests : IDisposable
         _media.Changed += () => { if (_media.Current is not { Title: not null } c) blanks.Enqueue($"{clock.ElapsedMilliseconds} ms: {_media.Current?.ToString() ?? "no session"}"); };
         player.Send("next");
         await Until(player, c => c is { Title: "Test Track 2" });
-        Assert.Empty(blanks);
+        Assert.True(blanks.IsEmpty, $"{Environment.TickCount64 % 1000000} blank: {string.Join(" | ", blanks)}\n{Describe(player)}");
     }
 
     [Fact]

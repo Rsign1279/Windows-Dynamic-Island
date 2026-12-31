@@ -16,6 +16,8 @@ namespace Island.Windows.Media;
 public sealed class MediaService : IMediaService, IDisposable
 {
     private const string Area = "media";
+    private static readonly bool Old = Environment.GetEnvironmentVariable("ISLAND_MEDIA_OLD") == "1";
+    private void Trace(string what) => _log.Info(Area, $"{Environment.TickCount64 % 1000000} {what}");
     private static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ArtworkTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan AudioRecheck = TimeSpan.FromSeconds(1.5);
@@ -201,7 +203,9 @@ public sealed class MediaService : IMediaService, IDisposable
     private void OnCurrentSessionChanged(Manager sender, CurrentSessionChangedEventArgs args) => Mark(Dirty.Sessions);
     private void OnPlaybackChanged(Session sender, PlaybackInfoChangedEventArgs args) => Mark(Dirty.Playback);
     private void OnTimelineChanged(Session sender, TimelinePropertiesChangedEventArgs args) => Mark(Dirty.Playback);
-    private void OnPropertiesChanged(Session sender, MediaPropertiesChangedEventArgs args) => Mark(Dirty.Properties);
+    private void OnPropertiesChanged(Session sender, MediaPropertiesChangedEventArgs args)
+    { Trace("event: properties"); Mark(Dirty.Properties);
+    }
 
     private TimeSpan UntilNextDeadline()
     {
@@ -305,6 +309,7 @@ public sealed class MediaService : IMediaService, IDisposable
             }
             catch (Exception ex) { _log.Error(Area, "Leaving a media session failed", ex); }
         }
+        Trace($"bind {next?.Id}");
         if (old?.Id != next?.Id)
         {
             _metadata = null;
@@ -342,16 +347,17 @@ public sealed class MediaService : IMediaService, IDisposable
                 thumbnail = p.Thumbnail;
             }
         }
-        catch (OperationCanceledException) { return; }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (Old || _stop.IsCancellationRequested) { Trace("read canceled"); return; }
+        catch (Exception ex) // also when the player cancels: without an answer here, nothing would ever be read again
         {
             failed = true;
             _log.Error(Area, "Reading track details failed", ex);
         }
 
+        Trace($"read {(failed ? "FAILED" : "ok")} title={metadata.Title ?? "-"} picture={thumbnail is not null}");
         Post(() =>
         {
-            if (!ReferenceEquals(binding, _binding)) return;
+            if (!ReferenceEquals(binding, _binding)) { Trace("read dropped, other binding"); return; }
             _readingProperties = false;
             // Players fail this now and then while skipping. No event follows, so ask again and keep the title until then.
             _readFailures = failed ? _readFailures + 1 : 0;
@@ -375,6 +381,7 @@ public sealed class MediaService : IMediaService, IDisposable
         if (thumbnail is null)
         {
             _tracks.SetArtwork(key, null, DateTimeOffset.UtcNow);
+            if (!Old) AskForArtworkAgain(key);
             return;
         }
         // Not linked to _stop: that would keep every one of these alive until exit. Unbinding at the end cancels the last.
@@ -384,21 +391,29 @@ public sealed class MediaService : IMediaService, IDisposable
             Artwork? artwork = null;
             // With a time limit as well: the stream belongs to another process, which may ignore the cancellation.
             try { artwork = await ArtworkReader.ReadAsync(thumbnail, _artwork, cancel.Token).WaitAsync(ArtworkTimeout, cancel.Token).ConfigureAwait(false); }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (Old ? ex is not OperationCanceledException : !cancel.IsCancellationRequested) // the player can cancel as well, and that is a failure
             {
                 cancel.Cancel(); // after the time limit it could still be reading
                 _log.Error(Area, "Reading the artwork failed", ex);
             }
             Post(() =>
             {
+                Trace($"picture {(artwork is null ? "EMPTY" : "ok")} for {key}");
                 _tracks.SetArtwork(key, artwork, DateTimeOffset.UtcNow);
-                if (artwork is not null || key != _tracks.LatestKey) return;
-                // While skipping, a player can close the picture before it was read, and no event follows. Ask again a few times.
-                _artworkFailures = _artworkFailures.Key == key ? (key, _artworkFailures.Count + 1) : (key, 1);
-                if (_artworkFailures.Count <= 3) _readAgainAt = DateTimeOffset.UtcNow + TimeSpan.FromMilliseconds(250 * _artworkFailures.Count);
+                if (artwork is null && key == _tracks.LatestKey) AskForArtworkAgain(key);
             });
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { Trace($"picture canceled, by us {cancel.IsCancellationRequested}"); } // a newer picture is being read
+    }
+
+    /// <summary>
+    /// While skipping, a player can close the picture before it was read, or Windows can report the title without it, and no
+    /// event follows. So ask again, but only a few times: many tracks have no picture.
+    /// </summary>
+    private void AskForArtworkAgain(string key)
+    {
+        _artworkFailures = _artworkFailures.Key == key ? (key, _artworkFailures.Count + 1) : (key, 1);
+        if (_artworkFailures.Count <= 3) _readAgainAt = DateTimeOffset.UtcNow + TimeSpan.FromMilliseconds(250 * _artworkFailures.Count);
     }
 
     private void Report()
