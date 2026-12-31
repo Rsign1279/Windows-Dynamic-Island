@@ -153,7 +153,7 @@ internal sealed class Composition(SingleInstance instance)
             if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
             return null;
         }
-        if (msg == Win32.WM_SETTINGCHANGE) _log.Info("probe", $"WM_SETTINGCHANGE w={w:x} l={(l == 0 ? "-" : System.Runtime.InteropServices.Marshal.PtrToStringUni(l))} animations={SystemState.AnimationsEnabled} uisettings={new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled}");
+        if (msg == Win32.WM_SETTINGCHANGE) _log.Info("probe", $"WM_SETTINGCHANGE w={w:x} l={(l == 0 ? "-" : System.Runtime.InteropServices.Marshal.PtrToStringUni(l))} animations={SystemState.AnimationsEnabled} uisettings={(new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled)}");
         switch ((int)msg)
         {
             case Win32.WM_HOTKEY: _hotkeys.OnHotkey((int)w); return 0;
