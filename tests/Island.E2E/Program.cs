@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Windows.Automation;
 using Island.E2E;
 using static Island.E2E.Desktop;
 using static Island.E2E.Harness;
@@ -60,6 +61,25 @@ Scenario("Settings", () =>
     h.Settle(); h.Shot("10-settings");
     File.WriteAllLines(Path.Combine(h.OutDir, "10-settings.txt"), Texts(h.Island));
     Press(0x1B); Away();
+});
+
+Scenario("Switches work with mouse and keyboard, and their page can be left at any moment", () =>
+{
+    const string name = "Finished tasks";
+    var file = Path.Combine(h.DataDir, "settings.json");
+    bool? IsOn() => ByName(h.Island, name) is { } e && e.TryGetCurrentPattern(TogglePattern.Pattern, out var p) ? ((TogglePattern)p).Current.ToggleState == ToggleState.On : null;
+    void OpenPage() { Eventually(() => ByName(h.Island, "Notifications") is not null, "the list of pages is not there"); ClickOn(h.Island, "Notifications"); Eventually(() => IsOn() is not null, "no switch"); }
+    OpenFromHome("Settings");
+    OpenPage(); h.Settle(); h.Shot("11-switches");
+    Check(IsOn() == true, "the switch does not start on");
+    ClickOn(h.Island, name); Eventually(() => IsOn() == false, "a click does not switch it off");
+    Eventually(() => File.ReadAllText(file).Contains("\"notifyCompletion\": false"), "the change was not saved");
+    Thread.Sleep(400); h.Shot("12-switch-off");
+    Press(0x20); Eventually(() => IsOn() == true, "Space does not switch it on");
+    // WinUI's own template failed here about once in ten times, and then never drew again.
+    for (var i = 0; i < 20; i++) { Thread.Sleep(i * 20); Press(0x1B); OpenPage(); }
+    Press(0x1B); h.Settle(); Press(0x1B); Away();
+    Check(h.Region.H < 60, "Escape twice does not close the settings");
 });
 
 // ---- music: a real Windows media session published by tests/Island.TestMediaPlayer -------------------------------
@@ -468,6 +488,12 @@ Scenario("Quits cleanly and starts again with a damaged settings file", () =>
     h.Launch(); Thread.Sleep(1500);
     Check(Directory.GetFiles(h.DataDir, "settings.corrupt-*").Length == 1, "the damaged file was not kept");
     Check(h.Quit() == 0, "the second instance did not quit cleanly");
+});
+Scenario("A restart replaces the running instance", () =>
+{
+    if (!h.IsRunning) { h.Launch(); Thread.Sleep(1500); }
+    using (var restart = h.Start("--restart")) Check(restart.WaitForExit(15000) && restart.ExitCode == 0, "the restart did not finish");
+    h.Adopt();
 });
 Scenario("Started behind a fullscreen window, it stays out of the way", () =>
 {

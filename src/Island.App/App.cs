@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.XamlTypeInfo;
 
 namespace Island.App;
@@ -22,7 +23,36 @@ public sealed partial class App : Application, IXamlMetadataProvider
             // A failing event handler should not close the island. It is logged and the shell keeps running.
             e.Handled = true;
             Fatal("ui", e.Exception);
+            RestartIfFrozen();
         };
+    }
+
+    private bool _checking;
+
+    /// <summary>
+    /// An exception inside WinUI's own frame work can stop its frame loop for good: the island stays on screen, but nothing
+    /// in it changes any more. Only a new process helps then. At most one restart a minute, so this can never spin.
+    /// </summary>
+    private async void RestartIfFrozen()
+    {
+        if (_checking) return;
+        _checking = true;
+        try
+        {
+            var frames = 0;
+            void Count(object? sender, object e) => frames++;
+            CompositionTarget.Rendering += Count;
+            try { await Task.Delay(TimeSpan.FromSeconds(1.5)); }
+            finally { CompositionTarget.Rendering -= Count; }
+            if (frames > 0) return;
+
+            var soonest = TimeSpan.FromMinutes(1) - (DateTime.Now - Program.StartedAt);
+            if (soonest > TimeSpan.Zero) await Task.Delay(soonest);
+            Fatal("frozen", new InvalidOperationException());
+            Program.StartAgain("--restart"); // it asks this process to quit, which hands open approvals back to their agents
+        }
+        catch (Exception e) { Fatal("restart", e); }
+        finally { _checking = false; }
     }
 
     public IXamlType GetXamlType(Type type) => _metadata.GetXamlType(type);

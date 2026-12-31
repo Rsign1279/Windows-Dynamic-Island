@@ -241,7 +241,7 @@ internal sealed class Composition(SingleInstance instance)
     {
         try
         {
-            using var _ = Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { ArgumentList = { "--reset" }, UseShellExecute = false });
+            Program.StartAgain("--reset");
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException)
         {

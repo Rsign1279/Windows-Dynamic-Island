@@ -140,6 +140,15 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         return Process.Start(info)!;
     }
 
+    /// <summary>After the app has replaced itself: checks that the old process ended by itself and follows the new one.</summary>
+    public void Adopt()
+    {
+        var old = App;
+        Check(old.WaitForExit(5000) && old.ExitCode == 0, "the old instance did not quit cleanly");
+        Check(Desktop.WaitFor(() => (_app = Process.GetProcessesByName("Island").FirstOrDefault(p => p.Id != old.Id)) is not null, 10), "no new instance");
+        Check(Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && Desktop.RegionOf(Island).W > 10, 10), "the new instance shows no island");
+    }
+
     public int Quit()
     {
         using var p = Start("--quit");

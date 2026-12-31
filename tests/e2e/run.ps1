@@ -13,6 +13,10 @@ if ($env:GITHUB_ACTIONS) {
     'WWAHost', 'UserOOBEBroker', 'ServerManager', 'msedge', 'wsl' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
     # Restarting Explorer would bring the privacy page back.
     New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE' -Force | New-ItemProperty -Name DisablePrivacyExperience -Value 1 -Force | Out-Null
+    # Something on the image starts wsl.exe at random. Its elevated window asks to install WSL and takes the keyboard, which
+    # closes our panel in the middle of a scenario. Here systray.exe runs in its place, which ends at once without a window.
+    New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe' -Force |
+        New-ItemProperty -Name Debugger -Value "$env:SystemRoot\System32\systray.exe" -Force | Out-Null
     (New-Object -ComObject Shell.Application).MinimizeAll()
 }
 dotnet build "$root/tests/Island.E2E" -c Release -v q --nologo
