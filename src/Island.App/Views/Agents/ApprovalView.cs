@@ -153,6 +153,7 @@ public sealed partial class ApprovalView : IslandView
         var text = Ui.Text(sentence);
         text.TextWrapping = TextWrapping.Wrap;
         text.MaxLines = 2;
+        text.TextReadingOrder = TextReadingOrder.UseFlowDirection;
 
         var buttons = Columns(Star(), Star());
         buttons.ColumnSpacing = Tokens.S2;
@@ -221,7 +222,7 @@ public sealed partial class ApprovalView : IslandView
         double factsHeight = 0;
         void AddFact(string text, global::Windows.UI.Color color)
         {
-            facts.Children.Add(Ui.Paragraph(text, color));
+            facts.Children.Add(AgentParagraph(text, color));
             factsHeight += Ui.MeasureText(text, Tokens.TextCaption, Tokens.Regular, width, int.MaxValue).Height + (facts.Children.Count > 1 ? LineGap : 0);
         }
         AddFact($"As reported by {Origin(request)}", Tokens.TextSecondary);
@@ -229,17 +230,10 @@ public sealed partial class ApprovalView : IslandView
         if (request.WorkingDirectory is { } folder) AddFact($"In {folder}", Tokens.TextSecondary);
         if (request.IsSecuritySensitive) AddFact("Can have effects that are hard to undo, or contains hidden characters. Read every line.", Tokens.Attention);
 
-        var detail = new TextBlock
-        {
-            Text = request.FullDetail ?? $"The request is too large to show here. Review it in {AgentFormat.Name(request.Provider)}.",
-            FontFamily = request.FullDetail is null ? Tokens.Font : new FontFamily("Cascadia Mono, Consolas"),
-            FontSize = Tokens.TextCaption,
-            Foreground = Tokens.Brush(Tokens.TextPrimary),
-            TextWrapping = TextWrapping.Wrap,
-        };
-        detail.Measure(new Size(width - 2 * DetailPadding, double.PositiveInfinity));
-        var detailHeight = detail.DesiredSize.Height + 2 * DetailPadding;
-        var details = Ui.Scroll(new Border { Child = detail, Padding = new Thickness(DetailPadding) });
+        var detail = Detail(request);
+        detail.Measure(new Size(width, double.PositiveInfinity));
+        var detailHeight = detail.DesiredSize.Height;
+        var details = Ui.Scroll(detail);
         details.IsTabStop = true;
         details.UseSystemFocusVisuals = true;
         Ui.FocusRing(details);
@@ -281,6 +275,45 @@ public sealed partial class ApprovalView : IslandView
         var others = Tokens.S3 + header.Height + Tokens.S1 + factsHeight + Tokens.S2 + hintHeight + Tokens.S2 + ButtonHeight + inset;
         _height = Math.Ceiling(Math.Min(others + Math.Max(detailHeight + 2 * Tokens.ControlOutlineThickness, MinDetailHeight), Tokens.ExpandedMaxHeight));
         UpdateButtons();
+    }
+
+    /// <summary>
+    /// Names in the interface font, each value in a block of its own with a line at its left edge. No text an agent sends can
+    /// leave its block and pass for a name, or for something Island says.
+    /// </summary>
+    private static StackPanel Detail(ApprovalRequest request)
+    {
+        var panel = new StackPanel { Padding = new Thickness(DetailPadding), Spacing = Tokens.S1, FlowDirection = FlowDirection.LeftToRight };
+        if (request.FullDetail is not { } text)
+        {
+            panel.Children.Add(Ui.Paragraph($"The request is too large to show here. Review it in {AgentFormat.Name(request.Provider)}."));
+            return panel;
+        }
+        foreach (var (name, value) in AgentText.Fields(text))
+        {
+            var label = AgentParagraph(name, Tokens.TextSecondary);
+            label.FontWeight = Tokens.Semibold;
+            if (panel.Children.Count > 0) label.Margin = new Thickness(0, Tokens.S2, 0, 0);
+            panel.Children.Add(label);
+            var block = AgentParagraph(value, Tokens.TextPrimary);
+            block.FontFamily = new FontFamily("Cascadia Mono, Consolas");
+            panel.Children.Add(new Border
+            {
+                Child = block, Padding = new Thickness(Tokens.S2, 0, 0, 0),
+                BorderBrush = Tokens.Brush(Tokens.Outline), BorderThickness = new Thickness(2, 0, 0, 0),
+            });
+        }
+        return panel;
+    }
+
+    /// <summary>Text from an agent. Always left to right: Windows would otherwise reorder a line that contains right-to-left letters.</summary>
+    private static TextBlock AgentParagraph(string text, global::Windows.UI.Color color)
+    {
+        var block = Ui.Paragraph(text, color);
+        block.TextTrimming = TextTrimming.None;
+        block.FlowDirection = FlowDirection.LeftToRight;
+        block.TextReadingOrder = TextReadingOrder.UseFlowDirection;
+        return block;
     }
 
     private void CheckRead(ScrollViewer details)
