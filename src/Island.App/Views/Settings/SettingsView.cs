@@ -27,7 +27,7 @@ public sealed partial class SettingsView : IslandView
     private readonly Section[] _sections;
     private readonly Button _back;
     private readonly TextBlock _title = Ui.Text(null, Tokens.TextTitle, weight: Tokens.Semibold);
-    private readonly StackPanel _content = new();
+    private readonly StackPanel _content = new() { VerticalAlignment = VerticalAlignment.Top }; // or it is never lower than the panel, which then never shrinks
     private readonly ScrollViewer _scroll;
     private Section? _open;
     private IslandSettings _shown;

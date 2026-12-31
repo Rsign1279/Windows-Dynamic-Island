@@ -89,6 +89,8 @@ Bad, and accepted
    experiment after a baseline exists. Keep it possible: make every class that derives from or implements a WinRT type
    `partial`, use source-generated JSON, avoid `{Binding}`, and do not pass collection expressions to WinRT APIs.
 4. Create the settings, clipboard and launcher views on first use.
+5. A control whose WinUI template animates to theme resources at rest gets its own template. The garbage collector can take such a
+   value away while the control leaves the tree, and WinUI then stops drawing ([details](../reviews/qa.md#the-freeze)).
 
 ## Exit criteria
 

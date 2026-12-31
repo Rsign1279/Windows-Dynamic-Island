@@ -24,7 +24,7 @@ ISLAND runs as the signed-in user, never asks for administrator rights and has n
 
 ## Network connections
 
-These are all the addresses in the source. A test compares them with the list shown under Settings > Privacy.
+These are all the addresses in the source. A test compares them with the list shown under Settings > Privacy and data.
 
 | Host | When | Purpose | Sent | Turn off |
 |---|---|---|---|---|

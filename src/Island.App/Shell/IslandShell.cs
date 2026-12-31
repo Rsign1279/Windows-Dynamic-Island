@@ -52,6 +52,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private readonly DispatcherQueueTimer _hoverTimer;
     private readonly DispatcherQueueTimer _regionTimer;
     private readonly DispatcherQueueTimer _idleTimer;
+    private readonly OneShot _leave = new();
 
     private IslandPresentation _shown = IslandPresentation.Dormant;
     private IslandView? _view;
@@ -334,7 +335,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
 
     private void OnActiveChanged(bool active)
     {
-        if (!active) CloseLikeFlyout();
+        if (!active) CloseLikeFlyout(Win32.GetForegroundWindow());
         // When the last window closes, Windows picks another one, in spite of WS_EX_NOACTIVATE. Keys typed then are not for us.
         else if (!WantsFocus(_shown)) Win32.SetForegroundWindow(Win32.GetShellWindow());
     }
@@ -345,13 +346,25 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     /// </summary>
     public void OnForegroundChanged(nint window)
     {
-        if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout();
+        if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout(window);
     }
 
-    /// <summary>Going anywhere else closes the panel, as with any flyout.</summary>
-    private void CloseLikeFlyout()
+    /// <summary>
+    /// Going anywhere else closes the panel, as with any flyout. A background program can take the front for a
+    /// moment, though; OneDrive was seen to while it installed itself. That must not fold away a request while it is read,
+    /// so the panel closes only if the front is still somewhere else a moment later.
+    /// </summary>
+    private void CloseLikeFlyout(nint inFront)
     {
-        if (_holds == 0 && _dragCount == 0 && _shown.IsUserSession) _scheduler.CloseUser();
+        if (_holds != 0 || _dragCount != 0 || !_shown.IsUserSession) return;
+        var kind = Win32.ClassName(inFront); // now, because the window may be gone in a moment; never its title, which is content
+        _leave.After(TimeSpan.FromMilliseconds(50), () =>
+        {
+            if (_disposed || _holds != 0 || _dragCount != 0 || !_shown.IsUserSession) return;
+            var stays = Win32.GetForegroundWindow() == _window.Hwnd;
+            _log.Info("shell", $"{_shown.Primary?.Kind} {(stays ? "stays open, a window of class" : "closed, a window of class")} {kind} came to the front{(stays ? " for a moment" : "")}");
+            if (!stays) _scheduler.CloseUser();
+        });
     }
 
     public void Open(ActivityKind kind) => _scheduler.OpenUser(kind);
@@ -596,6 +609,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _hoverTimer.Stop();
         _regionTimer.Stop();
         _idleTimer.Stop();
+        _leave.Cancel();
         foreach (var v in _active.ToList()) Deactivate(v);
         _transition.Dispose();
         _surface.Dispose();

@@ -66,11 +66,24 @@ internal static partial class Desktop
     [UnmanagedCallersOnly] private static int Collect(nint h, nint state) { t_windows!.Add(h); return 1; }
 
     /// <summary>The window that has the keyboard.</summary>
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool AttachThreadInput(uint from, uint to, [MarshalAs(UnmanagedType.Bool)] bool attach);
+    [LibraryImport("kernel32.dll")] private static partial uint GetCurrentThreadId();
+
+    /// <summary>Moves the front to a window, which Windows allows only to the program in front, or to one that shares its input.</summary>
+    public static bool BringToFront(nint window)
+    {
+        uint self = GetCurrentThreadId(), front = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        var attached = AttachThreadInput(self, front, true);
+        SetForegroundWindow(window);
+        if (attached) AttachThreadInput(self, front, false);
+        return GetForegroundWindow() == window;
+    }
+
     public static string Foreground()
     {
         var window = GetForegroundWindow();
         GetWindowThreadProcessId(window, out var pid);
-        try { return $"{ClassOf(window)} of {Process.GetProcessById((int)pid).ProcessName}"; } catch (ArgumentException) { return "nothing"; }
+        try { return $"{ClassOf(window)} of {Process.GetProcessById((int)pid).ProcessName}"; } catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return "nothing"; }
     }
     public static unsafe string ClassOf(nint h) { var b = stackalloc char[128]; return new(b, 0, GetClassName(h, b, 128)); }
 

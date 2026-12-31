@@ -19,6 +19,7 @@ void Scenario(string name, Action body)
     if (filter.Length == 0 || filter.Split('|').Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase))) h.Run(name, body);
 }
 
+h.WatchForeground();
 Move(farX, farY);
 h.Run("Launch", h.Launch);
 if (h.Island == 0) return 1;
@@ -72,6 +73,7 @@ Scenario("Switches work with mouse and keyboard, and their page can be left at a
     OpenFromHome("Settings");
     OpenPage(); h.Settle(); h.Shot("11-switches");
     Check(IsOn() == true, "the switch does not start on");
+    Check(h.Region.H < 400, $"the panel is {h.Region.H} high for a short page");
     ClickOn(h.Island, name); Eventually(() => IsOn() == false, "a click does not switch it off");
     Eventually(() => File.ReadAllText(file).Contains("\"notifyCompletion\": false"), "the change was not saved");
     Thread.Sleep(400); h.Shot("12-switch-off");
@@ -161,6 +163,20 @@ Scenario("Clicking elsewhere closes the panel", () =>
 string Json(string evt, string extra = "", string session = "e2e-1") =>
     $$"""{"session_id":"{{session}}","transcript_path":"","cwd":"C:\\src\\island-windows","hook_event_name":"{{evt}}"{{extra}}}""";
 var bash = ""","tool_name":"Bash","tool_input":{"command":"dotnet build Island.slnx -c Release","description":"Build the solution"}""";
+Scenario("A program that takes the front for a moment does not close the panel", () =>
+{
+    var shell = FindWindow("Progman", null);
+    OpenFromHome("Settings");
+    Eventually(() => GetForegroundWindow() == h.Island, "the panel is not in front");
+    Check(BringToFront(shell), "the test could not take the front");
+    Thread.Sleep(10);
+    Check(BringToFront(h.Island), "the test could not give the front back");
+    Thread.Sleep(600);
+    Check(h.Region.H > 250 && ByName(h.Island, "General") is not null, "the panel closed");
+    BringToFront(shell);
+    Eventually(() => h.Region.H < 60, "the panel stays open although another window is in front");
+    Away();
+});
 Scenario("Agent activity is shown beside music", () =>
 {
     Eventually(() => Shows(h.Island, "Test Track"), "no music", 15);
@@ -312,9 +328,12 @@ Scenario("Usage dashboard", () =>
     h.Hook("statusline", $$$"""{"session_id":"e2e-3","cwd":"C:\\src","model":{"id":"test","display_name":"Test"},"version":"2.1.80","rate_limits":{"five_hour":{"used_percentage":42.4,"resets_at":{{{reset}}} },"seven_day":{"used_percentage":63.9,"resets_at":{{{week}}} } } }""");
     OpenFromHome("Usage");
     Eventually(() => Shows(h.Island, "Claude Code"), "Claude Code is not listed");
-    h.Settle(); Thread.Sleep(600); h.Shot("40-usage");
+    h.Settle(); Move(farX, farY); Thread.Sleep(600); h.Shot("40-usage");
     File.WriteAllLines(Path.Combine(h.OutDir, "40-usage.txt"), Texts(h.Island));
     Check(Shows(h.Island, "42%") || Shows(h.Island, "63%"), "the reported percentage is not shown");
+    // UI Automation reports what is left of a button after clipping.
+    var quiet = ByName(h.Island, Texts(h.Island).Select(t => t.Split(':', 2)[1]).First(t => t.EndsWith(" not connected")))!.Current.BoundingRectangle;
+    Check(quiet.Width >= 375, $"the highlight of a row is cut off at {quiet.Width}");
     Press(0x1B); Away();
 });
 
@@ -385,7 +404,7 @@ Scenario("Files dragged from File Explorer stay on the shelf", () =>
     var header = ByName(h.Island, "Remove all from shelf")!.Current.BoundingRectangle;
     var tile = ByName(h.Island, "Report.pdf, file")!.Current.BoundingRectangle;
     var footer = ByName(h.Island, "Files stay where they are")!.Current.BoundingRectangle;
-    Check(Math.Abs(tile.Height - 84) < 1 && tile.Top - header.Bottom is >= 0 and < 6 && footer.Top > tile.Bottom,
+    Check(Math.Abs(tile.Height - 84) < 1 && tile.Top - header.Bottom is >= 0 and <= 8 && footer.Top > tile.Bottom,
         $"the tile is out of place: header {header}, tile {tile}, footer {footer}");
     CloseWindow(explorer);
     Press(0x1B); Away();

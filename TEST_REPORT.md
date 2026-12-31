@@ -51,12 +51,14 @@ the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-D
 | Many, huge, locked or secret clipboard contents | Limited or skipped. Secret detection is a heuristic |
 | Large, missing, duplicate or network files on the shelf | Limited; the message says what was not added |
 | Fullscreen window, before and after start | ISLAND hides and returns. Found and fixed: fullscreen windows were missed |
-| Focus: typing in another app, Start menu open, second start | Passive updates never take the keyboard. Found and fixed: panels stayed open when Windows refused them the keyboard |
+| Focus: typing in another app, Start menu open, second start | Passive updates never take the keyboard. Found and fixed: panels stayed open when Windows refused them the keyboard, and closed when a background program took the front for a moment |
 | Explorer restart | Tray icon and position come back |
 | Damaged, locked, read-only settings or database | ISLAND starts, keeps a backup and says so |
 | Clock set back | Nothing freezes. Found and fixed in four services |
 | Reduced motion, energy saver, high contrast | Followed while running. High contrast is an end-to-end scenario, the others are unit tests |
 | Panels opened 40 times, 1000 shadows | No growth that lasts |
+| Garbage collection while a panel closes | Found and fixed: the island could stop drawing for good, see [docs/reviews/qa.md](docs/reviews/qa.md#the-freeze) |
+| WinUI stops drawing | ISLAND notices after an unexpected error and replaces itself, at most once a minute |
 
 What each finding was, and the regression test for it, is in [docs/reviews/qa.md](docs/reviews/qa.md) and
 [docs/reviews/security.md](docs/reviews/security.md).

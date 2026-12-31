@@ -22,7 +22,7 @@ Audio is reduced to band levels in memory. It is never recorded, stored or sent.
 ## Coding agents
 
 ISLAND receives events from the tools' own documented hooks. Nothing is installed until you turn an integration on in
-**Settings > Agents**. Turning it off removes only ISLAND's entries, and uninstalling ISLAND removes them all.
+**Settings > Coding agents**. Turning it off removes only ISLAND's entries, and uninstalling ISLAND removes them all.
 
 | Tool | Status and activity | Approve or deny in ISLAND | Changes this file |
 |---|---|---|---|
