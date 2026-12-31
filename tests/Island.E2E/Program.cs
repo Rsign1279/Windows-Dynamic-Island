@@ -9,12 +9,13 @@ var filter = args.Length > 2 ? args[2] : "";
 using var h = new Harness(args[0], args[1]);
 Directory.CreateDirectory(h.DataDir);
 File.WriteAllText(Path.Combine(h.DataDir, "settings.json"), """{ "diagnosticLogging": true }""");
+var claudeConfig = Directory.CreateDirectory(Path.Combine(h.DataDir, "claude-config")).FullName;
 int midX = ScreenWidth / 2, farX = 40, farY = ScreenHeight - 120;
 void Away() { Move(farX, farY); Thread.Sleep(500); h.Settle(); }
 
 void Scenario(string name, Action body)
 {
-    if (name.Contains(filter, StringComparison.OrdinalIgnoreCase)) h.Run(name, body);
+    if (filter.Length == 0 || filter.Split('|').Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase))) h.Run(name, body);
 }
 
 Move(farX, farY);
@@ -62,6 +63,25 @@ Scenario("Settings", () =>
 });
 
 // ---- music: a real Windows media session published by tests/Island.TestMediaPlayer -------------------------------
+
+Scenario("Music from Microsoft Edge", () =>
+{
+    using var edge = EdgePlayer.Start(Path.Combine(h.DataDir, "edge"));
+    Check(edge is not null, "Edge is not installed");
+    Eventually(() => edge!.Title.Contains("island-playing"), "Edge does not play", 40);
+    Eventually(() => h.Region.H is > 28 and < 60 && h.Region.W > 100, "no compact music pill", 15);
+    Thread.Sleep(1500); h.Settle(); h.Shot("15-edge-compact");
+    Press(0x11, 0x12, (ushort)'I');
+    Eventually(() => Shows(h.Island, "Played by Edge") && Shows(h.Island, "A real browser"), "title or artist is missing");
+    h.Settle(); h.Shot("16-edge-expanded");
+    File.WriteAllLines(Path.Combine(h.OutDir, "16-edge.txt"), Texts(h.Island));
+    Check(ClickOn(h.Island, "Pause"), "no Pause button");
+    Eventually(() => edge!.Title.Contains("island-paused"), "Edge did not pause");
+    h.Settle(); Check(ClickOn(h.Island, "Play"), "no Play button");
+    Eventually(() => edge!.Title.Contains("island-playing"), "Edge did not resume");
+    Press(0x1B); Away();
+});
+Scenario("The island rests when the music app is gone", () => Eventually(() => h.Region.H < 24, "music is still shown", 15));
 
 using var player = TestPlayer.Start(tracks: 40);
 Scenario("Music appears without taking focus", () =>
@@ -123,12 +143,13 @@ string Json(string evt, string extra = "", string session = "e2e-1") =>
 var bash = ""","tool_name":"Bash","tool_input":{"command":"dotnet build Island.slnx -c Release","description":"Build the solution"}""";
 Scenario("Agent activity is shown beside music", () =>
 {
+    Eventually(() => Shows(h.Island, "Test Track"), "no music", 15);
     h.Hook("claude", Json("SessionStart", ""","source":"startup","model":"test" """));
     h.Hook("claude", Json("UserPromptSubmit", ""","prompt":"Fix the failing build" """));
     var r = h.Hook("claude", Json("PreToolUse", bash));
     Check(r is { Exit: 0, Output: "" }, $"exit {r.Exit}, output '{r.Output}'");
     h.Measure("hook_roundtrip_ms", r.Took.TotalMilliseconds);
-    Eventually(() => Find(h.Island, i => i.Name.Contains("agent", StringComparison.OrdinalIgnoreCase)) is not null, "no agent indicator");
+    Eventually(() => Find(h.Island, i => i.Name.Contains("Build the solution")) is not null && ByName(h.Island, "Now playing") is not null, "no agent activity, or no music beside it");
     h.Settle(); h.Shot("30-music-and-agent");
 });
 Scenario("Approval: review, then allow", () =>
@@ -161,14 +182,27 @@ Scenario("Approval: deny", () =>
     Check(hook.Wait(8000) && hook.Result.Output.Contains("\"deny\""), "the denial did not reach the hook");
     Away();
 });
+Scenario("Approval while a panel is open: a pill, not an interruption", () =>
+{
+    OpenFromHome("Settings");
+    Eventually(() => ByName(h.Island, "General") is not null, "the settings did not open");
+    var hook = Task.Run(() => h.Hook("claude", Json("PermissionRequest", bash)));
+    Eventually(() => ByName(h.Island, "An agent needs your approval") is not null, "nothing tells about the request");
+    h.Settle(); h.Shot("38-approval-pill");
+    Check(ByName(h.Island, "General") is not null, "the request replaced the panel in use");
+    ClickOn(h.Island, "An agent needs your approval");
+    Eventually(() => ByName(h.Island, "Deny") is not null, "the pill does not open the request");
+    h.Settle(); Thread.Sleep(900);
+    Check(ClickOn(h.Island, "Deny"), "no Deny button");
+    Check(hook.Wait(5000) && hook.Result.Output.Contains("\"deny\""), "the decision did not reach the agent");
+    Press(0x1B); Thread.Sleep(300); Press(0x1B); Away();
+});
 Scenario("Agent list", () =>
 {
     h.Hook("claude", Json("PreToolUse", ""","tool_name":"Edit","tool_input":{"file_path":"C:\\src\\island-windows\\README.md"}"""));
     h.Hook("claude", Json("SessionStart", "", "e2e-2"));
     h.Hook("claude", Json("PreToolUse", ""","tool_name":"Bash","tool_input":{"command":"dotnet test"}""", "e2e-2"));
-    Press(0x11, 0x12, (ushort)'I'); Eventually(() => h.Region.H > 100, "nothing opened"); Press(0x1B);
-    Away();
-    Check(Find(h.Island, i => i.ControlType == System.Windows.Automation.ControlType.Button && i.Name.EndsWith("agents")) is { } b && ClickOn(h.Island, b.Current.Name), "no agents button beside the island");
+    Press(0x11, 0x12, (ushort)'I');
     Eventually(() => Shows(h.Island, "island-windows"), "the project is not listed");
     h.Settle(); h.Shot("33-agents");
     File.WriteAllLines(Path.Combine(h.OutDir, "33-agents.txt"), Texts(h.Island));
@@ -184,6 +218,70 @@ Scenario("Completion returns to music by itself", () =>
 });
 
 // ---- usage: the documented status line payload, sent through the relay ------------------------------------------
+
+// ---- the real Claude Code program, connected the way a person does it ----------------------------------------------
+
+if (RealClaude.Bin is not null)
+{
+    using var claude = new RealClaude(claudeConfig);
+    var settingsFile = Path.Combine(claudeConfig, "settings.json");
+    void OpenAgentSettings()
+    {
+        OpenFromHome("Settings");
+        Eventually(() => ByName(h.Island, "Coding agents") is not null, "no Coding agents page"); h.Settle();
+        ClickOn(h.Island, "Coding agents");
+    }
+    void CloseSettings()
+    {
+        Press(0x1B); h.Settle(); // from the page to the list
+        Press(0x1B); Away();
+        Eventually(() => h.Region.H < 60, "Escape twice does not close the settings");
+    }
+    Scenario("Claude Code: connect in the settings", () =>
+    {
+        File.WriteAllText(settingsFile, """{ "cleanupPeriodDays": 33 }""");
+        OpenAgentSettings();
+        Eventually(() => ByName(h.Island, "Connect Claude Code") is not null, "cannot connect Claude Code", 10);
+        h.Settle(); ClickOn(h.Island, "Connect Claude Code");
+        Eventually(() => ByName(h.Island, "Remove Claude Code") is not null, "Claude Code is not connected", 25);
+        h.Settle(); h.Shot("35-claude-connected");
+        var text = File.ReadAllText(settingsFile);
+        Check(text.Contains("PermissionRequest") && text.Contains("\"cleanupPeriodDays\": 33"), "the hooks are missing, or the user's own setting is gone");
+        CloseSettings();
+    });
+    foreach (var allow in new[] { true, false })
+        Scenario($"Claude Code: {(allow ? "allow" : "deny")} a real request", () =>
+        {
+            var project = Path.Combine(h.DataDir, allow ? "real-allow" : "real-deny");
+            var run = claude.Run(project, Path.Combine(h.OutDir, allow ? "36-real-debug.log" : "37-real-debug.log"));
+            try
+            {
+            Check(WaitFor(() => run.IsCompleted || Shows(h.Island, "requires attention"), 100) && !run.IsCompleted, $"no approval card; {(run.IsCompleted ? run.Result.Output : "still running")}");
+            h.Settle(); h.Shot(allow ? "36-real-approval" : "37-real-approval-deny");
+            ClickOn(h.Island, "Review request");
+            Eventually(() => Shows(h.Island, "echo hi > made.txt"), "the command is not shown");
+            h.Settle(); Thread.Sleep(900);
+            Check(!File.Exists(Path.Combine(project, "made.txt")), "the command ran before it was allowed");
+            Check(ClickOn(h.Island, allow ? "Allow once" : "Deny"), "no such button");
+            Check(run.Wait(90_000), "Claude Code did not finish");
+            h.Note = $"exit {run.Result.Exit}, command ran: {File.Exists(Path.Combine(project, "made.txt"))}";
+            File.WriteAllText(Path.Combine(h.OutDir, allow ? "36-real.json" : "37-real.json"), run.Result.Output);
+            Check(File.Exists(Path.Combine(project, "made.txt")) == allow, allow ? "Claude Code did not run the allowed command" : "Claude Code ran a denied command");
+            Away();
+            }
+            finally { claude.Abort(); }
+        });
+    Scenario("Claude Code: disconnect", () =>
+    {
+        OpenAgentSettings();
+        Eventually(() => ByName(h.Island, "Remove Claude Code") is not null, "cannot disconnect", 10);
+        h.Settle(); ClickOn(h.Island, "Remove Claude Code");
+        Eventually(() => ByName(h.Island, "Connect Claude Code") is not null, "still connected", 10);
+        var text = File.ReadAllText(settingsFile);
+        Check(!text.Contains("island-hook") && text.Contains("\"cleanupPeriodDays\": 33"), "the hooks are still there, or the user's own setting is gone");
+        CloseSettings();
+    });
+}
 
 Scenario("Usage dashboard", () =>
 {
@@ -271,10 +369,56 @@ Scenario("Files dragged from File Explorer stay on the shelf", () =>
 Scenario("Hides behind a fullscreen window and returns", () =>
 {
     using var full = FullscreenWindow.Show();
-    Eventually(() => !IsWindowVisible(h.Island) || h.Region.H < 2, "the island covers a fullscreen window", 6);
+    Eventually(() => !IsWindowVisible(h.Island) || h.Region.H < 2, $"the island covers a fullscreen window; {full.Describe()}", 6);
     h.Shot("80-fullscreen");
     full.Dispose();
     Eventually(() => IsWindowVisible(h.Island) && h.Region.H > 5, "the island did not return", 6);
+    Check(GetForegroundWindow() != h.Island, "the island took the keyboard when the last window closed");
+});
+Scenario("Works while the Start menu is open", () =>
+{
+    // Windows does not let another program take the keyboard now, so the panel never becomes the active window.
+    Press(0x5B); Thread.Sleep(1500);
+    Move(midX, h.Region.T + 8); Thread.Sleep(700); h.Settle();
+    Click(midX, h.Region.T + 14);
+    Eventually(() => h.Region.H > 60, "nothing opened");
+    h.Settle(); h.Shot("81-start-menu", full: true);
+    Click(farX, farY - 200); Thread.Sleep(300); Click(farX, farY - 200);
+    Eventually(() => h.Region.H < 60, "clicking elsewhere does not close the panel");
+    if (ClassOf(GetForegroundWindow()) == "Windows.UI.Core.CoreWindow") Press(0x1B);
+    Away();
+});
+Scenario("Starting it again opens it, ready to type", () =>
+{
+    Press(0x11, 0x12, 0x20); Eventually(() => h.Region.H > 100, "the launcher did not open"); h.Settle(); Press(0x1B); Away();
+    using (var second = h.Start()) Check(second.WaitForExit(10000) && second.ExitCode == 0, "the second instance stays");
+    Eventually(() => h.Region.H > 60, "the island did not open");
+    using (var third = h.Start()) third.WaitForExit(10000);
+    Thread.Sleep(800);
+    Check(h.Region.H > 60, "starting it once more closed the panel");
+    Press(0x1B); Away();
+    Eventually(() => h.Region.H < 60, "Escape does not close it");
+});
+Scenario("High contrast gives the island an outline at once", () =>
+{
+    var was = HighContrast.Get();
+    try
+    {
+        HighContrast.Set(true); Thread.Sleep(3000);
+        Move(midX, h.Region.T + 8); Thread.Sleep(700); h.Settle();
+        Press(0x11, 0x12, 0x49); // Ctrl+Alt+I
+        Eventually(() => h.Region.H > 100, "the island did not open"); h.Settle(); Thread.Sleep(500);
+        h.Shot("82-high-contrast");
+        using var edge = Capture(midX, h.Region.T + h.Region.H - 6, 1, 6);
+        Check(Enumerable.Range(0, 6).Any(y => edge.GetPixel(0, y) is { R: > 200, G: > 200, B: > 200 }), "no white outline at the bottom edge");
+        Press(0x1B); Away();
+    }
+    finally { HighContrast.Set(was); Thread.Sleep(3000); }
+    Move(midX, h.Region.T + 8); Thread.Sleep(700); Press(0x11, 0x12, 0x49);
+    Eventually(() => h.Region.H > 100, "the island did not open afterwards"); h.Settle(); Thread.Sleep(500);
+    using var plain = Capture(midX, h.Region.T + h.Region.H - 5, 1, 4);
+    Check(Enumerable.Range(0, 4).All(y => plain.GetPixel(0, y).R < 60), "the outline stays after high contrast was turned off");
+    Press(0x1B); Away();
 });
 Scenario("Survives an Explorer restart", () =>
 {
@@ -309,14 +453,27 @@ Scenario("Panels opened 40 times do not leak", () =>
 });
 Scenario("Quits cleanly and starts again with a damaged settings file", () =>
 {
+    var waiting = Task.Run(() => h.Hook("claude", Json("PermissionRequest", bash)));
+    Eventually(() => Shows(h.Island, "requires attention"), "no approval card", 8);
     Check(h.Quit() == 0, "the app did not quit cleanly");
+    Check(waiting.Wait(5000) && waiting.Result is { Exit: 0, Output: "" }, "quitting did not hand the open request back to the agent");
     File.WriteAllText(Path.Combine(h.DataDir, "settings.json"), "{ \"scale\": ");
     h.Launch(); Thread.Sleep(1500);
     Check(Directory.GetFiles(h.DataDir, "settings.corrupt-*").Length == 1, "the damaged file was not kept");
     Check(h.Quit() == 0, "the second instance did not quit cleanly");
 });
+Scenario("Started behind a fullscreen window, it stays out of the way", () =>
+{
+    if (h.IsRunning) h.Quit();
+    using var full = FullscreenWindow.Show();
+    h.Launch(visible: false); Thread.Sleep(2500);
+    Check(!IsWindowVisible(h.Island) || h.Region.H < 2, $"the island covers a fullscreen window; {full.Describe()}");
+    full.Dispose();
+    Eventually(() => IsWindowVisible(h.Island) && h.Region.H > 5, "the island did not appear afterwards", 6);
+});
 Scenario("The relay lets agents continue when Island is closed", () =>
 {
+    if (h.IsRunning) h.Quit();
     var r = h.Hook("claude", Json("PermissionRequest", bash));
     h.Measure("hook_closed_ms", r.Took.TotalMilliseconds);
     Check(r is { Exit: 0, Output: "" } && r.Took.TotalSeconds < 2, $"exit {r.Exit}, output '{r.Output}', {r.Took.TotalMilliseconds:0} ms");

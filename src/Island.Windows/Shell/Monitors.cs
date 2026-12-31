@@ -51,6 +51,13 @@ public static unsafe partial class Monitors
         return result;
     }
 
+    /// <summary>Cheap enough for window move events. Null when the monitor is gone.</summary>
+    internal static Win32.RECT? BoundsOf(nint monitor)
+    {
+        var info = new MONITORINFOEX { Size = sizeof(MONITORINFOEX) };
+        return GetMonitorInfo(monitor, ref info) ? info.Monitor : null;
+    }
+
     /// <summary>The chosen monitor, or the primary while the chosen one is unplugged.</summary>
     public static MonitorInfo? Resolve(string? id)
     {

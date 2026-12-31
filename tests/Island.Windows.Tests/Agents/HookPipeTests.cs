@@ -107,11 +107,16 @@ public class HookPipeTests
 
     /// <summary>The command lines that the installer writes, run by the shells that the agents use.</summary>
     [Theory]
-    [InlineData("codex")]
-    [InlineData("gemini")]
-    public async Task Installed_commands_work_in_their_shell(string id)
+    [InlineData("codex", "cmd.exe", "island it's & co ")]
+    [InlineData("codex", "powershell.exe", "island it's & co ")]
+    [InlineData("codex", "cmd.exe", "island plus space ")]
+    [InlineData("codex", "powershell.exe", "island plus space ")]
+    [InlineData("codex", "cmd.exe", "island-")]
+    [InlineData("codex", "powershell.exe", "island-")]
+    [InlineData("gemini", "powershell.exe", "island it's & co ")]
+    public async Task Installed_commands_work_in_their_shell(string id, string program, string prefix)
     {
-        var folder = Directory.CreateTempSubdirectory("island it's & co ").FullName;
+        var folder = Directory.CreateTempSubdirectory(prefix).FullName;
         try
         {
             foreach (var file in Directory.GetFiles(Path.GetDirectoryName(HookProcess.Exe)!)) File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
@@ -129,9 +134,12 @@ public class HookPipeTests
                 (m, _) => { received.TrySetResult(m); return Task.FromResult(HookVerdict.Defer); }, NullLog.Instance);
             Assert.True(server.Start());
 
-            // cmd.exe parses its command line itself, so it must not get the escaping of an argument list.
-            var start = id == "codex" ? new ProcessStartInfo("cmd.exe") { Arguments = $"/C {command}" }
-                : new ProcessStartInfo("powershell.exe", ["-NoProfile", "-Command", command]);
+            // As build_command in Codex 0.180.0 (codex-rs/hooks/src/engine/command_runner.rs) does it. cmd.exe parses its
+            // command line itself, so it must not get the escaping of an argument list.
+            var start = program == "cmd.exe" ? new ProcessStartInfo(program) { Arguments = $"/c \"{command}\"" }
+                : new ProcessStartInfo(program, ["-NoProfile", "-Command", id == "gemini" ? command
+                    : command + "\nif ($?) { exit 0 }\nif ($LASTEXITCODE) { exit $LASTEXITCODE }\nexit 1"]);
+            start.CreateNoWindow = true;
             (start.RedirectStandardInput, start.RedirectStandardOutput, start.RedirectStandardError) = (true, true, true);
             start.Environment["ISLAND_PIPE"] = name;
             using var shell = Process.Start(start)!;
@@ -139,7 +147,7 @@ public class HookPipeTests
             shell.StandardInput.Close();
             var error = await shell.StandardError.ReadToEndAsync().WaitAsync(TimeSpan.FromSeconds(60));
             await shell.WaitForExitAsync();
-            Assert.Equal((0, ""), (shell.ExitCode, error));
+            Assert.True((shell.ExitCode, error) == (0, ""), $"{command}\nexit code {shell.ExitCode}\n{error}");
             Assert.Equal(id, (await received.Task.WaitAsync(TimeSpan.FromSeconds(10))).Provider);
         }
         finally { Directory.Delete(folder, recursive: true); }

@@ -48,12 +48,19 @@ public static class HookProtocol
     /// <summary>One pipe per user and logon session. ISLAND_PIPE overrides it for tests.</summary>
     public static string PipeName()
     {
-        if (Environment.GetEnvironmentVariable("ISLAND_PIPE") is { Length: > 0 and <= 64 } name) return name;
+        if (Environment.GetEnvironmentVariable("ISLAND_PIPE") is { } name && IsPlainName(name)) return name;
         if (!OperatingSystem.IsWindows()) return $"island-agents-{Version}-{Environment.UserName}";
         using var identity = WindowsIdentity.GetCurrent();
         using var self = Process.GetCurrentProcess();
         return $"island-agents-{Version}-{identity.User}-{self.SessionId}";
     }
+
+    /// <summary>
+    /// A project's agent settings can set environment variables. With a separator in it, the name could lead to a pipe on
+    /// another computer, which would then receive the user's sign-in and could answer requests.
+    /// </summary>
+    internal static bool IsPlainName(string name) =>
+        name.Length is > 0 and <= 64 && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
     public static byte[] Encode(HookMessage m)
     {

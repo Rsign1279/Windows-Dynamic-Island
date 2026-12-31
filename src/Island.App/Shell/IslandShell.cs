@@ -13,7 +13,6 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Windows.ApplicationModel.DataTransfer;
 using Color = Windows.UI.Color;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 using DispatcherQueuePriority = Microsoft.UI.Dispatching.DispatcherQueuePriority;
@@ -42,7 +41,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private readonly Dictionary<ActivityKind, IslandView> _views = [];
     private readonly HashSet<IslandView> _active = [];
 
-    private readonly Grid _root = new() { RequestedTheme = ElementTheme.Dark, AllowDrop = true, Background = Tokens.Brush(Color.FromArgb(0, 0, 0, 0)) };
+    private readonly Grid _root = new() { RequestedTheme = ElementTheme.Dark, Background = Tokens.Brush(Color.FromArgb(0, 0, 0, 0)) };
     private readonly Grid _content = new();
     private readonly SatelliteBar _satellites = new();
     private readonly OverlayWindow _window;
@@ -60,6 +59,8 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private int _holds, _dragCount;
     private double _wheel;
     private nint _previousForeground;
+    private FileDropTarget? _drop;
+    private bool _contrast, _away;
     private MonitorInfo? _monitor;
 
     public IslandShell(ActivityScheduler scheduler, ISettingsService settings, SystemState system, Func<AgentSession, bool> focusHost, ILog log)
@@ -80,7 +81,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _surface.Settled += OnSettled;
         _transition = new ContentTransition(_content);
         _transition.Exited += e => { if (e is IslandView v && v != _view) Deactivate(v); };
-        _satellites.Clicked += a => Open(a.Kind);
+        _satellites.Clicked += OpenActivity;
 
         _hoverTimer = _ui.CreateTimer();
         _hoverTimer.IsRepeating = false;
@@ -102,12 +103,15 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     public Func<IReadOnlyList<string>, Task>? FilesDropped { get; set; }
     /// <summary>Lets the owner react to each presentation, e.g. to measure frames.</summary>
     public event Action<IslandPresentation>? Presented;
+    /// <summary>The island may be on another monitor now.</summary>
+    public event Action? Placed;
 
     public void Register(ActivityKind kind, Func<IslandView> factory) => _factories[kind] = factory;
 
     public void Start()
     {
         ApplyProfile();
+        ApplyContrast();
         Place();
         var (size, radius) = DormantGeometry();
         (_target, _radius) = (size, radius);
@@ -146,7 +150,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
                 if (next is not null)
                 {
                     next.PreferredSizeChanged += Remorph;
-                    if (_active.Add(next)) next.Activate();
+                    if (!_away && _active.Add(next)) next.Activate();
                 }
                 _transition.Show(next);
             }
@@ -155,10 +159,13 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         {
             // One broken view must not take the island down with it.
             _log.Error("shell", $"view {p.Primary?.Kind} failed", e);
+            if (_view is not null) _view.PreferredSizeChanged -= Remorph;
+            _view = null;
+            _transition.Show(null);
         }
         Remorph();
+        if (ShouldBeVisible(p)) _window.SetVisible(true); // first, because a hidden window cannot take the keyboard
         UpdateFocus(previous, p);
-        if (ShouldBeVisible(p)) _window.SetVisible(true);
         if (p.Primary is { Priority: ActivityPriority.Approval } && previous.Primary?.Id != p.Primary.Id && !p.IsUserSession) _surface.Pulse();
         Presented?.Invoke(p);
     }
@@ -235,7 +242,9 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             int left = b.Left + _window.Px((OverlayWindow.CanvasWidth - _target.X) / 2), top = b.Top + _window.Px(OverlayWindow.TopInset);
             _shadow.Show(new(left, top, left + _window.Px(_target.X), top + _window.Px(_target.Y)), _radius * _window.PixelScale, _window.PixelScale, _window.Hwnd);
         }
-        if (!ShouldBeVisible(_shown)) _window.SetVisible(false);
+        if (ShouldBeVisible(_shown) || !_window.IsVisible) return;
+        _window.SetVisible(false);
+        if (_pointerInside) { _pointerInside = false; ApplyHover(); } // a hidden window is not told that the pointer left
     }
 
     private void UpdateRegion()
@@ -264,21 +273,37 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             var foreground = Win32.GetForegroundWindow();
             if (foreground != _window.Hwnd) _previousForeground = foreground;
             _window.SetActivatable(true);
-            Win32.SetForegroundWindow(_window.Hwnd);
+            Win32.SetForegroundWindow(_window.Hwnd); // Windows may refuse, for example while the Start menu is open
             _ui.TryEnqueue(DispatcherQueuePriority.Low, () => (_view?.InitialFocus ?? _view)?.Focus(FocusState.Programmatic));
         }
         else if (WantsFocus(before))
         {
             var hadFocus = Win32.GetForegroundWindow() == _window.Hwnd;
             _window.SetActivatable(false);
-            if (hadFocus && Win32.IsWindow(_previousForeground)) Win32.SetForegroundWindow(_previousForeground);
+            if (hadFocus) Win32.SetForegroundWindow(Win32.IsWindowVisible(_previousForeground) ? _previousForeground : Win32.GetShellWindow());
         }
     }
 
     private void OnActiveChanged(bool active)
     {
-        // Clicking anywhere else closes the panel, as with any flyout.
-        if (!active && _holds == 0 && _shown.IsUserSession && _dragCount == 0) _scheduler.CloseUser();
+        if (!active) CloseLikeFlyout();
+        // When the last window closes, Windows picks another one, in spite of WS_EX_NOACTIVATE. Keys typed then are not for us.
+        else if (!WantsFocus(_shown)) Win32.SetForegroundWindow(Win32.GetShellWindow());
+    }
+
+    /// <summary>
+    /// Another application came to the front. Being deactivated is not enough to notice it: a panel that Windows did not
+    /// let have the keyboard is never deactivated either.
+    /// </summary>
+    public void OnForegroundChanged(nint window)
+    {
+        if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout();
+    }
+
+    /// <summary>Going anywhere else closes the panel, as with any flyout.</summary>
+    private void CloseLikeFlyout()
+    {
+        if (_holds == 0 && _dragCount == 0 && _shown.IsUserSession) _scheduler.CloseUser();
     }
 
     public void Open(ActivityKind kind) => _scheduler.OpenUser(kind);
@@ -292,6 +317,12 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     public void ToggleCurrent()
     {
         if (_shown.IsUserSession) Close(); else OpenShown();
+    }
+
+    /// <summary>For a second start of the program: it shows the island, and never closes what is open.</summary>
+    public void OpenCurrent()
+    {
+        if (!_shown.IsUserSession) OpenShown();
     }
 
     public void Notify(string title, string? detail = null) =>
@@ -308,7 +339,13 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private sealed class Hold(IslandShell shell) : IDisposable
     {
         private IslandShell? _shell = shell;
-        public void Dispose() { if (_shell is not null) _shell._holds--; _shell = null; }
+        public void Dispose()
+        {
+            if (_shell is not { } shell) return;
+            _shell = null;
+            shell._holds--;
+            shell.OnForegroundChanged(Win32.GetForegroundWindow()); // whatever came to the front meanwhile was ignored
+        }
     }
 
     // ---- input --------------------------------------------------------------------------------------------------
@@ -321,7 +358,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _content.Background = _root.Background;
         _content.Tapped += (_, e) =>
         {
-            if (!_shown.IsUserSession) OpenShown();
+            if (!_shown.IsUserSession && !IsInButton(e.OriginalSource)) OpenShown();
             e.Handled = true;
         };
         _content.RightTapped += (_, e) =>
@@ -338,10 +375,22 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         };
         _root.PointerWheelChanged += OnWheel;
 
-        _root.DragEnter += OnDragOver;
-        _root.DragOver += OnDragOver;
-        _root.DragLeave += (_, _) => EndDrag(false);
-        _root.Drop += OnDrop;
+        try
+        {
+            _drop = new FileDropTarget(_window.Hwnd, e => _log.Error("shell", "drag and drop failed", e))
+            {
+                Entered = OnDragEntered, Left = () => EndDrag(false), Dropped = OnDropped,
+            };
+        }
+        catch (Exception e) { _log.Error("shell", "files cannot be dropped on the island", e); } // everything else still works
+    }
+
+    /// <summary>A click on a control inside the island is not a click on the island.</summary>
+    private static bool IsInButton(object source)
+    {
+        for (var e = source as DependencyObject; e is not null; e = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(e))
+            if (e is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase) return true;
+        return false;
     }
 
     private void Hover(bool inside)
@@ -354,19 +403,21 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
 
     private void ApplyHover()
     {
+        if (_disposed) return;
         _surface.SetHover(_pointerInside && !_shown.IsUserSession);
         _scheduler.SetHover(_pointerInside);
         Remorph();
     }
 
-    private void OpenShown()
+    private void OpenShown() => OpenActivity(_shown.Primary ?? s_home);
+
+    /// <summary>Opens the panel behind an activity. A notification has none of its own; it leads to what it is about.</summary>
+    private void OpenActivity(Activity a)
     {
-        var a = _shown.Primary;
-        if (a is null) { Open(ActivityKind.Home); return; }
         var target = a switch
         {
             { Kind: ActivityKind.Notification, Payload: AgentSession } => ActivityKind.Agents,
-            { Kind: ActivityKind.Notification, Payload: Core.Usage.UsageSnapshot } => ActivityKind.Usage,
+            { Kind: ActivityKind.Notification, Payload: Core.Usage.UsageWarning } => ActivityKind.Usage,
             { Kind: ActivityKind.Notification } => ActivityKind.None,
             _ => a.Kind,
         };
@@ -390,53 +441,29 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         e.Handled = true;
     }
 
-    private async void OnDragOver(object sender, DragEventArgs e)
+    /// <summary>Files came over the island. False refuses them.</summary>
+    private bool OnDragEntered(int count)
     {
-        if (_holds > 0) return; // our own shelf items being dragged out
-        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) { e.AcceptedOperation = DataPackageOperation.None; return; }
-        // Link, because the shelf keeps a reference: the source must never treat this as a move and delete the file.
-        e.AcceptedOperation = e.AllowedOperations.HasFlag(DataPackageOperation.Link) ? DataPackageOperation.Link : DataPackageOperation.Copy;
-        e.DragUIOverride.Caption = "Keep on shelf";
-        e.Handled = true;
-        if (_dragCount > 0) return;
-        _dragCount = 1;
+        if (_holds > 0) return false; // our own shelf items being dragged out
+        _dragCount = count;
         _scheduler.BeginDrag();
-        var deferral = e.GetDeferral();
-        try
-        {
-            var count = (await e.DataView.GetStorageItemsAsync()).Count;
-            if (_dragCount > 0 && count > 0)
-            {
-                _dragCount = count;
-                if (_view is IDropTarget shelf) shelf.SetDropState(true, count);
-            }
-        }
-        catch (Exception ex) { _log.Error("shell", "reading dragged items failed", ex); }
-        finally { deferral.Complete(); }
+        if (_view is IDropTarget shelf) shelf.SetDropState(true, count);
+        return true;
     }
 
-    private async void OnDrop(object sender, DragEventArgs e)
+    private async void OnDropped(IReadOnlyList<string> paths)
     {
-        if (_holds > 0) return;
-        var deferral = e.GetDeferral();
+        EndDrag(paths.Count > 0);
         try
         {
-            var items = await e.DataView.GetStorageItemsAsync();
-            // Items without a path live inside another application, e.g. an email attachment. There is no file to refer to.
-            var paths = items.Select(i => i.Path).Where(p => p.Length > 0).ToList();
-            e.AcceptedOperation = paths.Count == 0 ? DataPackageOperation.None
-                : e.AllowedOperations.HasFlag(DataPackageOperation.Link) ? DataPackageOperation.Link : DataPackageOperation.Copy;
-            EndDrag(paths.Count > 0);
+            // The source program waits until this returns, so nothing that can take time may run before the first await.
             if (paths.Count > 0 && FilesDropped is { } handler) await handler(paths);
-            if (paths.Count < items.Count) Notify("Some items were not added", "They are not files on this PC.");
         }
         catch (Exception ex)
         {
-            EndDrag(false);
-            _log.Error("shell", "drop failed", ex);
+            _log.Error("shell", "adding files failed", ex);
             Notify("Could not add the files");
         }
-        finally { deferral.Complete(); }
     }
 
     private void EndDrag(bool dropped)
@@ -468,6 +495,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _root.RenderTransform = s.Scale == 1 ? null : new Microsoft.UI.Xaml.Media.ScaleTransform { ScaleX = s.Scale, ScaleY = s.Scale };
         _shadow.Hide();
         OnSettled();
+        Placed?.Invoke();
     }
 
     private void OnSettings(IslandSettings old, IslandSettings now) => _ui.TryEnqueue(() =>
@@ -480,7 +508,32 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         if (old.Fullscreen != now.Fullscreen) SetFullscreen(_fullscreen);
     });
 
-    private void OnSystem() => _ui.TryEnqueue(() => { if (!_disposed) ApplyProfile(); });
+    private void OnSystem() => _ui.TryEnqueue(() =>
+    {
+        if (_disposed) return;
+        ApplyProfile();
+        if (_system.HighContrast == _contrast) return;
+        ApplyContrast();
+        _views.Clear(); // views read their colors when they are built; the current one is replaced here and leaves as usual
+        _satellites.Rebuild();
+        Render(_scheduler.Current);
+    });
+
+    private void ApplyContrast()
+    {
+        Tokens.HighContrast = _contrast = _system.HighContrast;
+        _surface.SetOutline(Tokens.SurfaceOutline, Tokens.SurfaceOutlineThickness);
+    }
+
+    /// <summary>While the PC is locked nobody sees the island, so nothing on it may listen to audio or animate.</summary>
+    public void SetAway(bool away)
+    {
+        if (_disposed || _away == away) return;
+        _away = away;
+        if (_view is not { } view) return;
+        if (away) Deactivate(view);
+        else if (_active.Add(view)) view.Activate();
+    }
 
     private void ApplyProfile() => _surface.Profile = MotionProfile.From(_settings.Current,
         !_system.AnimationsEnabled || (_settings.Current.BatterySaver && _system.EnergySaver));
@@ -491,6 +544,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _scheduler.Changed -= OnScheduler;
         _settings.Changed -= OnSettings;
         _system.Changed -= OnSystem;
+        _drop?.Dispose();
         _hoverTimer.Stop();
         _regionTimer.Stop();
         foreach (var v in _active.ToList()) Deactivate(v);

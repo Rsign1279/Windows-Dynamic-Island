@@ -80,6 +80,8 @@ jagged, unsmoothed edges there and smooth ones at the top left. The pill is 47 p
 | **Explorer restarts.** The tray icon is lost and the z-order may change. | Handle the registered `TaskbarCreated` message: add the icon again, re-apply topmost. A message-only window does not receive it. It is also sent when the primary monitor's DPI changes, so make the handler repeatable. | Win32 docs |
 | **Drag and drop when elevated.** Drops from Explorer are blocked, and WinUI drag and drop has failed inside elevated apps (issue 7690, last reported open). | Manifest stays `asInvoker`. The installer must start the app as the normal user. If the process is elevated, say on the shelf that dropping is unavailable. | Microsoft docs; issue seen through a search summary |
 | **Dropping on a small pill.** The drop target is only the region. | Expand on `DragEnter` and grow the region first. Take `HoldOpen` until `Drop` or `DragLeave`. Test with a real Explorer drag. | Judgment |
+| **XAML drag and drop does not work on this window.** `AllowDrop` compiled and ran, but no window in the chain had a registered drop target, so Explorer saw nothing to drop on. | `FileDropTarget` registers an OLE drop target on the window itself. | Traced on both runners |
+| **A fullscreen window is missed.** `GetForegroundWindow` can still return 0 while Windows announces the new window in front, and no second event follows. | Use the window that the event names. | Traced on both runners |
 | **Idle GPU use.** | No endless animation on a settled island. Stop views in `Deactivate`. | ADR 0001 |
 
 ## Tests this decision depends on

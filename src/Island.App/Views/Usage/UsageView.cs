@@ -54,8 +54,11 @@ public sealed partial class UsageView : IslandView
 
     public override void Bind(Activity activity)
     {
-        _warning = activity.Payload as UsageWarning;
-        if (_active) Render();
+        // Called for every change on the island. Building the panel again would wipe a key being typed and scroll to the top.
+        var warning = activity.Payload as UsageWarning;
+        if (warning == _warning) return;
+        _warning = warning;
+        if (_active && !_editingKey) Render(); // Activate renders otherwise
     }
 
     public override void Activate()
@@ -421,6 +424,9 @@ public sealed partial class UsageView : IslandView
             CornerRadius = new CornerRadius(Tokens.S2),
         };
         Ui.Style(button, Color.FromArgb(0, 0, 0, 0));
+        // The highlight reaches a little past the text, which stays aligned with the rest of the panel.
+        button.Padding = new Thickness(Tokens.S2, 0, Tokens.S2, 0);
+        button.Margin = new Thickness(-Tokens.S2, 0, -Tokens.S2, 0);
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => onClick();
         return Focusable(button, tag);

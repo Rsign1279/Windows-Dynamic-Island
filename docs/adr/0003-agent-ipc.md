@@ -44,10 +44,11 @@ present it as verified.
 
 ## Protocol
 
-- One connection per hook call. One UTF-8 JSON object per line: a request, then at most one reply.
+- One connection per hook call. A 4-byte little-endian length, then that many bytes of UTF-8 JSON: a request, then at most one
+  reply. The length lets the server refuse a message that is too large before reading it.
 - The message has a protocol version. An unknown version gets no reply, so the agent prompts as usual.
-- Limits, enforced by the server: message size, time to receive the first line, number of connections, number of pending
-  approvals. Over a limit, close the connection.
+- Limits, enforced by the server: 512 KB per message, 5 s to receive it, 64 connections, and the number of pending approvals.
+  Over a limit, close the connection.
 - The hook sends only the fields the UI needs, each shortened. Tool input can contain whole files.
 - Parse with source-generated `System.Text.Json`. Treat every string as untrusted: show it as plain text, never pass it to a
   shell, never log it.
@@ -68,8 +69,10 @@ A hook can run on every tool call, so its cost is paid many times.
 - **Connect with a timeout of 0.** With no pipe present, .NET's `Connect(timeout)` retries until the timeout has passed. A
   200 ms timeout would therefore add 200 ms to each tool call whenever Island is closed. `Connect(0)` makes one attempt.
 - If the pipe exists but is busy, keep several server instances waiting rather than retrying in the client.
-- Status events do not wait for a reply.
-- Budget: under 50 ms for a status event, measured on Windows including process start. Not measured yet.
+- Status events have no reply. The hook only waits until the server has closed the connection, at most 0.5 s, because Windows
+  drops an unread message when the hook exits first.
+- Budget: under 50 ms for a status event, measured on Windows including process start. Measurements are in
+  [PERFORMANCE.md](../../PERFORMANCE.md).
 
 ## Consequences
 

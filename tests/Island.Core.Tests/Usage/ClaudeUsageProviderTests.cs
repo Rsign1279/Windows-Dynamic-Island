@@ -190,4 +190,13 @@ public sealed class ClaudeUsageProviderTests : IDisposable
         Assert.All(snapshot.Metrics, m => Assert.Null(m.UsedPercent));
         Assert.Contains("status line", snapshot.Message);
     }
+
+    [Fact]
+    public async Task A_state_file_with_an_empty_window_does_not_block_new_readings()
+    {
+        _dir.File("state/usage-claude.json", """{"AsOf":"2026-12-30T00:00:00Z","Windows":{"five_hour":null,"seven_day":null}}""");
+        var provider = Create();
+        Assert.True(provider.IngestStatusLine(StatusLine("s", 100, 23.5, Start.AddHours(2))));
+        Assert.Equal(23.5, (await Metric("five_hour", provider))!.UsedPercent);
+    }
 }

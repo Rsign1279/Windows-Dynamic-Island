@@ -27,4 +27,14 @@ public sealed record AppPaths(string Root)
         Environment.GetEnvironmentVariable("ISLAND_DATA_DIR") is { Length: > 0 } dir
             ? dir
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Island"));
+
+    /// <summary>Deletes what Island writes, and the folder only when nothing else is in it: ISLAND_DATA_DIR can name any folder.</summary>
+    public void DeleteData()
+    {
+        foreach (var (folder, pattern) in new[] { (Logs, "island.log*"), (Logs, "errors.log"), (Root, "settings.*json*"), (Root, "island.db*"), (Root, "usage-*.json*") })
+            if (Directory.Exists(folder))
+                foreach (var file in Directory.GetFiles(folder, pattern)) File.Delete(file);
+        foreach (var folder in new[] { Logs, Root })
+            if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+    }
 }

@@ -11,8 +11,9 @@ namespace Island.Core.Usage;
 /// </summary>
 public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, TimeProvider time, ILog log) : IKeyedUsageProvider
 {
-    private static readonly TimeSpan MaxWait = TimeSpan.FromHours(24);
-    private DateTimeOffset _notBefore;
+    private const int MaxResponse = 2 * 1024 * 1024;
+    private static readonly TimeSpan MaxWait = TimeSpan.FromHours(24), RequestTimeout = TimeSpan.FromSeconds(20);
+    private DateTimeOffset _limitedAt, _notBefore;
     private string? _limitedKey;
 
     public abstract string Id { get; }
@@ -40,7 +41,7 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
         AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.All,
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
     })
-    { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 2 * 1024 * 1024 };
+    { Timeout = RequestTimeout, MaxResponseContentBufferSize = MaxResponse };
 
     protected abstract Task<IReadOnlyList<UsageMetric>> ReadAsync(string key, CancellationToken ct);
 
@@ -51,14 +52,16 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
     public async Task<UsageSnapshot> FetchAsync(CancellationToken ct)
     {
         if (keys.Read(CredentialName) is not { Length: > 0 } key) return Result(ProviderStatus.AuthenticationRequired, KeyHelp);
-        if (Now < _notBefore && key == _limitedKey) return Limited();
+        // A limit from the future was noted before the clock was set back.
+        if (Now < _notBefore && Now >= _limitedAt && key == _limitedKey) return Limited();
         try
         {
             return new(Id, DisplayName, ProviderStatus.Ok, await ReadAsync(key, ct), Now, Source);
         }
         catch (UsageHttpException ex) when (ex.RetryAfter is { } wait)
         {
-            _notBefore = Now + (wait < MaxWait ? wait : MaxWait);
+            _limitedAt = Now;
+            _notBefore = _limitedAt + (wait < MaxWait ? wait : MaxWait);
             _limitedKey = key;
             return Limited();
         }
@@ -69,16 +72,16 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
                 ? Result(ProviderStatus.AuthenticationRequired, reason)
                 : Result(ProviderStatus.Error, $"{DisplayName} answered with an error ({(int)ex.Code}).");
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
         {
-            log.Info("usage", $"{Id}: {ex.HttpRequestError}");
+            log.Info("usage", $"{Id}: {(ex as HttpRequestException)?.HttpRequestError.ToString() ?? "connection lost"}");
             return Result(ProviderStatus.Offline, $"{DisplayName} could not be reached.");
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             return Result(ProviderStatus.Offline, $"{DisplayName} took too long to answer.");
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or OverflowException)
         {
             return Result(ProviderStatus.Error, $"{DisplayName} sent an answer Island does not understand.");
         }
@@ -90,9 +93,20 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("Island", "1.0"));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        using var response = await http.SendAsync(request, ct);
+        // Limits of our own, whatever client was passed in. Its timeout would not cover reading the body.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(RequestTimeout);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         if (response.StatusCode != HttpStatusCode.OK) throw new UsageHttpException(response.StatusCode, RetryAfter(response));
-        return JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
+        using var content = new MemoryStream();
+        var chunk = new byte[16 * 1024];
+        for (int read; (read = await body.ReadAsync(chunk, timeout.Token)) > 0;)
+        {
+            if (content.Length + read > MaxResponse) throw new JsonException("The answer is too large.");
+            content.Write(chunk, 0, read);
+        }
+        return JsonDocument.Parse(content.ToArray());
     }
 
     /// <summary>How long the provider asked us to wait, or null when this is not a rate limit.</summary>

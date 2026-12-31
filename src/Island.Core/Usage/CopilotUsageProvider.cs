@@ -42,7 +42,7 @@ public sealed class CopilotUsageProvider(HttpClient http, ICredentialStore keys,
         var now = Now.UtcDateTime;
         using var report = await GetAsync(
             $"https://api.github.com/users/{Uri.EscapeDataString(_login)}/settings/billing/ai_credit/usage?year={now.Year}&month={now.Month}", key, ct);
-        if (!report.RootElement.TryGetProperty("usageItems", out var items) || items.ValueKind != JsonValueKind.Array) throw new JsonException();
+        if (report.RootElement.ValueKind != JsonValueKind.Object || !report.RootElement.TryGetProperty("usageItems", out var items) || items.ValueKind != JsonValueKind.Array) throw new JsonException();
 
         decimal credits = 0, billed = 0;
         foreach (var item in items.EnumerateArray())

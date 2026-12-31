@@ -1,0 +1,75 @@
+# Test report
+
+What was tested, how, and what was not. Every result here comes from a run of the named commit; nothing is estimated.
+
+## Where the tests run
+
+| Level | What it is | Runs on |
+|---|---|---|
+| Core tests | @CORE@ tests of all decisions: priorities, parsing, storage, approvals, timing | Linux, Windows x64, Windows ARM64 |
+| Windows tests | @WIN@ tests against real Windows services: media sessions, clipboard, DPAPI, Credential Manager, pipes, shell | Windows x64, Windows ARM64 |
+| End-to-end | @E2E@ scenarios with the published app on a real desktop: mouse, keyboard, drag and drop, UI Automation, screenshots | Windows x64, Windows ARM64 |
+| Installer | Silent install, start, upgrade, uninstall, kept user data | Windows x64, Windows ARM64 |
+| Security | CodeQL (C# and workflows), audit of dependencies for known vulnerabilities | Every push |
+
+The machines are GitHub's hosted runners: `windows-2025` (Windows Server 2025, x64) and `windows-11-arm` (Windows 11, ARM64). Both are virtual,
+with one 1024x768 screen at 100 % and 64 Hz, no graphics card, no sound device and no battery.
+
+@RUNS@
+
+## End-to-end scenarios
+
+@TABLE@
+
+The scenarios are in [tests/Island.E2E/Program.cs](tests/Island.E2E/Program.cs). Screenshots, recordings, logs and measurements of the latest run are on
+the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-Dynamic-Island/tree/ci-evidence/windows-2025) and
+[`ci-evidence/windows-11-arm`](https://github.com/Rsign1279/Windows-Dynamic-Island/tree/ci-evidence/windows-11-arm).
+
+## Integrations: what really ran
+
+| Integration | Tested with | Not tested |
+|---|---|---|
+| Music | **Microsoft Edge** playing a page with a real media session, and our own test player that publishes one | Spotify, Apple Music, Media Player, YouTube in a browser with a real account |
+| Claude Code | **The real CLI 2.1.358** on Windows, connected in ISLAND's settings, asking for a real permission. The language model behind it was a script | A session with a real account and model; versions other than this one |
+| Codex, Gemini CLI | Messages in their documented hook format, sent through the real `island-hook.exe` | The real tools on Windows |
+| Usage: Claude Code, Codex, Gemini CLI | Files and status line messages in their recorded format | Real accounts |
+| Usage: GitHub Copilot, OpenRouter | Recorded and damaged answers | Requests with a real key |
+| File shelf | **File Explorer**, dragging a real file | Other programs as the source |
+| Launcher | The apps installed on the machines (about 175); Character Map was started | |
+
+## Adversarial cases
+
+| Case | Result |
+|---|---|
+| Rapid track changes | The last track wins, in 30 changes 60 ms apart. Found and fixed: a gap between tracks showed as an empty title |
+| Missing, late or unreadable artwork | A neutral tile, then the picture. Found and fixed: a picture that failed to load once was never asked for again |
+| The music app closes or crashes, session changes | The island rests within seconds |
+| Media, agents and approvals at once; many agents | The most important one is shown, the others beside it |
+| Agent crashes, closed pipe, ISLAND closed or quitting with an open request | The agent shows its own prompt. Nothing is ever approved |
+| Oversized, malformed, repeated or hostile hook messages | Refused; the agent asks for itself |
+| Expired key, rate limit, network loss, damaged answers | Shown as what they are; the last reading is marked stale |
+| Many, huge, locked or secret clipboard contents | Limited or skipped. Secret detection is a heuristic |
+| Large, missing, duplicate or network files on the shelf | Limited; the message says what was not added |
+| Fullscreen window, before and after start | ISLAND hides and returns. Found and fixed: fullscreen windows were missed |
+| Focus: typing in another app, Start menu open, second start | Passive updates never take the keyboard. Found and fixed: panels stayed open when Windows refused them the keyboard |
+| Explorer restart | Tray icon and position come back |
+| Damaged, locked, read-only settings or database | ISLAND starts, keeps a backup and says so |
+| Clock set back | Nothing freezes. Found and fixed in four services |
+| Reduced motion, energy saver, high contrast | Followed while running. High contrast is an end-to-end scenario, the others are unit tests |
+| Panels opened 40 times, 1000 shadows | No growth that lasts |
+
+What each finding was, and the regression test for it, is in [docs/reviews/qa.md](docs/reviews/qa.md) and
+[docs/reviews/security.md](docs/reviews/security.md).
+
+## Not tested
+
+These could not be done on the machines available. They are the first things to check on a real PC.
+
+- Sleep and resume, locking the PC, hours of idling
+- Two monitors, scaling other than 100 %, moving between scalings, unplugging a monitor
+- 120 Hz and faster screens, a real graphics card, battery use
+- Games in exclusive fullscreen; only a borderless fullscreen window was tested
+- The audio visualizer with real sound. Its calculations are unit-tested
+- Screen readers. Names and roles are checked through UI Automation, but nobody has listened to them
+- Touch and pen
+- A standard Windows account without administrator rights, managed PCs, non-English Windows

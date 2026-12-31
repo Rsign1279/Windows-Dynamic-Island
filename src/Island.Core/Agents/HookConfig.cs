@@ -50,10 +50,11 @@ internal static partial class HookConfig
         return all;
     }
 
-    /// <summary>Codex runs the line with cmd.exe on Windows. It shows the status message while it waits.</summary>
-    public static Dictionary<string, JsonObject> Codex(string hook, bool windows)
+    /// <summary>Codex shows the status message while it waits. Null when no command line can hold the path.</summary>
+    public static Dictionary<string, JsonObject>? Codex(string hook, bool windows)
     {
-        var command = $"{Quote(hook, windows)} codex";
+        if (Quote(hook, windows) is not { } program) return null;
+        var command = $"{program} codex";
         JsonObject Handler(int timeout, string? status = null)
         {
             var h = new JsonObject { ["type"] = "command", ["command"] = command, ["timeout"] = timeout };
@@ -68,15 +69,25 @@ internal static partial class HookConfig
             ["Interrupt"] = Handler(3), ["SessionEnd"] = Handler(3),
         };
 
-        static string Quote(string path, bool windows) => PlainPath().IsMatch(path) ? path
-            : windows ? $"\"{path}\"" : $"'{path.Replace("'", "'\\''")}'";
+        static string? Quote(string path, bool windows)
+        {
+            if (PlainPath().IsMatch(path)) return path;
+            if (!windows) return $"'{path.Replace("'", "'\\''")}'";
+            // Codex uses PowerShell, or cmd.exe where it finds none. PowerShell takes a line that starts with a quote for a text
+            // instead of a program, and cmd.exe does not know PowerShell's "&". Both accept a quote that opens inside the path.
+            if (path.AsSpan().IndexOfAny("$`%\"\u201C\u201D\u201E") >= 0) return null; // Special to one of them even in quotes.
+            var folder = path.LastIndexOf('\\', SpecialCharacter().Match(path).Index) + 1;
+            return folder == 0 ? null : $"{path[..folder]}\"{path[folder..]}\"";
+        }
     }
 
-    /// <summary>Gemini CLI runs the line with PowerShell on Windows, and counts timeouts in milliseconds.</summary>
+    /// <summary>Gemini CLI runs the line with PowerShell on Windows, and counts timeouts in milliseconds.
+    /// Its PreCompress event is left out: it comes with every turn, whether or not anything is compressed.</summary>
     public static Dictionary<string, JsonObject> Gemini(string hook, bool windows)
     {
-        var command = windows ? $"& '{hook.Replace("'", "''")}' gemini" : $"'{hook.Replace("'", "'\\''")}' gemini";
-        return new[] { "SessionStart", "SessionEnd", "BeforeAgent", "AfterAgent", "BeforeTool", "AfterTool", "Notification", "PreCompress" }
+        // PowerShell ends a quoted text at typographic quotes too.
+        var command = windows ? $"& '{Regex.Replace(hook, "['\u2018-\u201B]", "$0$0")}' gemini" : $"'{hook.Replace("'", "'\\''")}' gemini";
+        return new[] { "SessionStart", "SessionEnd", "BeforeAgent", "AfterAgent", "BeforeTool", "AfterTool", "Notification" }
             .ToDictionary(e => e, _ => new JsonObject { ["type"] = "command", ["name"] = "island", ["command"] = command, ["timeout"] = 5000 });
     }
 
@@ -186,4 +197,7 @@ internal static partial class HookConfig
     // "~" occurs in short names such as PROGRA~1. Shells only expand it at the start of a word.
     [GeneratedRegex(@"\A[\w.:/\\-][\w.:/\\~-]*\z", RegexOptions.CultureInvariant)]
     private static partial Regex PlainPath();
+
+    [GeneratedRegex(@"[^\w.:/\\~-]", RegexOptions.CultureInvariant)]
+    private static partial Regex SpecialCharacter();
 }

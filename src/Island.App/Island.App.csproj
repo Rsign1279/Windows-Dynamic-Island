@@ -19,6 +19,7 @@
     <DisableXamlGeneratedMain>true</DisableXamlGeneratedMain>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../../assets/island.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
   </PropertyGroup>
   <!-- All of WinRT, of which Island calls a sliver. Precompiling it as well starts the app 10 to 30 ms sooner, but costs

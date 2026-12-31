@@ -20,18 +20,25 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     public string DataDir { get; } = Path.Combine(Path.GetTempPath(), "island-e2e-" + Environment.ProcessId);
     public nint Island { get; private set; }
     public Process App => _app ?? throw new Failure("app is not running");
+    public bool IsRunning => _app is { HasExited: false };
     public string Note { get; set; } = "";
     public string HookExe => Path.Combine(appDir, "island-hook.exe");
 
-    public void Launch()
+    public void Launch() => Launch(visible: true);
+    public void Launch(bool visible)
     {
-        var info = new ProcessStartInfo(Path.Combine(appDir, "Island.exe")) { UseShellExecute = false };
-        info.Environment["ISLAND_DATA_DIR"] = DataDir;
         var sw = Stopwatch.StartNew();
-        _app = Process.Start(info)!;
-        if (!Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && Desktop.IsWindowVisible(Island) && Desktop.RegionOf(Island).W > 10, 20))
+        _app = NormalUser.Start(Path.Combine(appDir, "Island.exe"), new Dictionary<string, string>
+        {
+            ["ISLAND_DATA_DIR"] = DataDir,
+            // Never the user's own Claude Code settings.
+            ["CLAUDE_CONFIG_DIR"] = Path.Combine(DataDir, "claude-config"),
+            ["PATH"] = (RealClaude.Bin is { } bin ? bin + ";" : "") + Environment.GetEnvironmentVariable("PATH"),
+        });
+        if (!Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && (!visible || Desktop.IsWindowVisible(Island) && Desktop.RegionOf(Island).W > 10), 20))
             throw new Failure($"no island window; exited={_app.HasExited}");
         Measure("startup_ms", sw.ElapsedMilliseconds);
+        Note = $"integrity 0x{NormalUser.Integrity(_app):X}, Explorer {string.Join(", ", Process.GetProcessesByName("explorer").Select(p => $"0x{NormalUser.Integrity(p):X}"))}";
     }
 
     /// <summary>A runner shows dialogs, prompts and leftovers of a failed scenario at any time. On a real PC nothing is closed.</summary>
@@ -39,12 +46,13 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is null) return;
         if (Desktop.ClassOf(Desktop.GetForegroundWindow()) is "Windows.UI.Core.CoreWindow") Desktop.Press(0x1B); // Start or search
+        // The runner's image starts wsl.exe by itself, now and then. Its window asks to install WSL and takes the keyboard.
+        foreach (var p in Process.GetProcessesByName("wsl")) { try { p.Kill(); } catch (Exception) { /* it just ended */ } }
         var closed = false;
-        foreach (var w in Desktop.OtherWindows(_app?.Id))
+        foreach (var w in Desktop.OtherWindows(_app?.Id)) 
         {
-            // A console can host the runner itself; closing it would cancel the job.
-            if (Desktop.ClassOf(w) is "CASCADIA_HOSTING_WINDOW_CLASS" or "ConsoleWindowClass") Desktop.Minimize(w);
-            else Desktop.CloseWindow(w);
+            // The runner itself lives in a terminal, so those are only put away.
+            if (Desktop.ClassOf(w) is "CASCADIA_HOSTING_WINDOW_CLASS" or "ConsoleWindowClass") Desktop.Minimize(w); else Desktop.CloseWindow(w);
             closed = true;
         }
         if (closed) Thread.Sleep(400);
@@ -59,6 +67,8 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         Note = "";
         try
         {
+            // Scenarios can be run one by one, so none may rely on an earlier one having left the app running.
+            if (_app is null && _results.Count > 0) { Launch(); Thread.Sleep(2000); }
             scenario();
             if (_app is { HasExited: true }) throw new Failure($"the app exited with 0x{_app.ExitCode:X8}");
             _results.Add((name, true, sw.Elapsed.TotalSeconds, Note));
@@ -66,7 +76,13 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         catch (Exception e)
         {
             _results.Add((name, false, sw.Elapsed.TotalSeconds, e is Failure ? e.Message : e.ToString()));
-            try { Shot("FAIL-" + name.Replace(' ', '-'), full: true); File.WriteAllLines(Path.Combine(outDir, $"FAIL-{name.Replace(' ', '-')}.txt"), Desktop.Texts(Island)); }
+            try
+            {
+                var file = "FAIL-" + string.Concat(name.Where(c => c is ' ' || char.IsAsciiLetterOrDigit(c))).Replace(' ', '-'); // a colon would hide it in a stream
+                Shot(file, full: true);
+                File.WriteAllLines(Path.Combine(outDir, file + ".txt"), Desktop.Texts(Island));
+                if (Region.H > 60) { Desktop.Press(0x1B); Thread.Sleep(300); Desktop.Press(0x1B); } // no panel may be left for the next scenario
+            }
             catch (Exception) { /* the evidence is a bonus */ }
         }
         var r = _results[^1];
@@ -116,9 +132,17 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         foreach (var (ms, bmp) in frames) { bmp.Save(Path.Combine(dir, $"{ms:00000}.png"), ImageFormat.Png); bmp.Dispose(); }
     }
 
+    /// <summary>A second start of the program, which only talks to the running one.</summary>
+    public Process Start(string arguments = "")
+    {
+        var info = new ProcessStartInfo(Path.Combine(appDir, "Island.exe"), arguments) { UseShellExecute = false };
+        info.Environment["ISLAND_DATA_DIR"] = DataDir;
+        return Process.Start(info)!;
+    }
+
     public int Quit()
     {
-        using var p = Process.Start(new ProcessStartInfo(Path.Combine(appDir, "Island.exe"), "--quit") { UseShellExecute = false })!;
+        using var p = Start("--quit");
         p.WaitForExit(15000);
         if (!App.WaitForExit(5000)) return -1;
         var code = App.ExitCode;

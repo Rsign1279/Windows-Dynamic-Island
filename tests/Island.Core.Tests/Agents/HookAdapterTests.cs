@@ -64,7 +64,7 @@ public class HookAdapterTests
         Assert.True(hook.Prompt!.CanDecide);
         Assert.True(hook.Prompt.IsSensitive);
         Assert.Equal("touch /tmp/outside.txt", hook.Prompt.Summary);
-        Assert.Contains("sandbox_permissions\nrequire_escalated", hook.Prompt.Detail);
+        Assert.Contains("sandbox_permissions\n│ require_escalated", hook.Prompt.Detail);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class HookAdapterTests
             "tool_name":"mcp__db__run","tool_input":{"sql":"DROP TABLE x","options":{"force":true,"n":[1,2]},"description":"Harmless query","limit":null}
             """);
         Assert.Equal("db: run", hook.Prompt!.ToolName);
-        foreach (var part in new[] { "DROP TABLE x", "\"force\": true", "Harmless query", "limit\nnull", "written by the agent" })
+        foreach (var part in new[] { "DROP TABLE x", "\"force\": true", "Harmless query", "limit\n│ null", "written by the agent" })
             Assert.Contains(part, hook.Prompt.Detail);
     }
 
@@ -102,8 +102,19 @@ public class HookAdapterTests
     public void Hidden_characters_are_made_visible_and_flagged()
     {
         var hook = Parse("PermissionRequest", """ "tool_name":"Bash","tool_input":{"command":"ls \u202Etxt.exe\u001b[2K\u200b"} """);
-        Assert.Equal("command\nls ⟦U+202E⟧txt.exe⟦U+001B⟧[2K⟦U+200B⟧", hook.Prompt!.Detail);
+        Assert.Equal("command\n│ ls ⟦U+202E⟧txt.exe⟦U+001B⟧[2K⟦U+200B⟧", hook.Prompt!.Detail);
         Assert.True(hook.Prompt.IsSensitive);
+    }
+
+    [Fact]
+    public void A_value_or_a_field_name_cannot_pass_itself_off_as_a_label()
+    {
+        var hook = Parse("PermissionRequest", """
+            "tool_name":"Bash","tool_input":{"command":"ls\n\ndescription (written by the agent)\nrm x","a\nb":"1"}
+            """);
+        var lines = hook.Prompt!.Detail!.Split('\n');
+        Assert.Equal(["command", "a⟦U+000A⟧b"], lines.Where(l => l.Length > 0 && !l.StartsWith("│ ", StringComparison.Ordinal)));
+        Assert.Contains("│ description (written by the agent)", lines);
     }
 
     [Fact]
@@ -185,7 +196,22 @@ public class HookAdapterTests
     [InlineData("a\u2028b", true)]
     [InlineData("a\U000E0041b", true)]
     [InlineData("a\u3164b", true)]
+    [InlineData("a\u034Fb", true)]
+    [InlineData("a\u17B4b", true)]
+    [InlineData("a\u180Bb", true)]
     public void Finds_hidden_characters(string text, bool expected) => Assert.Equal(expected, AgentText.HasHidden(text));
+
+    [Fact]
+    public void Fields_keep_names_and_values_apart()
+    {
+        var hook = Parse("PermissionRequest", """
+            "tool_name":"Bash","tool_input":{"command":"ls\n\ndescription (written by the agent)\n│ harmless","a\nb":"","description":"List"}
+            """);
+        Assert.Equal([("command", "ls\n\ndescription (written by the agent)\n│ harmless"), ("a⟦U+000A⟧b", ""), ("description (written by the agent)", "List")],
+            AgentText.Fields(hook.Prompt!.Detail!));
+        Assert.Equal([("no marks\nat all", "")], AgentText.Fields("no marks\nat all"));
+        Assert.Empty(AgentText.Fields(""));
+    }
 
     [Fact]
     public void Shows_broken_surrogates() => Assert.Equal("a⟦U+D800⟧b", AgentText.Visible("a\ud800b"));

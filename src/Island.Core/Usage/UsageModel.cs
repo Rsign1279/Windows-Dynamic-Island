@@ -29,7 +29,8 @@ public sealed record UsageSnapshot(
     string Source,
     string? Message = null)
 {
-    public bool IsStale(DateTimeOffset now, TimeSpan maxAge) => AsOf is null || now - AsOf > maxAge;
+    /// <summary>A reading from the future is not current either: the clock was wrong then, or is now.</summary>
+    public bool IsStale(DateTimeOffset now, TimeSpan maxAge) => AsOf is not { } at || (now - at).Duration() > maxAge;
 }
 
 /// <summary>Add a provider by implementing this and registering it; the UI needs no change.</summary>

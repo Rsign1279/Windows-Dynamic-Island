@@ -24,7 +24,7 @@ flowchart TB
     end
   end
   agent["Coding agent"] -->|runs| hook["island-hook.exe"]
-  hook <-->|"named pipe, one JSON line each way"| pipe
+  hook <-->|"named pipe, one message each way"| pipe
   shell --> views
   views -->|AppServices| contracts
   sched -->|IslandPresentation| shell

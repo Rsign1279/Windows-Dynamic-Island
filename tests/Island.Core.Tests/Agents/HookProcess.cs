@@ -19,7 +19,7 @@ internal static class HookProcess
     {
         var start = new ProcessStartInfo(program, args)
         {
-            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
         };
         if (pipe is not null) start.Environment["ISLAND_PIPE"] = pipe;
         var clock = Stopwatch.StartNew();

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Island.Core.Ipc;
 using Island.Core.Platform;
@@ -34,6 +35,9 @@ public sealed class AgentService : IAgentService, IDisposable
     private readonly Dictionary<(AgentProvider, string), Watched> _watched = [];
     /// <summary>Sessions whose reported process ended while the session went on, so that it says nothing about them.</summary>
     private readonly HashSet<(AgentProvider, string)> _unreliable = [];
+    /// <summary>Filled under the lock. Hooks run at the same time, and listeners must still hear about changes in order.</summary>
+    private readonly ConcurrentQueue<AgentSession> _transitions = new();
+    private bool _raising;
     private bool _disposed;
 
     public AgentService(ISettingsService settings, ILog log) : this(settings, log, TimeProvider.System, new ProcessWatcher()) { }
@@ -74,7 +78,6 @@ public sealed class AgentService : IAgentService, IDisposable
 
         var e = hook.Event;
         ApprovalRequest? request = null;
-        AgentSession? transitioned;
         List<string> answered;
         lock (_gate)
         {
@@ -90,7 +93,11 @@ public sealed class AgentService : IAgentService, IDisposable
                     canDecide, prompt.IsSensitive);
                 _prompts.Add(new(request.Id, e.Provider, e.SessionId, hook.AgentKey, hook.ToolKey));
             }
-            transitioned = _registry.Apply(e, HasPrompt(e.Provider, e.SessionId));
+            Transitioned(_registry.Apply(e, HasPrompt(e.Provider, e.SessionId)));
+            // The registry keeps a limited number of sessions; one that had to make room takes its prompts with it.
+            var orphaned = _prompts.FindAll(p => p.ApprovalId != request?.Id && _registry.Find(p.Provider, p.SessionId) is null);
+            _prompts.RemoveAll(orphaned.Contains);
+            answered.AddRange(orphaned.Select(p => p.ApprovalId));
             Watch(e, message.AgentStarted);
             ScheduleExpiry();
         }
@@ -98,25 +105,24 @@ public sealed class AgentService : IAgentService, IDisposable
 
         if (request is null)
         {
-            Raise(transitioned);
+            Raise();
             return HookVerdict.Defer;
         }
         // Submit first, so that listeners find the request in PendingApprovals.
         var decided = _approvals.SubmitAsync(request, request.SupportsDirectDecision ? ct : CancellationToken.None);
-        Raise(transitioned);
+        Raise();
         if (!decided.IsCompleted) ApprovalRequested?.Invoke(request);
         if (!request.SupportsDirectDecision) return HookVerdict.Defer;
 
         var decision = await decided.ConfigureAwait(false);
         if (decision == ApprovalDecision.Defer) return HookVerdict.Defer;
-        AgentSession? resumed = null;
         lock (_gate)
         {
             _prompts.RemoveAll(p => p.ApprovalId == request.Id);
             if (!HasPrompt(e.Provider, e.SessionId))
-                resumed = _registry.ClearApproval(e.Provider, e.SessionId, decision == ApprovalDecision.Deny ? AgentState.Thinking : null);
+                Transitioned(_registry.ClearApproval(e.Provider, e.SessionId, decision == ApprovalDecision.Deny ? AgentState.Thinking : null));
         }
-        Raise(resumed);
+        Raise();
         return decision == ApprovalDecision.Allow ? HookVerdict.Allow : HookVerdict.Deny;
     }
 
@@ -172,36 +178,35 @@ public sealed class AgentService : IAgentService, IDisposable
 
     private void ProcessExited((AgentProvider Provider, string Id) key, int pid)
     {
-        AgentSession? disconnected;
         List<string> withdrawn;
         lock (_gate)
         {
             if (_disposed || !_watched.TryGetValue(key, out var watched) || watched.Pid != pid) return;
             StopWatching(key);
-            disconnected = _registry.ProcessExited(key.Provider, key.Id);
+            var disconnected = _registry.ProcessExited(key.Provider, key.Id);
+            Transitioned(disconnected);
             // If the session is heard from again, this was not the agent's own process.
             if (disconnected is not null) _unreliable.Add(key);
             withdrawn = RemovePrompts(key);
             ScheduleExpiry();
         }
         foreach (var id in withdrawn) _approvals.Withdraw(id);
-        Raise(disconnected);
+        Raise();
     }
 
     private void Expire()
     {
-        List<AgentSession> disconnected;
         List<string> withdrawn;
         lock (_gate)
         {
             if (_disposed) return;
-            disconnected = _registry.Expire();
+            var disconnected = _registry.Expire();
+            disconnected.ForEach(Transitioned);
             withdrawn = [.. disconnected.SelectMany(s => RemovePrompts((s.Provider, s.SessionId)))];
             ScheduleExpiry();
         }
         foreach (var id in withdrawn) _approvals.Withdraw(id);
-        if (disconnected.Count == 0) Changed?.Invoke();
-        foreach (var session in disconnected) Raise(session);
+        Raise();
     }
 
     private List<string> RemovePrompts((AgentProvider Provider, string Id) key)
@@ -217,9 +222,17 @@ public sealed class AgentService : IAgentService, IDisposable
         _expiry.Change(due is null ? Timeout.InfiniteTimeSpan : due < TimeSpan.Zero ? TimeSpan.Zero : due.Value, Timeout.InfiniteTimeSpan);
     }
 
-    private void Raise(AgentSession? transitioned)
+    private void Transitioned(AgentSession? session)
     {
-        if (transitioned is not null) SessionTransitioned?.Invoke(transitioned);
+        if (session is not null) _transitions.Enqueue(session);
+    }
+
+    /// <summary>One thread at a time tells the listeners; it also takes over what others add meanwhile.</summary>
+    private void Raise()
+    {
+        while (!_transitions.IsEmpty && !Interlocked.Exchange(ref _raising, true))
+            try { while (_transitions.TryDequeue(out var session)) SessionTransitioned?.Invoke(session); }
+            finally { Volatile.Write(ref _raising, false); }
         Changed?.Invoke();
     }
 

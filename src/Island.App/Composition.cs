@@ -48,7 +48,7 @@ internal sealed class Composition(SingleInstance instance)
     private TrayIcon _tray = null!;
     private FullscreenWatcher _fullscreen = null!;
     private ClipboardService _clipboard = null!;
-    private bool _quitting;
+    private bool _quitting, _saveFailed;
 
     private T Own<T>(T item) where T : IDisposable { _owned.Push(item); return item; }
 
@@ -58,13 +58,15 @@ internal sealed class Composition(SingleInstance instance)
         _settings = new SettingsStore(_paths, _log);
         _log.Enabled = _settings.Current.DiagnosticLogging;
         var system = Own(new SystemState());
-        Tokens.HighContrast = system.HighContrast;
 
         var scheduler = Own(new ActivityScheduler());
         scheduler.Configure(_settings.Current.Quiet, _settings.Current.Fullscreen);
         _shell = Own(new IslandShell(scheduler, _settings, system, s => HostWindowFinder.Focus(s.HostProcessId, s.ProjectName), _log));
         _hotkeys = Own(new Hotkeys(_shell.Window.Hwnd, _log));
         _shell.Window.MessageHook = OnMessage;
+        Win32.WTSRegisterSessionNotification(_shell.Window.Hwnd, 0);
+        // Before anything that can fail or take time: a running instance can always be found and asked to quit.
+        instance.Listen(() => _ui.TryEnqueue(() => { if (!_quitting) _shell.OpenCurrent(); }), () => _ui.TryEnqueue(Quit));
 
         // The island appears before any service starts; none of them may delay it.
         _shell.Start();
@@ -74,7 +76,7 @@ internal sealed class Composition(SingleInstance instance)
         var media = Own(new MediaService(_log));
         var spectrum = Own(new SpectrumService(media, _log));
         var agents = Own(new AgentService(_settings, _log));
-        var http = Own(new HttpClient { Timeout = TimeSpan.FromSeconds(20) });
+        var http = Own(HttpUsageProvider.CreateClient());
         var credentials = new CredentialStore(_log);
         var claude = new ClaudeUsageProvider(_paths.Root, _log);
         var providers = UsageProviders.Create(claude, credentials, http, _log);
@@ -97,21 +99,34 @@ internal sealed class Composition(SingleInstance instance)
         _shell.Register(ActivityKind.Settings, () => new SettingsView(services, host));
         _shell.Register(ActivityKind.Home, () => new HomeView(services));
         _shell.Register(ActivityKind.Notification, () => new NotificationView(services));
-        _shell.FilesDropped = shelf.AddAsync;
+        _shell.FilesDropped = async paths =>
+        {
+            var added = await shelf.AddAsync(paths);
+            if (added == paths.Count) return;
+            var left = paths.Count - added;
+            _shell.Notify(left == 1 ? "1 item was not added" : $"{left} items were not added",
+                shelf.Items.Count >= ShelfService.MaxItems ? "The shelf is full." : "They are on the shelf already, or no longer exist.");
+        };
         _shell.Presented += MeasureFrames;
 
         Own(new ActivityBridge(scheduler, media, agents, usage, _settings));
-        Own(new HookPipe(agents, _log)).Start();
+        if (!Own(new HookPipe(agents, _log)).Start())
+            _shell.Notify("Coding agents cannot connect", "Another program uses ISLAND's connection. Agents ask in their own window.");
         usage.Start();
 
         _tray = Own(new TrayIcon(_shell.Window.Hwnd, () => _shell.ToggleCurrent(), TrayMenu));
         _fullscreen = Own(new FullscreenWatcher(() => _shell.Monitor?.Handle ?? 0));
         _fullscreen.Changed += _shell.SetFullscreen;
-        _fullscreen.ForegroundChanged += () => { if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true); };
+        _fullscreen.Failed += e => _log.Error("shell", "checking for a fullscreen window failed", e);
+        _fullscreen.ForegroundChanged += window =>
+        {
+            if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
+            _shell.OnForegroundChanged(window);
+        };
+        _shell.Placed += _fullscreen.Evaluate;
         _fullscreen.Evaluate();
         ApplyHotkeys();
         _settings.Changed += OnSettings;
-        instance.Listen(() => _ui.TryEnqueue(_shell.ToggleCurrent), () => _ui.TryEnqueue(Quit));
         _log.Info("app", $"ready after {(DateTime.Now - Program.StartedAt).TotalMilliseconds:0} ms");
     }
 
@@ -135,8 +150,16 @@ internal sealed class Composition(SingleInstance instance)
                 _ui.TryEnqueue(() => { if (!_quitting) _shell.Place(); }); // after WinUI has processed it as well
                 return null;
             case Win32.WM_POWERBROADCAST when w == 0x12: // PBT_APMRESUMEAUTOMATIC
-                _ui.TryEnqueue(() => { if (!_quitting) _shell.Place(); });
+                _ui.TryEnqueue(() =>
+                {
+                    if (_quitting) return;
+                    _shell.Place();
+                    if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
+                });
                 return null;
+            case Win32.WM_WTSSESSION_CHANGE when w is 7 or 8: // locked, unlocked
+                _ui.TryEnqueue(() => { if (!_quitting) _shell.SetAway(w == 7); });
+                return 0;
             case Win32.WM_ENDSESSION when w != 0: Teardown(); return 0;
         }
         return null;
@@ -146,6 +169,8 @@ internal sealed class Composition(SingleInstance instance)
     {
         if (_quitting) return;
         _log.Enabled = now.DiagnosticLogging;
+        if (_settings.LastSaveFailed && !_saveFailed) _shell.Notify("Settings could not be saved", "They apply until ISLAND closes.");
+        _saveFailed = _settings.LastSaveFailed;
         if ((old.HotkeyToggle, old.HotkeyLauncher, old.HotkeyClipboard) != (now.HotkeyToggle, now.HotkeyLauncher, now.HotkeyClipboard)) ApplyHotkeys();
         if (old.LaunchAtStartup != now.LaunchAtStartup) SetStartup(now.LaunchAtStartup);
     });
@@ -168,12 +193,13 @@ internal sealed class Composition(SingleInstance instance)
     {
         if (_hotkeyPauses > 0) return;
         var s = _settings.Current;
-        _hotkeys.Apply(
+        var taken = _hotkeys.Apply(
         [
             (s.HotkeyToggle, () => _shell.ToggleCurrent()),
             (s.HotkeyLauncher, () => _shell.Toggle(ActivityKind.Launcher)),
             (s.HotkeyClipboard, () => _shell.Toggle(ActivityKind.Clipboard)),
         ]);
+        if (taken.Count > 0) _shell.Notify($"{string.Join(" and ", taken)} {(taken.Count == 1 ? "does" : "do")} not work", "Another app uses it. Choose a different shortcut in Settings.");
     }
 
     private string? ValidateHotkey(string text) => HotkeyGesture.Parse(text) is { } g && _hotkeys.IsAvailable(g) ? null : "Another app already uses this shortcut.";
@@ -207,7 +233,7 @@ internal sealed class Composition(SingleInstance instance)
     private void OpenDataFolder()
     {
         Directory.CreateDirectory(_paths.Root);
-        using var _ = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { _paths.Root } });
+        using var _ = Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { ArgumentList = { _paths.Root } });
     }
 
     /// <summary>A second process does the deleting, because this one holds the files open.</summary>
@@ -234,7 +260,7 @@ internal sealed class Composition(SingleInstance instance)
             var credentials = new CredentialStore(NullLog.Instance);
             foreach (var p in UsageProviders.Create(new ClaudeUsageProvider(paths.Root, NullLog.Instance), credentials, new HttpClient(), NullLog.Instance).OfType<IKeyedUsageProvider>())
                 if (p.HasKey) p.SetKey(null);
-            if (Directory.Exists(paths.Root)) Directory.Delete(paths.Root, recursive: true);
+            paths.DeleteData();
             Startup.Set(false, Environment.ProcessPath!);
             return true;
         }
@@ -249,11 +275,12 @@ internal sealed class Composition(SingleInstance instance)
             var ok = true;
             foreach (var i in await manager.ListAsync())
                 if (i.Status is IntegrationStatus.Installed or IntegrationStatus.Outdated) ok &= (await manager.UninstallAsync(i.Id)).Success;
+                else if (i.Status == IntegrationStatus.Error) ok = false; // our hooks may still be in a file that cannot be read
             return ok;
         }).GetAwaiter().GetResult();
     }
 
-    private void Quit()
+    internal void Quit()
     {
         Teardown();
         App.Current.Exit();
@@ -263,7 +290,7 @@ internal sealed class Composition(SingleInstance instance)
     {
         if (_quitting) return;
         _quitting = true;
-        _settings.Changed -= OnSettings;
+        if (_settings is not null) _settings.Changed -= OnSettings; // null when not even the settings could be read
         while (_owned.TryPop(out var item))
         {
             // Every part gets its chance to close: pending approvals are released and the database is flushed.

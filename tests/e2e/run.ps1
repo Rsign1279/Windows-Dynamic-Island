@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$AppDir,   # folder with Island.exe
     [Parameter(Mandatory)][string]$OutDir,   # screenshots, results.md, measurements.txt
-    [string]$Only = ''                       # run scenarios whose name contains this
+    [string]$Only = ''                       # run scenarios whose name contains one of these, separated by |
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null

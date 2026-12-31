@@ -1,5 +1,6 @@
 using Island.Core.Launcher;
 using Island.Core.Platform;
+using Island.Core.Storage;
 
 namespace Island.Core.Tests.Launcher;
 
@@ -174,6 +175,23 @@ public sealed class LauncherServiceTests : IDisposable
         _clock.Advance(TimeSpan.FromMinutes(2));
         await _launcher.RefreshAsync();
         Assert.Equal(2, _shell.Reads);
+    }
+
+    [Fact]
+    public async Task Setting_the_clock_back_does_not_keep_the_old_list()
+    {
+        await _launcher.RefreshAsync();
+        _clock.Advance(TimeSpan.FromDays(-30));
+        await _launcher.RefreshAsync();
+        Assert.Equal(2, _shell.Reads);
+    }
+
+    [Fact]
+    public void Damaged_history_counts_as_none()
+    {
+        using (var db = _temp.Database.Open())
+            db.Execute("INSERT INTO launches VALUES('app:x', 'X', 1, 'x', 1, 9223372036854775807)");
+        Assert.Empty(new LaunchHistory(_temp.Database, NullLog.Instance, _clock).Items);
     }
 
     [Fact]

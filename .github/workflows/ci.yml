@@ -57,16 +57,24 @@ jobs:
       - run: dotnet restore Island.slnx -p:Platform=${{ matrix.platform }}
       - run: dotnet build Island.slnx -c Release --no-restore -p:Platform=${{ matrix.platform }}
       - name: Test
-        run: dotnet test Island.slnx -c Release --no-build -p:Platform=${{ matrix.platform }} --logger trx --results-directory artifacts/tests
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          dotnet test Island.slnx -c Release --no-build -p:Platform=${{ matrix.platform }} --logger trx --results-directory artifacts/tests | Tee-Object artifacts/test-output.txt
       - name: Annotate failed tests
         if: failure()
         run: |
+          function Escape($text) { "$text".Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A') }
+          $failed = 0
           foreach ($file in Get-ChildItem artifacts/tests -Filter *.trx -Recurse -ErrorAction Ignore) {
-            foreach ($test in ([xml](Get-Content $file -Raw)).TestRun.Results.UnitTestResult | Where-Object outcome -eq Failed) {
-              $text = "$($test.Output.ErrorInfo.Message)`n$($test.Output.ErrorInfo.StackTrace)".Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
-              "::error title=$($test.testName -replace '[,:\r\n]', ' ')::$text"
+            try { $results = ([xml](Get-Content -LiteralPath $file -Raw)).TestRun.Results.UnitTestResult }
+            catch { "::error title=$($file.Name)::$(Escape $_)"; continue }
+            foreach ($test in $results | Where-Object outcome -eq Failed) {
+              $failed++
+              "::error title=$($test.testName -replace '[,:\r\n]', ' ')::$(Escape "$($test.Output.ErrorInfo.Message)`n$($test.Output.ErrorInfo.StackTrace)")"
             }
           }
+          # A test host that died leaves no failed test, only its last words.
+          if (!$failed) { "::error title=No failed test::$(Escape ((Get-Content artifacts/test-output.txt -Tail 40) -join "`n"))" }
       - run: build/publish.ps1 -Platform ${{ matrix.platform }}
       - name: Package
         env:

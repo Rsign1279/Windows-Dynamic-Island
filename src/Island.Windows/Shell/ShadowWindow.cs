@@ -24,6 +24,7 @@ public sealed unsafe partial class ShadowWindow : IDisposable
 
     private readonly nint _hwnd;
     private bool _visible;
+    private (int, int, double, double) _drawn;
 
     public ShadowWindow() => _hwnd = CreateWindowEx(
         (uint)(Win32.WS_EX_LAYERED | Win32.WS_EX_TRANSPARENT | Win32.WS_EX_TOOLWINDOW | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOPMOST),
@@ -37,6 +38,13 @@ public sealed unsafe partial class ShadowWindow : IDisposable
         var drop = 6 * scale; // light comes from above
         var size = new Win32.SIZE { CX = island.Width + 2 * margin, CY = island.Height + 2 * margin };
         var pos = new Win32.POINT { X = island.Left - margin, Y = island.Top - margin };
+        // A layered window keeps its picture while hidden, and most morphs end at a size that was just drawn.
+        if (_drawn == (size.CX, size.CY, radius, scale))
+        {
+            Win32.SetWindowPos(_hwnd, above, pos.X, pos.Y, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE | Win32.SWP_SHOWWINDOW);
+            _visible = true;
+            return;
+        }
         var info = new BITMAPINFO { Size = 40, Width = size.CX, Height = -size.CY, Planes = 1, BitCount = 32 };
         var dc = CreateCompatibleDC(0);
         var bitmap = CreateDIBSection(dc, info, 0, out var bits, 0, 0);
@@ -46,7 +54,7 @@ public sealed unsafe partial class ShadowWindow : IDisposable
             Paint(bits, size.CX, size.CY, margin, drop, radius);
             var blend = new BLENDFUNCTION { Alpha = 255, Format = 1 };
             var origin = default(Win32.POINT);
-            UpdateLayeredWindow(_hwnd, 0, &pos, &size, dc, &origin, 0, &blend, 2);
+            _drawn = UpdateLayeredWindow(_hwnd, 0, &pos, &size, dc, &origin, 0, &blend, 2) ? (size.CX, size.CY, radius, scale) : default;
             SelectObject(dc, old);
             DeleteDC(dc);
             Win32.DeleteObject(bitmap);

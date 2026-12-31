@@ -28,6 +28,7 @@ public sealed class TrackCoordinator
     public static readonly TimeSpan ArtworkWait = TimeSpan.FromMilliseconds(150);
     /// <summary>Shortest time between two track changes on screen. A burst of skips ends on its last track.</summary>
     public static readonly TimeSpan MinTrackInterval = TimeSpan.FromMilliseconds(150);
+    private static readonly TimeSpan ClockSlack = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan CommandWindow = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan SeekWindow = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan StalePosition = TimeSpan.FromSeconds(3);
@@ -38,6 +39,8 @@ public sealed class TrackCoordinator
         public string? Title, Artist, Album;
         public Artwork? Artwork;
         public bool ArtworkKnown;
+        /// <summary>The previous track's picture, unless both are from one album. Players repeat it with the new title.</summary>
+        public string? OldPicture;
         public DateTimeOffset WaitingSince, NotBefore;
         public DateTimeOffset? StaleTimeline;
         public bool IsBlank => Title is null && Artist is null && Album is null;
@@ -99,7 +102,8 @@ public sealed class TrackCoordinator
     {
         var track = _next?.Key == trackKey ? _next : _shown?.Key == trackKey ? _shown : null;
         if (track is null) return false;
-        track.Artwork = artwork ?? track.Artwork; // a later report without a picture does not remove it
+        // A later report without a picture does not remove it, except one that was only left over from the previous track.
+        if (artwork is not null || track.Artwork?.Hash == track.OldPicture) track.Artwork = artwork;
         track.ArtworkKnown = true;
         return Advance(now);
     }
@@ -132,6 +136,7 @@ public sealed class TrackCoordinator
         Title = report.Title, Artist = report.Artist, Album = report.Album,
         // Carried over from a track that never made it to the screen, so constant skipping cannot postpone forever.
         WaitingSince = _next?.WaitingSince ?? now,
+        OldPicture = report.Album is not null && report.Album == _shown?.Album ? null : _shown?.Artwork?.Hash,
         NotBefore = now,
         // An unchanged, advanced timeline still belongs to the previous track.
         StaleTimeline = previous is not null && previous.PositionAt == report.PositionAt && PositionOf(report, now) > StalePosition
@@ -163,13 +168,15 @@ public sealed class TrackCoordinator
             // The picture of the previous track is often reported once more with the new title: give the real one a moment.
             var mayBeStale = next.Artwork is { } art && art.Hash == _shown?.Artwork?.Hash;
             if ((!next.ArtworkKnown || mayBeStale) && due < next.WaitingSince + ArtworkWait) due = next.WaitingSince + ArtworkWait;
-            if (now < due)
+            // No wait is longer than this, so a later time means the clock was set back. The caller's times may be slightly
+            // out of order as well; that is not a reason to show a track early.
+            if (now < due && due - now <= BlankGrace + ClockSlack)
             {
                 Deadline = due;
             }
             else
             {
-                Direction = _command is { } c && now - c.At <= CommandWindow ? c.Direction : NavigationDirection.Next;
+                Direction = _command is { } c && (now - c.At).Duration() <= CommandWindow ? c.Direction : NavigationDirection.Next;
                 (_shown, _next, _shownAt, _seek) = (next, null, now, null);
             }
         }
@@ -190,7 +197,7 @@ public sealed class TrackCoordinator
         if (track.StaleTimeline == at) (position, duration) = (null, null);
         if (_seek is { } seek)
         {
-            if (at > seek.At || now - seek.At > SeekWindow) _seek = null;
+            if (at > seek.At || (now - seek.At).Duration() > SeekWindow) _seek = null;
             else (position, at) = (seek.Position, seek.At);
         }
         return new(r.SessionId, r.AppName, track.Key, track.Title, track.Artist, track.Album, r.State, r.Commands,

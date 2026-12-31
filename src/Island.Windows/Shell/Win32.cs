@@ -6,7 +6,8 @@ namespace Island.Windows.Shell;
 public static unsafe partial class Win32
 {
     public const int WM_ERASEBKGND = 0x14, WM_SETTINGCHANGE = 0x1A, WM_MOUSEACTIVATE = 0x21, WM_DISPLAYCHANGE = 0x7E, WM_NCCALCSIZE = 0x83,
-        WM_COMMAND = 0x111, WM_POWERBROADCAST = 0x218, WM_DPICHANGED = 0x2E0, WM_HOTKEY = 0x312, WM_APP = 0x8000, WM_QUERYENDSESSION = 0x11, WM_ENDSESSION = 0x16;
+        WM_COMMAND = 0x111, WM_POWERBROADCAST = 0x218, WM_DPICHANGED = 0x2E0, WM_HOTKEY = 0x312, WM_APP = 0x8000, WM_QUERYENDSESSION = 0x11, WM_ENDSESSION = 0x16,
+        WM_WTSSESSION_CHANGE = 0x2B1;
     public const int GWL_STYLE = -16, GWL_EXSTYLE = -20;
     public const long WS_POPUP = 0x80000000, WS_VISIBLE = 0x10000000, WS_CAPTION = 0xC00000, WS_OVERLAPPEDWINDOW = 0xCF0000, WS_CLIPCHILDREN = 0x2000000;
     public const long WS_EX_TOPMOST = 0x8, WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_LAYERED = 0x80000, WS_EX_NOACTIVATE = 0x8000000, WS_EX_APPWINDOW = 0x40000;
@@ -34,6 +35,8 @@ public static unsafe partial class Win32
     [LibraryImport("user32.dll")] public static partial nint GetForegroundWindow();
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetForegroundWindow(nint hwnd);
     [LibraryImport("user32.dll")] public static partial uint GetWindowThreadProcessId(nint hwnd, out uint pid);
+    [LibraryImport("user32.dll")] public static partial nint GetShellWindow();
+    [LibraryImport("wtsapi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool WTSRegisterSessionNotification(nint hwnd, uint flags);
     [LibraryImport("user32.dll")] public static partial int SetWindowRgn(nint hwnd, nint rgn, [MarshalAs(UnmanagedType.Bool)] bool redraw);
     [LibraryImport("user32.dll")] public static partial int FillRect(nint dc, in RECT rect, nint brush);
     [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)] public static partial uint RegisterWindowMessage(string name);

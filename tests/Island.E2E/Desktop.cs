@@ -54,10 +54,10 @@ internal static partial class Desktop
     }
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool PostMessage(nint h, uint m, nint w, nint l);
-    public static void CloseWindow(nint h) => PostMessage(h, 0x10, 0, 0);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool ShowWindowAsync(nint h, int command);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool IsIconic(nint h);
-    public static void Minimize(nint h) { if (!IsIconic(h)) ShowWindowAsync(h, 7); } // SW_SHOWMINNOACTIVE
+    public static void Minimize(nint h) => ShowWindowAsync(h, 6);
+    public static void CloseWindow(nint h) => PostMessage(h, 0x10, 0, 0);
 
     [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")] private static unsafe partial int GetClassName(nint h, char* text, int max);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static unsafe partial bool EnumWindows(delegate* unmanaged<nint, nint, int> callback, nint state);
@@ -72,7 +72,7 @@ internal static partial class Desktop
     {
         t_windows = [];
         EnumWindows(&Collect, 0);
-        return [.. t_windows.Where(h => IsWindowVisible(h) && (GetWindowLongPtr(h, -16) & 0xC00000) == 0xC00000
+        return [.. t_windows.Where(h => IsWindowVisible(h) && !IsIconic(h) && (GetWindowLongPtr(h, -16) & 0xC00000) == 0xC00000
             && ClassOf(h) is not ("Progman" or "WorkerW" or "Shell_TrayWnd" or "Windows.UI.Core.CoreWindow" or "ApplicationFrameWindow")
             && GetWindowThreadProcessId(h, out var pid) != 0 && pid != island && pid != Environment.ProcessId)];
     }

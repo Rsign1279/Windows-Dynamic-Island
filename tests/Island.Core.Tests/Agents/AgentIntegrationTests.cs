@@ -245,13 +245,30 @@ public sealed class AgentIntegrationTests : IDisposable
     public void Quotes_paths_for_each_shell()
     {
         const string plain = @"C:\Island\island-hook.exe", spaced = @"C:\Users\Ann O'Neil & Co\island-hook.exe";
-        static string Command(Dictionary<string, JsonObject> hooks) => hooks["SessionStart"]["command"]!.GetValue<string>();
+        static string Command(Dictionary<string, JsonObject>? hooks) => hooks!["SessionStart"]["command"]!.GetValue<string>();
         Assert.Equal(plain + " codex", Command(HookConfig.Codex(plain, true)));
-        Assert.Equal($"\"{spaced}\" codex", Command(HookConfig.Codex(spaced, true)));
+        Assert.Equal("""C:\Users\"Ann O'Neil & Co\island-hook.exe" codex""", Command(HookConfig.Codex(spaced, true)));
+        Assert.Equal("""\\server\apps\"my tools\island-hook.exe" codex""", Command(HookConfig.Codex(@"\\server\apps\my tools\island-hook.exe", true)));
+        foreach (var special in "$`%\u201C") Assert.Null(HookConfig.Codex($@"C:\a{special}b\island-hook.exe", true));
         Assert.Equal(@"& 'C:\Users\Ann O''Neil & Co\island-hook.exe' gemini", Command(HookConfig.Gemini(spaced, true)));
+        Assert.Equal("& 'C:\\x\u2019\u2019; calc\\island-hook.exe' gemini", Command(HookConfig.Gemini("C:\\x\u2019; calc\\island-hook.exe", true)));
         Assert.Equal(spaced, Command(HookConfig.Claude(spaced, true)));
         Assert.Equal("C:/Island/island-hook.exe", HookConfig.ShellPath(plain));
         Assert.Null(HookConfig.ShellPath(spaced));
+    }
+
+    [Fact]
+    public async Task Codex_is_refused_when_no_command_line_can_hold_the_path()
+    {
+        var hook = Path.Combine(_home, "100%", "island-hook.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(hook)!);
+        File.WriteAllText(hook, "");
+        var manager = Manager(hook, windows: true);
+        var result = await manager.InstallAsync("codex");
+        Assert.False(result.Success);
+        Assert.Contains("folder", result.Message);
+        Assert.False(File.Exists(ConfigPath("codex")));
+        Assert.Equal(IntegrationStatus.NotInstalled, (await Get(manager, "codex")).Status);
     }
 
     [Fact]

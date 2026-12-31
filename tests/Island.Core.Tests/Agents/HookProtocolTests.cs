@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Buffers.Binary;
 using System.IO.Pipes;
 using System.Text;
@@ -57,6 +59,14 @@ public class HookProtocolTests
     public void Reply_round_trips(HookVerdict v) => Assert.Equal(v, HookProtocol.DecodeReply(HookProtocol.EncodeReply(v)));
 
     [Theory]
+    [InlineData("it-0123abcd", true)]
+    [InlineData("", false)]
+    [InlineData(@"..\..\server\pipe\x", false)]
+    [InlineData("a/b", false)]
+    [InlineData("a.b", false)]
+    public void A_pipe_name_cannot_lead_elsewhere(string name, bool plain) => Assert.Equal(plain, HookProtocol.IsPlainName(name));
+
+    [Theory]
     [InlineData(0)]
     [InlineData(-5)]
     [InlineData(HookProtocol.MaxMessageBytes + 1)]
@@ -81,13 +91,32 @@ public class HookProtocolTests
 internal sealed class TestPipe : IAsyncDisposable
 {
     public string Name { get; } = "it-" + Guid.NewGuid().ToString("N")[..12];
+    /// <summary>What the server logged.</summary>
+    public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
     private readonly HookServer _server;
+
+    private sealed class Lines(System.Collections.Concurrent.ConcurrentQueue<string> lines) : ILog
+    {
+        public void Info(string area, string message) => lines.Enqueue(message);
+        public void Error(string area, string message, Exception? ex = null) => lines.Enqueue($"{message} {ex}");
+    }
 
     public TestPipe(Func<HookMessage, CancellationToken, Task<HookVerdict>> handle)
     {
-        _server = new(_ => new NamedPipeServerStream(Name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
-            PipeTransmissionMode.Byte, PipeOptions.Asynchronous), handle, NullLog.Instance);
+        _server = new(_ => Create(Name), handle, new Lines(Log));
         Assert.True(_server.Start());
+    }
+
+    /// <summary>Owned by the current user, as the hook demands; an elevated process otherwise leaves it to the Administrators.</summary>
+    public static NamedPipeServerStream Create(string name)
+    {
+        const int max = NamedPipeServerStream.MaxAllowedServerInstances;
+        if (!OperatingSystem.IsWindows()) return new(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        using var identity = WindowsIdentity.GetCurrent();
+        var security = new PipeSecurity();
+        security.SetOwner(identity.User!);
+        security.AddAccessRule(new(identity.User!, PipeAccessRights.FullControl, AccessControlType.Allow));
+        return NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);
     }
 
     public async Task<NamedPipeClientStream> ConnectAsync()

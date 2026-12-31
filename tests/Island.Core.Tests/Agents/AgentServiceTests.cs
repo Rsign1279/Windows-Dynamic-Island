@@ -64,6 +64,41 @@ public sealed class AgentServiceTests : IDisposable
         Assert.Equal(AgentState.Idle, Session.State);
     }
 
+    [Theory]
+    [InlineData(1), InlineData(400)]
+    public async Task Setting_the_clock_back_does_not_freeze_a_session(int days)
+    {
+        await Send("UserPromptSubmit");
+        _time.SetBack(TimeSpan.FromDays(days));
+        await Send("PreToolUse", BashInput);
+        Assert.Equal(AgentState.RunningTools, Session.State);
+        await Send("Stop");
+        Assert.Equal(AgentState.Completed, Session.State);
+        Assert.Equal(_time.Now, Session.LastUpdate);
+        _time.Advance(AgentRegistry.KeepInactive + TimeSpan.FromMinutes(1));
+        Assert.Empty(_service.Sessions);
+    }
+
+    [Fact]
+    public async Task A_session_can_be_resumed_after_the_clock_was_set_back()
+    {
+        await Send("SessionStart");
+        await Send("SessionEnd");
+        _time.SetBack(TimeSpan.FromHours(3));
+        await Send("SessionStart");
+        Assert.Equal(AgentState.Idle, Session.State);
+    }
+
+    [Fact]
+    public async Task Requests_of_sessions_that_were_pushed_out_go_with_them()
+    {
+        _settings.Current = _settings.Current with { AgentApprovalsEnabled = false };
+        for (var i = 0; i < AgentRegistry.MaxSessions + 20; i++) await Send("PermissionRequest", BashInput, session: $"s{i}");
+        var known = _service.Sessions.Select(s => s.SessionId).ToHashSet();
+        Assert.Equal(AgentRegistry.MaxSessions, known.Count);
+        Assert.All(_service.PendingApprovals, p => Assert.Contains(p.SessionId, known));
+    }
+
     [Fact]
     public async Task A_wrong_clock_does_not_freeze_a_session()
     {
@@ -278,6 +313,20 @@ public sealed class AgentServiceTests : IDisposable
         await _service.HandleAsync(status, default);
         Assert.Equal((15500L, (long?)null, 0.0123m, updated), (Session.InputTokens, Session.OutputTokens, Session.CostUsd, Session.LastUpdate));
         Assert.Equal(2, received);
+    }
+
+    [Fact]
+    public async Task Listeners_hear_of_changes_in_order()
+    {
+        // While a listener is busy with one change, the next one happens on another thread.
+        List<AgentState> heard = [];
+        _service.SessionTransitioned += s =>
+        {
+            if (s.State == AgentState.Idle) Task.Run(() => Send("UserPromptSubmit")).Wait();
+            heard.Add(s.State);
+        };
+        await Send("SessionStart");
+        Assert.Equal([AgentState.Idle, AgentState.Thinking], heard);
     }
 
     [Fact]

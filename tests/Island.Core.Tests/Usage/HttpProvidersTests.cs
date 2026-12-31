@@ -115,6 +115,37 @@ public sealed class HttpProvidersTests
         }
     }
 
+    [Fact]
+    public async Task An_endless_answer_is_cut_off()
+    {
+        var body = new EndlessStream();
+        var (provider, _) = OpenRouter(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(body) });
+        provider.SetKey("sk-or-v1-secret");
+        Assert.Equal(ProviderStatus.Error, (await provider.FetchAsync(default)).Status);
+        Assert.InRange(body.Served, 1, 3 * 1024 * 1024);
+    }
+
+    private sealed class EndlessStream : Stream
+    {
+        public long Served;
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (Served > 64 * 1024 * 1024) throw new InvalidOperationException("Read far more than any answer holds.");
+            buffer.AsSpan(offset, count).Fill((byte)' ');
+            Served += count;
+            return count;
+        }
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     [Theory]
     [InlineData("short")]
     [InlineData("sk-or-v1-with space")]
@@ -172,5 +203,54 @@ public sealed class HttpProvidersTests
         var refused = await provider.FetchAsync(default);
         Assert.Equal(ProviderStatus.AuthenticationRequired, refused.Status);
         Assert.Contains("Plan: read", refused.Message);
+    }
+
+    [Fact]
+    public async Task A_rate_limit_does_not_outlast_the_clock_being_set_back()
+    {
+        var (provider, http) = OpenRouter(_ => FakeHttp.Json("{}", HttpStatusCode.TooManyRequests));
+        provider.SetKey("sk-or-v1-secret");
+        await provider.FetchAsync(default);
+        _time.Now -= TimeSpan.FromDays(3);
+        await provider.FetchAsync(default);
+        Assert.Equal(2, http.Requests.Count);
+        await provider.FetchAsync(default);
+        Assert.Equal(2, http.Requests.Count);
+    }
+
+    /// <summary>Valid JSON of the wrong shape, and numbers no bill can hold.</summary>
+    [Theory]
+    [InlineData("[]"), InlineData("7"), InlineData("null"), InlineData("""{"usageItems":{}}""")]
+    [InlineData("""{"usageItems":[{"netAmount":79228162514264337593543950335},{"netAmount":79228162514264337593543950335}]}""")]
+    public async Task Copilot_answers_of_the_wrong_shape_are_an_error_not_an_exception(string body)
+    {
+        var http = new FakeHttp(r => FakeHttp.Json(r.RequestUri!.AbsolutePath == "/user" ? """{"login":"octocat"}""" : body));
+        var provider = new CopilotUsageProvider(new HttpClient(http), _keys, _time, NullLog.Instance);
+        provider.SetKey("github_pat_secret");
+        Assert.Equal(ProviderStatus.Error, (await provider.FetchAsync(default)).Status);
+    }
+
+    [Theory]
+    [InlineData("79228162514264337593543950335", "-79228162514264337593543950335"), InlineData("0.0000000000000000000000000001", "-79228162514264337593543950335")]
+    public async Task OpenRouter_numbers_that_cannot_be_right_are_an_error_not_an_exception(string limit, string remaining)
+    {
+        var (provider, _) = OpenRouter(_ => FakeHttp.Json(OpenRouterKey(limit, remaining)));
+        provider.SetKey("sk-or-v1-secret");
+        Assert.Equal(ProviderStatus.Error, (await provider.FetchAsync(default)).Status);
+    }
+
+    private sealed class CutOff : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => throw new IOException("connection reset");
+        protected override Task<Stream> CreateContentReadStreamAsync() => throw new IOException("connection reset");
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+    }
+
+    [Fact]
+    public async Task Losing_the_network_halfway_through_an_answer_is_offline()
+    {
+        var (provider, _) = OpenRouter(_ => new(HttpStatusCode.OK) { Content = new CutOff() });
+        provider.SetKey("sk-or-v1-secret");
+        Assert.Equal(ProviderStatus.Offline, (await provider.FetchAsync(default)).Status);
     }
 }

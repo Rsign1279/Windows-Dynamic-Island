@@ -10,6 +10,7 @@ internal static class Relay
 {
     private const int MaxInputBytes = 16 * 1024 * 1024;
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ReceiptTimeout = TimeSpan.FromMilliseconds(500);
 
     public static void Run(string provider)
     {
@@ -58,6 +59,13 @@ internal static class Relay
             });
         using var timeout = new CancellationTokenSource(SendTimeout);
         HookProtocol.WriteFrameAsync(pipe, body, timeout.Token).GetAwaiter().GetResult();
+        if (kind == HookKind.Permission) return;
+
+        // Island closes the connection when it has the message. Leaving earlier loses it if Island was about to accept
+        // the connection: Windows reports that as an error to a server whose client is already gone.
+        using var receipt = new CancellationTokenSource(ReceiptTimeout);
+        try { _ = pipe.ReadAsync(new byte[1], receipt.Token).AsTask().GetAwaiter().GetResult(); }
+        catch (Exception e) when (e is IOException or OperationCanceledException) { }
     }
 
     /// <summary>

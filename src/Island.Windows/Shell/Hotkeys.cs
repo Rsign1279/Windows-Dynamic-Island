@@ -47,6 +47,7 @@ public sealed partial class Hotkeys(nint hwnd, ILog log) : IDisposable
     {
         foreach (var id in _active.Keys) UnregisterHotKey(hwnd, id);
         _active.Clear();
+        _nextId = 1;
     }
 
     public void Dispose() => Clear();

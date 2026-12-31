@@ -20,6 +20,7 @@ public sealed partial class MorphSurface : IDisposable
     private const float MaxGlow = 0.4f;
     private const string W = "Max(s.width + s.grow, 0)";
     private static readonly string H = FormattableString.Invariant($"Max(s.height + s.grow * {HeightShare}, 0)");
+    private static readonly string Radius = $"Max(Min(s.radius, Min({W}, {H}) / 2), 0)";
     private static readonly TimeSpan GlowFade = TimeSpan.FromMilliseconds(500);
 
     private readonly FrameworkElement _backgroundHost;
@@ -31,6 +32,7 @@ public sealed partial class MorphSurface : IDisposable
     private readonly SpringValue _width, _height, _radius, _grow;
     private readonly OneShot _settle = new();
     private CompositionColorGradientStop[]? _glow;
+    private CompositionSpriteShape? _outline;
     private (Color Color, float Opacity) _glowTarget;
     private bool _disposed;
 
@@ -48,11 +50,10 @@ public sealed partial class MorphSurface : IDisposable
         _grow = new(_set, "grow", 0, 0.1);
 
         _geometry = _compositor.CreateRoundedRectangleGeometry();
-        Bind("Size", $"Vector2({W}, {H})");
-        Bind("Offset", $"Vector2((s.hostWidth - {W}) / 2, s.top)");
+        Bind(_geometry, "Size", $"Vector2({W}, {H})");
+        Bind(_geometry, "Offset", $"Vector2((s.hostWidth - {W}) / 2, s.top)");
         // Same rule as MotionRules.DrawnRadius.
-        var radius = $"Max(Min(s.radius, Min({W}, {H}) / 2), 0)";
-        Bind("CornerRadius", $"Vector2({radius}, {radius})");
+        Bind(_geometry, "CornerRadius", $"Vector2({Radius}, {Radius})");
 
         var black = _compositor.CreateSpriteShape(_geometry);
         black.FillBrush = _compositor.CreateColorBrush(Tokens.Surface);
@@ -121,6 +122,24 @@ public sealed partial class MorphSurface : IDisposable
 
     public void SetHover(bool hovering) => _grow.Animate(hovering && !Profile.ReducedMotion ? HoverGrow : 0, Profile.Hover);
 
+    /// <summary>A line along the inside of the edge, for high contrast. Thickness 0 removes it.</summary>
+    public void SetOutline(Color color, double thickness)
+    {
+        if (_outline is not null) _shapes.Shapes.Remove(_outline);
+        _outline = null;
+        if (thickness <= 0) return;
+        // A stroke is centered on its path, so the path runs half a thickness inside the surface.
+        var inset = FormattableString.Invariant($"{thickness / 2}");
+        var path = _compositor.CreateRoundedRectangleGeometry();
+        Bind(path, "Size", $"Vector2(Max({W} - 2 * {inset}, 0), Max({H} - 2 * {inset}, 0))");
+        Bind(path, "Offset", $"Vector2((s.hostWidth - {W}) / 2 + {inset}, s.top + {inset})");
+        Bind(path, "CornerRadius", $"Vector2(Max({Radius} - {inset}, 0), Max({Radius} - {inset}, 0))");
+        _outline = _compositor.CreateSpriteShape(path);
+        _outline.StrokeBrush = _compositor.CreateColorBrush(color);
+        _outline.StrokeThickness = (float)thickness;
+        _shapes.Shapes.Add(_outline);
+    }
+
     /// <summary>Soft light of the artwork's color from the left, inside the black surface. Opacity 0 turns it off.</summary>
     public void SetGlow(Color color, float opacity)
     {
@@ -165,11 +184,11 @@ public sealed partial class MorphSurface : IDisposable
         _radius.Set(MotionRules.RadiusTarget(sizeDip.Y, cornerRadius));
     }
 
-    private void Bind(string property, string expression)
+    private void Bind(CompositionRoundedRectangleGeometry geometry, string property, string expression)
     {
         var animation = _compositor.CreateExpressionAnimation(expression);
         animation.SetReferenceParameter("s", _set);
-        _geometry.StartAnimation(property, animation);
+        geometry.StartAnimation(property, animation);
     }
 
     private CompositionColorGradientStop[] CreateGlow(Color color)
