@@ -15,6 +15,7 @@ internal static partial class Performance
     private const ushort Escape = 0x1B, Home = 'I', Clipboard = 'V', Launcher = 0x20;
     private static Harness h = null!;
     private static readonly StringBuilder s_details = new();
+    private static string? s_error;
     private static int MidX => ScreenWidth / 2;
     private static RECT Canvas => new() { L = MidX - 380, T = 0, R = MidX + 380, B = 620 };
 
@@ -22,7 +23,13 @@ internal static partial class Performance
     {
         h = harness;
         // The harness starts the app before a scenario. Only one instance can run, and a second one would exit at once.
-        void scenario(string name, Action body) => run(name, () => { if (h.IsRunning) h.Quit(); body(); });
+        void scenario(string name, Action body) => run(name, () =>
+        {
+            if (h.IsRunning) h.Quit();
+            s_error = null;
+            body();
+            if (s_error is not null) throw new Failure($"these numbers do not count, the app logged an error: {s_error}");
+        });
         scenario("Performance: start", Start);
         scenario("Performance: memory", Memory);
         scenario("Performance: response", Response);
@@ -71,6 +78,7 @@ internal static partial class Performance
         foreach (var (name, key) in ((string, ushort)[])[("home", Home), ("clipboard", Clipboard), ("launcher", Launcher)])
         {
             var open = Act(s, watch, () => Press(0x11, 0x12, key));
+            if (double.IsNaN(open.Pixel)) throw new Failure($"{name} showed nothing: the app no longer draws");
             Report($"after_idle_{name}_ms", [open.Pixel]);
             Close(s, watch);
         }
@@ -87,6 +95,7 @@ internal static partial class Performance
         s.Memory("after_ui_automation");
         Thread.Sleep(60000);
         s.Memory("60s_after_ui_automation");
+        if (double.IsNaN(Act(s, watch, () => Press(0x11, 0x12, Home)).Pixel)) throw new Failure("the app no longer draws");
     }
 
     /// <summary>From the injected input to the first presented change, and the presented frames that follow.</summary>
@@ -289,6 +298,8 @@ internal static partial class Performance
         {
             if (!App.HasExited) { App.Kill(); App.WaitForExit(5000); }
             App.Dispose();
+            var errors = Path.Combine(Data, "logs", "errors.log");
+            if (File.Exists(errors)) s_error ??= File.ReadLines(errors).FirstOrDefault() ?? "empty";
             try { Directory.Delete(Data, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
     }
