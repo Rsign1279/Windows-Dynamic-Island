@@ -61,9 +61,10 @@ public sealed class ShelfServiceTests : IDisposable
     private readonly TestSettings _settings = new();
     private readonly List<ShelfService> _services = [];
 
-    private ShelfService NewService()
+    /// <param name="probeTimeout">Generous unless a test is about it, because a busy computer delays even a fake probe.</param>
+    private ShelfService NewService(int probeTimeout = 10_000)
     {
-        var service = new ShelfService(_shell, _settings, _temp.Database, NullLog.Instance, probeTimeout: TimeSpan.FromMilliseconds(100));
+        var service = new ShelfService(_shell, _settings, _temp.Database, NullLog.Instance, probeTimeout: TimeSpan.FromMilliseconds(probeTimeout));
         _services.Add(service);
         return service;
     }
@@ -121,7 +122,7 @@ public sealed class ShelfServiceTests : IDisposable
         var remote = Enumerable.Range(0, 20).Select(i => $@"\\nas\data\{i}").ToArray();
         _shell.Add([.. remote, @"C:\local"]);
         _shell.Network.Reset();
-        var shelf = NewService();
+        var shelf = NewService(probeTimeout: 100);
         var watch = Stopwatch.StartNew();
         Assert.Equal(21, await shelf.AddAsync([.. remote, @"C:\local"]));
         await shelf.RefreshStatusAsync();

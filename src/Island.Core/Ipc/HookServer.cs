@@ -90,12 +90,10 @@ public sealed class HookServer(
                     return;
                 }
                 message = body is null ? null : HookProtocol.Decode(body);
+                if (message is null)
+                    log.Info("agents", body is null ? "A hook left before its message was complete, or announced one that is too large" : "Ignored a malformed hook message");
             }
-            if (message is null)
-            {
-                log.Info("agents", "Ignored a malformed hook message");
-                return;
-            }
+            if (message is null) return;
             if (message.Kind != HookKind.Permission)
             {
                 // Tells the hook that its message has arrived.

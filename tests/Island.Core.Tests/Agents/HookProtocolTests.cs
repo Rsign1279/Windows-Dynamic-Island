@@ -107,16 +107,19 @@ internal sealed class TestPipe : IAsyncDisposable
         Assert.True(_server.Start());
     }
 
-    /// <summary>Owned by the current user, as the hook demands; an elevated process otherwise leaves it to the Administrators.</summary>
+    /// <summary>
+    /// Owned by the current user, as the hook demands; an elevated process otherwise leaves it to the Administrators.
+    /// Buffers as in the app: without one the hook has to wait until this process reads, and gives up when it is too busy.
+    /// </summary>
     public static NamedPipeServerStream Create(string name)
     {
         const int max = NamedPipeServerStream.MaxAllowedServerInstances;
-        if (!OperatingSystem.IsWindows()) return new(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        if (!OperatingSystem.IsWindows()) return new(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 64 * 1024, 1024);
         using var identity = WindowsIdentity.GetCurrent();
         var security = new PipeSecurity();
         security.SetOwner(identity.User!);
         security.AddAccessRule(new(identity.User!, PipeAccessRights.FullControl, AccessControlType.Allow));
-        return NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);
+        return NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 64 * 1024, 1024, security);
     }
 
     public async Task<NamedPipeClientStream> ConnectAsync()
