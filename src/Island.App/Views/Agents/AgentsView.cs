@@ -49,6 +49,7 @@ public sealed partial class AgentsView : IslandView
     public override void ApplySize(IslandSize size)
     {
         _size = size;
+        if (!_active) return; // Activate builds the content
         (_layout, _summary) = (null, null);
         Refresh();
     }

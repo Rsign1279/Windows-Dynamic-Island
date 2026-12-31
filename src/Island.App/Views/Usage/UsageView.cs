@@ -49,13 +49,13 @@ public sealed partial class UsageView : IslandView
     public override void ApplySize(IslandSize size)
     {
         _size = size;
-        Render();
+        if (_active) Render(); // otherwise Activate does
     }
 
     public override void Bind(Activity activity)
     {
         _warning = activity.Payload as UsageWarning;
-        Render();
+        if (_active) Render();
     }
 
     public override void Activate()
