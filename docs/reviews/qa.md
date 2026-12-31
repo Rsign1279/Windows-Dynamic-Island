@@ -1,0 +1,95 @@
+# Adversarial QA review
+
+Everything below ran on Linux (756 Core tests) or was only compiled. **Nothing was run on Windows by this review.** Statements
+about Windows behavior come from reading the code and from the evidence branches of runs 5845e45 and 76a343c.
+"Failed first" means that the regression test was seen failing before the fix.
+
+## What the Windows runs show
+
+| Failure | Cause |
+|---|---|
+| Escape did not close Home (ARM, 5845e45) | **Product, S0.** The Start menu was open. Windows refused `SetForegroundWindow`, `IslandShell.UpdateFocus` ignores the result, so Escape went to Start. As ISLAND was never activated, clicking elsewhere does not close the panel either. |
+| Island gone after Explorer restart (ARM, 5845e45) | **Not the product.** Windows' fullscreen privacy page was in front (screenshot, and `fullscreen=True` in the log); hiding was right. |
+| Relay did not exit in 60 s (both, 76a343c) | **Test.** The run was filtered, so the scenario that quits ISLAND was skipped. ISLAND showed the approval (last log line) and the relay waited for the user. |
+| "Agent activity beside music", "Agent list" (x64, 76a343c) | **Test.** Same filter: the player started just before, its session arrived after the agent, and at equal priority the newest is in front. |
+| Fullscreen window not detected (both, 76a343c) | **Unknown.** The window covered the screen and was in front, yet the log has no `fullscreen=` line. a2eb96b traces it. `WindowTests` checks `IsFullscreen` alone, which separates a wrong decision from a missing event. |
+| File drop ignored (both, 76a343c) | **Unknown.** Not a difference in rights: ISLAND runs at 0x3000 only if Explorer does too (`NormalUser.Start`). The recording shows no reaction to the drag at all. |
+
+## The list
+
+| Tried | Result | Defect: root cause and fix | Regression test |
+|---|---|---|---|
+| Rapid skips | Fixed | M1 medium: a failed metadata read blanked the title and was never repeated (0x80030070 in a CI log). Three retries, old title stays. | None; compiled only |
+| Missing or late artwork | Fixed | M2 medium: a track without a picture kept the previous one's. Late artwork was already dropped by track key. | `TrackCoordinatorTests`, failed first |
+| Session switch and loss, unsupported commands | Held | | Existing |
+| Media and agents at once | Held | | `Media_agents_and_approvals_at_once_leave_nothing_behind` |
+| Many agents | Fixed | A1 low: prompts of evicted sessions stayed forever. Now withdrawn. | `AgentServiceTests` |
+| Agent crash, outdated news | Fixed | A2 medium: "failed" or "question" notices stayed after the agent went on. | `Only_the_latest_news_about_an_agent_is_shown`, failed first |
+| Expired auth, 429, huge answers | Held | Limits come from the security review. | Existing |
+| Malformed answers | Fixed | U1 medium: answers that are not an object, null windows, and overflowing numbers threw. | `HttpProvidersTests`, `ClaudeUsageProviderTests`, failed first |
+| Stale usage, past resets, clock changes | Fixed | T1 **high**: with the clock set back, media, usage, agents and the app list froze, and the media worker could stop for good. Waits longer than possible now count as due. | In each service's tests, failed first; `MediaService` compiled only |
+| Many, huge, locked clipboard changes | Held | | New in `ClipboardMonitorTests`; not run |
+| Large, invalid, duplicate, deleted drops; network paths | Held | SH1 low: the first save could race the load. | `FileShellTests` (dead share, long path), not run; none for SH1 |
+| Monitor removal, DPI | By reading | C4 below | `WindowTests`, not run. DPI change and removal: not testable here |
+| Sleep and resume | By reading | C4 below | Not testable here or on a runner |
+| Explorer restart | By reading | Icon and position are restored | Existing E2E |
+| Fullscreen | **Open** | See above, and C3, F1, F2 | `WindowTests`, not run |
+| Focus conflicts | **Open** | S0, S3, S4 | E2E below |
+| Reduced motion, energy saver | Fixed | V1 low: the waveform ignored the change until reopened. | None; compiled only |
+| Extended idle | Partly | M3 low: one token source leaked per track. | Hours of idling: not tested |
+| Network loss | Fixed | U2 low: a connection lost while reading was reported as an error, not as offline. | `HttpProvidersTests` |
+| Settings corrupt, locked, read-only, newer | Fixed | D1 **high**: a file locked at start gave defaults, and the next change overwrote the user's settings. D2 **high**: a duplicate key stopped the app from starting. D3 low: a backup on every start. | `SettingsStoreTests`, failed first; `ReadOnlyDataTests`, not run |
+| Database corrupt, locked, read-only, newer | Held | | `A_locked_database_is_used_again_once_it_is_free`; `ReadOnlyDataTests`, not run |
+| Shutdown with work in flight, use after dispose | Held in Core | S10 below | Existing |
+| Two launches at once | Fixed | V2 low: the running instance could not take the keyboard. | `SingleInstanceTests`, not run |
+| `async void`, UI-thread work | Fixed | V3 medium: clipboard delete, pin and clear used SQLite on the UI thread. V4 medium: any activity update erased a half-typed key in Usage. | None; compiled only |
+
+`UsageModel.IsStale` (a contract file) now also calls a reading from the future stale.
+
+## Changes needed in files outside this review
+
+**High**
+- **S0** `IslandShell.UpdateFocus`: check `GetForegroundWindow() == _window.Hwnd` after `SetForegroundWindow`. If not, close the panel on
+  the next foreground change unless it is ours, a hold or a drag. Closing must not depend on having been active.
+- **C2** `Composition.Start`: an exception halfway is marked handled and leaves a process with no tray and no quit listener that still
+  holds the mutex. Call `instance.Listen` and create the tray first; on failure tear down and exit.
+- **F1** `FullscreenWatcher.OnEvent`: has no try/catch, and an exception in an unmanaged callback ends the process.
+
+**Medium**
+- **C3** `FullscreenWatcher` constructor evaluates before `Changed` has a subscriber, so an app already fullscreen at start is never reported.
+- **C4** Call `_fullscreen.Evaluate()` after every `Place()`; after resume also `SetTopmost` and refresh usage.
+- **C5, C6** Tell the user about hotkeys that `Apply` returns as taken, and about `SettingsStore.LastSaveFailed`.
+- **C8** `--reset` exits without restarting ISLAND when quitting or deleting fails. Retry briefly, then always restart.
+- **S1** `Render`: if `Activate` throws, the old view stays at the new size. In the catch, set `_view = null` and show nothing.
+- **S2** `_satellites.Clicked` opens Notification as an empty panel that never expires; use the mapping in `OpenShown`. That mapping
+  tests for `UsageSnapshot`, which notices never carry.
+- **S3** Call `SetVisible(true)` before `UpdateFocus`; a hidden window cannot take the keyboard.
+- **S4** `Hold.Dispose`: after the last hold, close the panel if another window is in front. Otherwise it stays open.
+- **S5** `OnDrop`: complete the deferral before `await handler(paths)`; Explorer waits for it while network paths are probed.
+- **F2** Clicking a window on another monitor counts as leaving fullscreen. Keep `_fullscreenWindow` while it still covers its monitor.
+
+**Low**
+- **C7** Say when dropped files were duplicates or the shelf is full. **C9** A second launch can close an open panel; it should open.
+- **S6** Reset hover when hiding; no exit event arrives and notices then never expire.
+- **S8** The shadow is painted twice per morph: 0.6 ms at 100 %, 2.5 ms at 200 % here. Cache it by size.
+- **S10** `ApplyHover` needs a `_disposed` check. **S12** Audio capture goes on while the PC is locked. **S13** High contrast is read once.
+- **F3** `IsFullscreen` lists all monitors on every move event; ask for the one. **H1** `Hotkeys._nextId` never restarts.
+- `HostWindowFinder.Focus` lists processes on the UI thread. No defects found in `AgentsView`, `ApprovalView`, `HookPipe` or `IntegrationInstaller`.
+
+## E2E scenarios to add
+
+1. Open Start, then Home by click: Escape closes it; so does a click elsewhere.
+2. Start ISLAND while a fullscreen window is already there.
+3. Hotkey while hidden behind a fullscreen window, then type.
+4. Pause in the hover card does not open the panel (S7: `Tapped` may also fire for buttons).
+5. Escape in Usage and in an empty shelf, which name no first focus (S11).
+6. Launch ISLAND a second time, then type into the search.
+7. Quit from the tray while an approval waits; the relay must return at once.
+8. Type a key in Usage while an agent event arrives.
+
+Make every scenario set up its own state (quit ISLAND, start the player and wait), so that filtered runs mean something.
+
+## Flaky tests
+
+Seen under heavy load only. `Warns_once_per_threshold_and_window`: fixed, a fake had 300 ms of real time. Not fixed, cause not
+proven: `Does_not_allocate_per_frame`, `Deterministic_and_fast` (a 50 ms time limit per run), `Persists_only_when_enabled`, once each.
