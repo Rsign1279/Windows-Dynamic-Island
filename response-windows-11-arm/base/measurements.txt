@@ -1,0 +1,15 @@
+startup_ms=919
+perf_control_changes_by_mouse_alone=0
+startup_ms=442
+perf_uithread_home_expanded_mean_ms=16.16
+perf_uithread_home_expanded_p95_median_ms=16.23
+perf_uithread_home_expanded_max_ms=31.65
+perf_uithread_dormant_dormant_mean_ms=16.69
+perf_uithread_dormant_dormant_p95_median_ms=29.4
+perf_uithread_dormant_dormant_max_ms=48.56
+perf_uithread_clipboard_expanded_mean_ms=16.19
+perf_uithread_clipboard_expanded_p95_median_ms=16.19
+perf_uithread_clipboard_expanded_max_ms=32.53
+perf_uithread_launcher_expanded_mean_ms=16.45
+perf_uithread_launcher_expanded_p95_median_ms=20.43
+perf_uithread_launcher_expanded_max_ms=32.63

@@ -1,0 +1,6 @@
+2026-12-30 20:00:29.045 INFO  app: visible after 716 ms
+2026-12-30 20:00:29.148 INFO  app: ready after 827 ms
+2026-12-30 20:00:32.129 ERROR media: Reading track details failed [COMException 0x800706BA]
+   at Island.Windows.Media.MediaService.ReadProperties()
+2026-12-30 20:01:04.447 INFO  app: visible after 394 ms
+2026-12-30 20:01:04.538 INFO  app: ready after 493 ms

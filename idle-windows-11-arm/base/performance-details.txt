@@ -1,0 +1,10 @@
+dormant: switches by thread over 30 s: 3752=12, 8292=7, 6120=3
+home_open: switches by thread over 20 s: 3752=8, .NET TP Gate=5, 4012=4, 7328=3, .NET Finalizer=2, .NET TP Worker=2, .NET TP Worker=2, 7312=1
+home at rest: 5 updates of 450,7 124x13, island 450,7 124x13
+home at rest: 3 updates of 449,7 126x14, island 450,7 124x13
+home at rest: 2 updates of 132,0 760x620, island 450,7 124x13
+home at rest: 2 updates of 284,0 456x164, island 450,7 124x13
+home at rest: 1 updates of 414,7 196x44, island 450,7 124x13
+music_playing: switches by thread over 30 s: DWM Compositor Thread=5246, 8440=4243, 3752=200, 1232=63, DWM Master Input Thread=13, .NET TP Gate=9, .NET Finalizer=8, 404=3
+music_playing_open: switches by thread over 20 s: DWM Compositor Thread=3546, 8440=2813, 3752=449, 1232=56, Composition Token Thread=43, 6856=37, 10796=27, 7328=26
+music_paused: switches by thread over 30 s: 3752=4, 1232=4, .NET Finalizer=4, 7312=2, 6120=1

@@ -1,0 +1,64 @@
+# ServerGC=False
+# ConcurrentGC=True
+# RetainVM=False
+# NoAffinitize=False
+# GCCpuGroup=False
+# GCLargePages=False
+# LOHThreshold=85000
+# HeapCount=1
+# MaxHeapCount=0
+# GCHeapAffinitizeMask=0
+# GCHeapAffinitizeRanges=
+# GCHighMemPercent=90
+# GCGen0MaxBudget=6291456
+# GCHeapHardLimit=0
+# GCHeapHardLimitPercent=0
+# GCRegionRange=34338775040
+# GCRegionSize=0
+# UOHWaitBGCSizeIncPercent=200
+# GCHeapHardLimitSOH=0
+# GCHeapHardLimitLOH=0
+# GCHeapHardLimitPOH=0
+# GCHeapHardLimitSOHPercent=0
+# GCHeapHardLimitLOHPercent=0
+# GCHeapHardLimitPOHPercent=0
+# GCConserveMem=0
+# GCName=
+# GCPath=
+# GCDynamicAdaptationMode=1
+# GCDTargetTCP=0
+# GCDGen0GrowthPercent=0
+# GCDGen0GrowthMinFactor=0
+# GCDGen0GrowthMaxFactor=0
+386 0 0 0 committed=0.0 live=0.0 pause_total_ms=0.0 allocated=0
+387 0 0 0 committed=0.0 live=0.0 pause_total_ms=0.0 allocated=1
+441 1 0 0 committed=3.0 live=2.8 pause_total_ms=2.8 allocated=1
+442 1 0 0 committed=3.0 live=2.8 pause_total_ms=2.8 allocated=2
+444 1 0 0 committed=3.0 live=2.8 pause_total_ms=2.8 allocated=3
+445 2 1 1 committed=3.7 live=1.5 pause_total_ms=7.4 allocated=3
+448 3 2 2 committed=3.9 live=1.1 pause_total_ms=10.5 allocated=3
+451 3 2 2 committed=3.9 live=1.1 pause_total_ms=10.5 allocated=4
+455 3 2 2 committed=3.9 live=1.1 pause_total_ms=10.5 allocated=5
+460 5 3 3 committed=4.9 live=3.6 pause_total_ms=18.1 allocated=5
+461 5 3 3 committed=4.9 live=3.6 pause_total_ms=18.1 allocated=6
+465 5 3 3 committed=4.9 live=3.6 pause_total_ms=18.1 allocated=7
+467 6 4 4 committed=5.1 live=4.2 pause_total_ms=28.4 allocated=7
+468 7 5 5 committed=5.1 live=1.9 pause_total_ms=34.6 allocated=7
+469 7 5 5 committed=5.1 live=1.9 pause_total_ms=34.6 allocated=8
+473 8 5 5 committed=5.2 live=5.0 pause_total_ms=38.0 allocated=9
+475 8 5 5 committed=5.2 live=5.0 pause_total_ms=38.0 allocated=10
+546 9 6 6 committed=5.6 live=4.2 pause_total_ms=46.8 allocated=10
+549 9 6 6 committed=5.6 live=4.2 pause_total_ms=46.8 allocated=11
+553 9 6 6 committed=5.6 live=4.2 pause_total_ms=46.8 allocated=12
+554 10 7 7 committed=5.6 live=4.6 pause_total_ms=55.6 allocated=12
+556 10 7 7 committed=5.6 live=4.6 pause_total_ms=55.6 allocated=13
+558 11 8 8 committed=5.6 live=2.6 pause_total_ms=64.2 allocated=13
+559 11 8 8 committed=5.6 live=2.6 pause_total_ms=64.2 allocated=14
+562 11 8 8 committed=5.6 live=2.6 pause_total_ms=64.2 allocated=15
+564 12 9 9 committed=5.6 live=2.8 pause_total_ms=75.6 allocated=15
+565 12 9 9 committed=5.6 live=2.8 pause_total_ms=75.6 allocated=16
+568 12 9 9 committed=5.6 live=2.8 pause_total_ms=75.6 allocated=17
+570 13 10 10 committed=5.6 live=2.8 pause_total_ms=85.9 allocated=17
+572 13 10 10 committed=5.6 live=2.8 pause_total_ms=85.9 allocated=18
+575 14 11 11 committed=5.6 live=2.7 pause_total_ms=95.7 allocated=19
+594 14 11 11 committed=5.6 live=2.7 pause_total_ms=95.7 allocated=20

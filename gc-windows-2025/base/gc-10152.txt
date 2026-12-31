@@ -1,0 +1,34 @@
+# ServerGC=False
+# ConcurrentGC=True
+# RetainVM=False
+# NoAffinitize=False
+# GCCpuGroup=False
+# GCLargePages=False
+# LOHThreshold=85000
+# HeapCount=1
+# MaxHeapCount=0
+# GCHeapAffinitizeMask=0
+# GCHeapAffinitizeRanges=
+# GCHighMemPercent=90
+# GCGen0MaxBudget=16777216
+# GCHeapHardLimit=0
+# GCHeapHardLimitPercent=0
+# GCRegionRange=34348720128
+# GCRegionSize=0
+# UOHWaitBGCSizeIncPercent=200
+# GCHeapHardLimitSOH=0
+# GCHeapHardLimitLOH=0
+# GCHeapHardLimitPOH=0
+# GCHeapHardLimitSOHPercent=0
+# GCHeapHardLimitLOHPercent=0
+# GCHeapHardLimitPOHPercent=0
+# GCConserveMem=0
+# GCName=
+# GCPath=
+# GCDynamicAdaptationMode=1
+# GCDTargetTCP=0
+# GCDGen0GrowthPercent=0
+# GCDGen0GrowthMinFactor=0
+# GCDGen0GrowthMaxFactor=0
+263 0 0 0 committed=0.0 live=0.0 pause_total_ms=0.0 allocated=0
+264 0 0 0 committed=0.0 live=0.0 pause_total_ms=0.0 allocated=1

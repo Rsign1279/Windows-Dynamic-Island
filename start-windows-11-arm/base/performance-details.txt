@@ -1,0 +1,9 @@
+start cold: window visible 1138 ms, first change on screen 1154 ms
+start cold: window visible 805 ms, first change on screen 822 ms
+start cold: window visible 712 ms, first change on screen 729 ms
+start warm: window visible 269 ms, first change on screen 270 ms
+start warm: window visible 268 ms, first change on screen 285 ms
+start warm: window visible 267 ms, first change on screen 284 ms
+start warm: window visible 284 ms, first change on screen 285 ms
+start warm: window visible 327 ms, first change on screen 298 ms
+start warm: window visible 268 ms, first change on screen 285 ms
