@@ -78,7 +78,7 @@ only its own entries when you disconnect. Details: [INTEGRATIONS.md](INTEGRATION
 - Music was tested with Microsoft Edge and our own test player. Spotify and other players use the same Windows interface but were not tried.
 - Gemini CLI requests can be seen but not answered in ISLAND. Cursor is not supported, because it offers no documented way.
 - Secret detection in the clipboard is a heuristic and will miss some.
-- It takes about 115 to 125 MB of memory at rest and about 190 to 220 MB once its panels were used, which misses our goal of 150 MB. The first
+- It takes up to about 125 MB of memory at rest and up to about 220 MB once its panels were used, which misses our goal of 150 MB. The first
   start after a restart of the PC can take several seconds. [PERFORMANCE.md](PERFORMANCE.md) has all numbers, met and missed.
 
 ## Build and contribute

@@ -6,30 +6,32 @@ What ISLAND costs, measured on Windows, with the targets it misses. Every number
 
 | Target | Measured (x64 / ARM64) | Result |
 |---|---|---|
-| Idle CPU below 1 % | 0 % / 0.01 % of the PC at rest | **Met** |
-| Idle memory below 150 MB working set | 114 / 126 MB before any panel was opened | **Met** |
-| The same after use | 193 / 218 MB one minute after every panel was used once | **Missed** |
-| Warm response below 50 ms | Shortcuts: median 22 to 28 ms, slowest 34 ms (x64) | **Met** |
-| | Click on the island: median 43 ms, 1 of 8 above 50 ms (x64) | **Missed** now and then |
-| | Pointing at the island: median 112 ms | **Missed on purpose**: it waits 90 ms, so that passing over it does nothing |
-| Cold start below 2 s | 1.2, 1.9 and 4.1 s / 0.7, 0.8 and 1.1 s | **Missed** on x64, see below |
-| Frame time below 16.67 ms at 60 Hz | Median 15.8 ms, but for Home and the launcher one frame in twenty takes 31 ms or longer (x64) | **Missed**, without a graphics card |
+| Idle CPU below 1 % | 0 % / 0 % of the PC at rest | **Met** |
+| Idle memory below 150 MB working set | 115 / 91 to 122 MB before any panel was opened | **Met** |
+| The same after use | 190 / 144 MB one minute after every panel was used once; 218 MB on ARM64 in an earlier run | **Missed** |
+| Warm response below 50 ms | Shortcuts: median 18 to 34 ms, slowest 34 ms | **Met** |
+| | Click on the island: median 49 / 49 ms, slowest 49 ms | **Just met**; 1 of 8 took 53 ms in an earlier run |
+| | Click on Settings: median 60 / 65 ms, slowest 66 ms | **Missed** |
+| | Pointing at the island: median 112 / 113 ms | **Missed on purpose**: it waits 90 ms, so that passing over it does nothing |
+| Cold start below 2 s | 0.9 to 1.0 s / 0.9 to 1.1 s, three starts each | **Met here, not reliably**: up to 4.1 s on x64 in an earlier run, see below |
+| Frame time below 16.67 ms at 60 Hz | Median 15.9 / 16.0 ms, but at least one frame in twenty takes 31 ms or longer | **Missed**, without a graphics card |
 | Frame time below 8.33 ms at 120 Hz | | **Not measured**: no such screen |
 
 ## What was measured
 
-- **Run:** [52897604814](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52897604814), 2026-12-31, the builds called `base`. That is
-  commit `5496ae3` without `46690e0` and `8781687`, two changes that were tried and rejected, see below. The measured commit `5f037f2` adds
-  only the workflow and a helper that counts garbage collections in a session of its own. The raw files are kept in the branch
-  [`ci-evidence/performance`](https://github.com/Rsign1279/Windows-Dynamic-Island/tree/ci-evidence/performance).
-- **Since then** the handling of focus and small parts of the settings and usage panels changed. That was not measured again.
+- **Run:** [52909128730](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52909128730), 2026-12-31, commit `198c4df`; `4e4b995` adds only the place where the results are stored. The raw
+  files are kept in the branch [`ci-evidence/performance`](https://github.com/Rsign1279/Windows-Dynamic-Island/tree/ci-evidence/performance), folder `198c4df`.
+- **Since then** ISLAND also notices when Windows' animation setting changes. That was not measured again.
+- **Earlier numbers were partly wrong.** Animations are off on the x64 machine, and ISLAND follows that. So the frame times and the cost of music on x64 that stood
+  here before came from an island that did not move. The tests now turn animations on. "An earlier run" below is
+  [52897604814](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52897604814), and is quoted only where motion does not matter.
 - **Machines:** GitHub's hosted runners, virtual, with 4 logical processors, 16 GB, a 1024x768 screen at 64 Hz on "Microsoft Hyper-V Video", and
-  **no graphics card**: Windows draws with the processor. The processor differs from job to job.
+  **no graphics card**: Windows draws with the processor.
 
 | | x64 | ARM64 |
 |---|---|---|
 | Windows | Server 2025 Datacenter, 10.0.26100 | 11 Enterprise, 10.0.26200 |
-| Processor | AMD EPYC 7763; start: EPYC 9V74 | Cobalt 100; memory: Cobalt 200 |
+| Processor | AMD EPYC 7763 | Cobalt 100 |
 
 Every scenario starts the published app with empty data and normal user rights, and drives it with real mouse and keyboard input. It fails if the
 app logged an unhandled error. The memory scenario also fails if the app stops drawing. The code is in
@@ -41,19 +43,22 @@ One session per column, in MB.
 
 | | x64 working set | x64 private bytes | ARM64 working set | ARM64 private bytes |
 |---|---|---|---|---|
-| 5 s after the start | 115 | 30 | 126 | 31 |
-| 45 s later, at rest | 114 | 30 | 126 | 31 |
-| After every panel, all settings pages and music | 206 | 92 | 223 | 89 |
-| One minute later | 193 | 91 | 218 | 85 |
-| After opening 60 panels quickly | 177 | 96 | 231 | 96 |
+| 5 s after the start | 115 | 31 | 122 | 31 |
+| 45 s later, at rest | 115 | 30 | 91 | 31 |
+| After every panel, all settings pages and music | 208 | 94 | 201 | 88 |
+| One minute later | 190 | 88 | 144 | 83 |
+| After opening 60 panels quickly | 175 | 95 | 148 | 94 |
 
-At rest the app has 25 (x64) or 26 (ARM64) threads and about 860 handles; one minute after every panel 27 or 28 threads and about 1200 to 1270 handles.
+Private bytes are the steadier number. Windows takes pages from the working set whenever it likes, so that differs between runs: the ARM64 values were 126, 126, 223, 218
+and 231 MB in the earlier run.
+
+At rest the app has 24 or 25 threads and about 860 handles; one minute after every panel 27 threads and about 1210 to 1270 handles.
 
 **What it consists of**, after every panel, x64:
 
 | | MB |
 |---|---|
-| Program files such as WinUI, .NET and Windows itself, shared with other programs | 101 |
+| Program files such as WinUI, .NET and Windows itself, shared with other programs | 102 |
 | Other shared memory | 34 |
 | Private memory outside the .NET heap | 59 |
 | .NET heap | 7 |
@@ -71,14 +76,14 @@ Share of the whole PC (4 logical processors). At rest over 30 s, music playing a
 
 | | x64 | ARM64 | Thread switches per second, x64 / ARM64 |
 |---|---|---|---|
-| Nothing to show | 0 % | 0.01 % | 0.03 / 0.7 |
-| Home open | 0 % | 0 % | 1.2 / 1.4 |
-| Music paused | 0 % | 0 % | 0.2 / 0.5 |
-| Music playing, small | 0.12 % | **1.56 %** | 62 / 326 |
-| Player open | **1.11 %** | **1.87 %** | 352 / 353 |
+| Nothing to show | 0 % | 0 % | 0.03 / 0.2 |
+| Home open | 0 % | 0 % | 0.7 / 0.5 |
+| Music paused | 0 % | 0 % | 0.2 / 0.6 |
+| Music playing, small | **1.0 %** | **1.2 %** | 332 / 284 |
+| Player open | **1.25 %** | **1.1 %** | 357 / 299 |
 
-Windows' own compositor (`dwm.exe`) works for the animation as well and is not in the table: 0 / 1.1 % of the PC more with the small animation, and
-0.8 / 1.4 % with the open player.
+Windows' own compositor (`dwm.exe`) works for the animation as well and is not in the table: 0.7 / 1.2 % of the PC with the small animation, and
+0.9 / 0.8 % with the open player.
 
 At rest ISLAND does practically nothing. While music plays its animation keeps running, and here the processor has to draw it. What it costs with a
 graphics card is unknown.
@@ -90,27 +95,24 @@ single values are that coarse. "Again" is 8 samples from 2 sessions, "first" is 
 
 | ms | x64 first | x64 again: median, slowest | ARM64 first | ARM64 again: median, slowest |
 |---|---|---|---|---|
-| Shortcut, Home | 21, 27 | 27, 34 | 18, 18 | 18, 33 |
-| Shortcut, clipboard | 37, 48 | 22, 33 | 65, 66 | 34, 34 |
-| Shortcut, launcher | 21, 34 | 28, 34 | 33, 34 | 18, 34 |
-| Click on the island | 49, 75 | 43, 53 | 50, 65 | 33, 50 |
-| Pointing at the island | 144, 154 | 112, 128 | 129, 129 | 113, 113 |
-
-- The ARM64 values are from the build **with** the two rejected changes. In the session of the other build, Escape did not close a panel twice, and the scenario
-  stopped. It kept drawing; the cause was not known when this was written.
-- Opening the settings is missing: the test's own pauses were in the number. The scenario is corrected but has not run since.
+| Shortcut, Home | 27, 33 | 20, 33 | 17, 33 | 18, 33 |
+| Shortcut, clipboard | 49, 50 | 34, 34 | 66, 66 | 33, 34 |
+| Shortcut, launcher | 44, 44 | 28, 34 | 33, 34 | 18, 33 |
+| Click on the island | 49, 81 | 49, 49 | 49, 65 | 49, 49 |
+| Click on Settings in Home | 43, 66 | 60, 66 | 49, 66 | 65, 66 |
+| Pointing at the island | 122, 128 | 112, 138 | 113, 128 | 113, 113 |
 
 ## Frames
 
-Time between presented changes while a panel opens by shortcut, 8 times each (x64):
+Time between presented changes in all transitions of the response scenario: opening and closing panels by shortcut and mouse, and pointing at the island.
 
 | | Intervals | Median | 95 % are below | Longest |
 |---|---|---|---|---|
-| Home | 149 | 15.8 ms | 31.1 ms | 62.5 ms |
-| Clipboard | 162 | 15.8 ms | 16.5 ms | 31.7 ms |
-| Launcher | 155 | 15.8 ms | 31.2 ms | 46.8 ms |
+| x64 | 3216 | 15.9 ms | 31.6 ms | 64.1 ms |
+| ARM64 | 3141 | 16.0 ms | 31.8 ms | 78.0 ms |
 
-One refresh is 15.6 ms. Most frames arrive on time, some take two refreshes, a few up to four. Whether a PC with a graphics card does better was not tested.
+One refresh is 15.6 ms. Most frames arrive on time, more than one in twenty takes two refreshes, a few up to five. No kind of transition is clearly better than
+the others: 95 % are below 30 to 47 ms everywhere. Whether a PC with a graphics card does better was not tested.
 
 ## Start
 
@@ -118,12 +120,12 @@ From starting the process to the visible window.
 
 | | x64 | ARM64 |
 |---|---|---|
-| Warm, 6 starts: median, slowest | 253, 474 ms | 269, 327 ms |
-| Cold, 3 starts | 1171, 1941, 4079 ms | 712, 805, 1138 ms |
+| Warm, 6 starts: median, slowest | 269, 285 ms | 286, 346 ms |
+| Cold, 3 starts | 886, 989, 1015 ms | 854, 914, 1054 ms |
 
-"Cold" means that Windows' file cache was emptied first. It is not a restart of the PC. The values scatter widely: on the same x64
-machine, minutes later, the build with the rejected changes took 0.9, 16.4 and 33.9 s, while an older build (`804a300`) took 0.7 to 1.5 s in six starts in
-[another run](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52893485398). Whether that is the build or the machine's disk is not known. Treat the cold start on x64 as **not under control**, not as "about 2 s".
+"Cold" means that Windows' file cache was emptied first. It is not a restart of the PC. On x64 the cold start is **not reliably below 2 s**: the
+[earlier run](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52897604814) took 1.2, 1.9 and 4.1 s, and a build with two small changes that were later dropped took up to 33.9 s on the same machine, minutes later. Whether
+that was the machine's disk is not known.
 
 ## Hooks of coding agents
 
@@ -138,7 +140,7 @@ What a hook adds to each step of a coding agent, including the start of `island-
 
 ## Tried and rejected
 
-Both were compared in the run above against the same source without them.
+Both were compared in the [earlier run](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52897604814) against the same source without them.
 
 - **A limit of 4 MB on garbage before .NET collects** (`46690e0`): no effect. The app allocates only about 16 to 20 MB in the 4.5 minutes of the memory
   scenario. The runtime's own limit was 16 MB on x64 and 6 MB on ARM64.
