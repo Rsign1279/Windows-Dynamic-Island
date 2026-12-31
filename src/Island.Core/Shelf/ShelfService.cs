@@ -34,7 +34,8 @@ public sealed class ShelfService : IShelfService, IDisposable
         _clock = clock ?? TimeProvider.System;
         _timeout = probeTimeout ?? TimeSpan.FromSeconds(2);
         // First in the save queue: opening the database can take a moment, and later saves must not overtake the load.
-        if (settings.Current.ShelfPersistent) _save = Task.Run(Restore);
+        // Under the lock, or the save that Restore queues could be forgotten again by this assignment.
+        lock (_gate) if (settings.Current.ShelfPersistent) _save = Task.Run(Restore);
         settings.Changed += OnSettingsChanged;
     }
 
