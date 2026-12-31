@@ -37,8 +37,9 @@ attention, and gets out of the way again. Nothing is sent anywhere unless you ad
 </tr>
 </table>
 
-All pictures are screen captures of the real app on Windows, made by the [end-to-end tests](tests/Island.E2E). The music comes from a
-test player that publishes a real Windows media session; the agent and usage data are test messages sent through the real hook.
+All pictures are screen captures of the real app on Windows, made by the [end-to-end tests](tests/Island.E2E). The music comes from
+Microsoft Edge and from a test player that publishes a real Windows media session; the agent and usage data are test messages sent through
+the real hook.
 
 ## Install
 
