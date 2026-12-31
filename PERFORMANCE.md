@@ -20,7 +20,8 @@ What ISLAND costs, measured on Windows, with the targets it misses. Every number
 
 - **Run:** [52897604814](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52897604814), 2026-12-31, the builds called `base`. That is
   commit `5496ae3` without `46690e0` and `8781687`, two changes that were tried and rejected, see below. The measured commit `5f037f2` adds
-  only the workflow and a helper that counts garbage collections in a session of its own.
+  only the workflow and a helper that counts garbage collections in a session of its own. The raw files are kept in the branch
+  [`ci-evidence/performance`](https://github.com/Rsign1279/Windows-Dynamic-Island/tree/ci-evidence/performance).
 - **Since then** the handling of focus and small parts of the settings and usage panels changed. That was not measured again.
 - **Machines:** GitHub's hosted runners, virtual, with 4 logical processors, 16 GB, a 1024x768 screen at 64 Hz on "Microsoft Hyper-V Video", and
   **no graphics card**: Windows draws with the processor. The processor differs from job to job.
@@ -75,6 +76,9 @@ Share of the whole PC (4 logical processors). At rest over 30 s, music playing a
 | Music paused | 0 % | 0 % | 0.2 / 0.5 |
 | Music playing, small | 0.12 % | **1.56 %** | 62 / 326 |
 | Player open | **1.11 %** | **1.87 %** | 352 / 353 |
+
+Windows' own compositor (`dwm.exe`) works for the animation as well and is not in the table: 0 / 1.1 % of the PC more with the small animation, and
+0.8 / 1.4 % with the open player.
 
 At rest ISLAND does practically nothing. While music plays its animation keeps running, and here the processor has to draw it. What it costs with a
 graphics card is unknown.
