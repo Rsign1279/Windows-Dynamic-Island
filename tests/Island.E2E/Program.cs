@@ -322,6 +322,8 @@ Scenario("The relay lets agents continue when Island is closed", () =>
     Check(r is { Exit: 0, Output: "" } && r.Took.TotalSeconds < 2, $"exit {r.Exit}, output '{r.Output}', {r.Took.TotalMilliseconds:0} ms");
 });
 
+Performance.Run(h, Scenario);
+
 return h.AllPassed ? 0 : 1;
 
 void OpenFromHome(string name)
