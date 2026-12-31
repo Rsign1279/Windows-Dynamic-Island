@@ -165,6 +165,9 @@ internal sealed unsafe class OverlayWindow
             target.SystemBackdrop = s_compositor.CreateColorBrush(global::Windows.UI.Color.FromArgb(0, 0, 0, 0));
         }
 
+        /// <summary>The base class throws here when the theme or contrast changes, as it knows no configuration for a plain brush.</summary>
+        protected override void OnDefaultSystemBackdropConfigurationChanged(ICompositionSupportsSystemBackdrop target, XamlRoot root) { }
+
         protected override void OnTargetDisconnected(ICompositionSupportsSystemBackdrop target)
         {
             base.OnTargetDisconnected(target);

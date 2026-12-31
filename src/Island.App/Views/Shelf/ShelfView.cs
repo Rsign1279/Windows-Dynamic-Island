@@ -20,12 +20,13 @@ namespace Island.App.Views.Shelf;
 public sealed partial class ShelfView : IslandView, IDropTarget
 {
     private const string Hint = "Files stay where they are";
-    private const double TileWidth = 114, TileHeight = 84, HeaderHeight = 28;
+    private const double TileWidth = 114, TileHeight = 84, HeaderHeight = 28, RingRoom = 4;
     private const int Columns = 3, MaxRows = 3;
 
     private readonly AppServices _services;
     private readonly Grid _expanded = new() { RowSpacing = Tokens.S2 }, _summary = new() { ColumnSpacing = Tokens.S3 };
-    private readonly GridView _tiles = new() { Padding = new Thickness(0), Margin = new Thickness(0, 0, -Tokens.S2, 0) };
+    // The padding leaves room for the focus ring, which is drawn around a tile and would be cut off at the edge of the list.
+    private readonly GridView _tiles = new() { Padding = new Thickness(RingRoom, RingRoom, 0, RingRoom), Margin = new Thickness(-RingRoom, -RingRoom, -Tokens.S2, -RingRoom) };
     private readonly TextBlock _count = Ui.Text(null, Tokens.TextBody, Tokens.TextSecondary);
     private readonly TextBlock _empty = Ui.Text("Drop files on the island to keep them here.", Tokens.TextBody, Tokens.TextTertiary);
     private readonly TextBlock _summaryTitle = Ui.Text(null, weight: Tokens.Semibold), _summaryDetail = Ui.Text(null, Tokens.TextCaption, Tokens.TextSecondary);
@@ -177,6 +178,9 @@ public sealed partial class ShelfView : IslandView, IDropTarget
             root.Children.Add(tile);
             e.ItemContainer.Padding = new Thickness(0);
             e.ItemContainer.Margin = new Thickness(0, 0, Tokens.S2, Tokens.S2);
+            (e.ItemContainer.Width, e.ItemContainer.Height, e.ItemContainer.MinHeight) = (TileWidth, TileHeight, 0);
+            (e.ItemContainer.HorizontalAlignment, e.ItemContainer.VerticalAlignment) = (HorizontalAlignment.Left, VerticalAlignment.Top);
+            (e.ItemContainer.HorizontalContentAlignment, e.ItemContainer.VerticalContentAlignment) = (HorizontalAlignment.Left, VerticalAlignment.Top);
         }
         e.Handled = true;
         if (e.InRecycleQueue || e.Item is not ShelfItem item)

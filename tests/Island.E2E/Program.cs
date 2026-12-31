@@ -362,6 +362,11 @@ Scenario("Files dragged from File Explorer stay on the shelf", () =>
     h.Settle(); Thread.Sleep(500); h.Shot("70-shelf");
     File.WriteAllLines(Path.Combine(h.OutDir, "70-shelf.txt"), Texts(h.Island));
     Check(File.Exists(file), "the original file is gone");
+    var header = ByName(h.Island, "Remove all from shelf")!.Current.BoundingRectangle;
+    var tile = ByName(h.Island, "Report.pdf, file")!.Current.BoundingRectangle;
+    var footer = ByName(h.Island, "Files stay where they are")!.Current.BoundingRectangle;
+    Check(Math.Abs(tile.Height - 84) < 1 && tile.Top - header.Bottom is >= 0 and < 6 && footer.Top > tile.Bottom,
+        $"the tile is out of place: header {header}, tile {tile}, footer {footer}");
     CloseWindow(explorer);
     Press(0x1B); Away();
 });
@@ -479,6 +484,13 @@ Scenario("The relay lets agents continue when Island is closed", () =>
     var r = h.Hook("claude", Json("PermissionRequest", bash));
     h.Measure("hook_closed_ms", r.Took.TotalMilliseconds);
     Check(r is { Exit: 0, Output: "" } && r.Took.TotalSeconds < 2, $"exit {r.Exit}, output '{r.Output}', {r.Took.TotalMilliseconds:0} ms");
+});
+
+Scenario("No unhandled error in the whole run", () =>
+{
+    if (h.IsRunning) h.Quit();
+    var errors = Path.Combine(h.DataDir, "logs", "errors.log");
+    Check(!File.Exists(errors), File.Exists(errors) ? File.ReadLines(errors).First() : "");
 });
 
 return h.AllPassed ? 0 : 1;

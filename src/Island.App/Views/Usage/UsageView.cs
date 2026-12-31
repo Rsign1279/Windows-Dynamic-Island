@@ -199,6 +199,9 @@ public sealed partial class UsageView : IslandView
             Content = content.Panel,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollMode = ScrollMode.Disabled,
+            // Rows light up a little beyond their text, which the scroll area would otherwise cut off.
+            Margin = new Thickness(-Tokens.S2, 0, -Tokens.S2, 0),
+            Padding = new Thickness(Tokens.S2, 0, Tokens.S2, 0),
         }.At(row: 1));
         Children.Add(root);
 
@@ -212,7 +215,8 @@ public sealed partial class UsageView : IslandView
     {
         var header = Columns(GridLength.Auto, Star(), GridLength.Auto, GridLength.Auto);
         header.ColumnSpacing = Tokens.S2;
-        if (back is not null) header.Children.Add(Focusable(Ui.IconButton(Back, "Back to all providers", back, 12, 28), "back"));
+        if (back is null) header.Margin = new Thickness(-Tokens.S2, 0, 0, 0); // the empty first column still has its spacing
+        else header.Children.Add(Focusable(Ui.IconButton(Back, "Back to all providers", back, 12, 28), "back"));
         var text = Ui.Text(title, Tokens.TextTitle, weight: Tokens.Semibold).At(column: 1);
         AutomationProperties.SetHeadingLevel(text, AutomationHeadingLevel.Level1);
         header.Children.Add(text);
