@@ -1,0 +1,12 @@
+Text:Nothing active
+Button:Settings
+Button:Agents
+Text:Agents
+Button:Usage
+Text:Usage
+Button:Files
+Text:Files
+Button:Clipboard
+Text:Clipboard
+Button:Apps
+Text:Apps

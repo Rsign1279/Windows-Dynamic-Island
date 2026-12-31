@@ -1,0 +1,11 @@
+Group:Played by Edge, A real browser, Default
+Text:Played by Edge
+Text:A real browser
+Group:Playing (offscreen)
+Slider:Position
+Text:0:03
+Text:1:00
+Button:Previous track
+Button:Pause
+Button:Next track
+Button:Home

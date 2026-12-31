@@ -1,0 +1,12 @@
+Text:Agents
+Text:island-windows
+Button:Fix the failing build. Claude Code · Editing README.md. 
+Text:Fix the failing build
+Text:Claude Code · Editing README.md
+Text:22s
+Button:Claude Code. Running tests: dotnet test. 
+Text:Claude Code
+Text:Running tests: dotnet test
+Text:0s
+Button:Now playing
+Button:Home

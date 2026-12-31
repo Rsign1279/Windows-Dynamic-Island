@@ -1,0 +1,11 @@
+Group:Test Track 1, Test Artist 1 · Generated for testing, TestMediaPlayer
+Text:Test Track 1
+Text:Test Artist 1 · Generated for testing
+Group:Playing (offscreen)
+Slider:Position
+Text:0:06
+Text:3:00
+Button:Previous track
+Button:Pause
+Button:Next track
+Button:Home
