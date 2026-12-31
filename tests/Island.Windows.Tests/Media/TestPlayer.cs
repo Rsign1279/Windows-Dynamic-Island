@@ -13,7 +13,7 @@ internal sealed class TestPlayer : IDisposable
     public TestPlayer(string arguments = "")
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Island.TestMediaPlayer.exe");
-        _process = Process.Start(new ProcessStartInfo(path, arguments + " --exit-after 120")
+        _process = Process.Start(new ProcessStartInfo(path, arguments + " --exit-after 2000")
         {
             RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, UseShellExecute = false, CreateNoWindow = true,
         })!;

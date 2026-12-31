@@ -120,6 +120,50 @@ public sealed class MediaServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Probe_lost_pictures()
+    {
+        var folder = Environment.GetEnvironmentVariable("ISLAND_MEDIA_LOGS")!;
+        var output = Path.Combine(folder, "lost.txt");
+        var kept = await global::Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+        async Task<string> Look(string how, global::Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager manager)
+        {
+            try
+            {
+                var session = manager.GetSessions().First(s => s.SourceAppUserModelId == TestPlayer.AppId);
+                var p = await session.TryGetMediaPropertiesAsync();
+                if (p?.Thumbnail is not { } picture) return $"{how}: '{p?.Title}' no picture";
+                using var stream = await picture.OpenReadAsync();
+                return $"{how}: '{p.Title}' picture of {stream.Size}";
+            }
+            catch (Exception e) { return $"{how}: {e.GetType().Name} {e.HResult:X}"; }
+        }
+        using var player = new TestPlayer("--tracks 12 --exit-after 100000");
+        await Until(player, c => c is { Title: "Test Track 1" });
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        int bursts = 0, lost = 0, track = 1;
+        while (watch.Elapsed.TotalMinutes < 15)
+        {
+            _log.Lines.Clear();
+            bursts++;
+            player.Send("rapid");
+            track = (track - 1 + 11) % 12 + 1;
+            var title = $"Test Track {track}";
+            await Until(player, c => c?.Title == title);
+            var since = System.Diagnostics.Stopwatch.StartNew();
+            while (_media.Current is not { Artwork: not null } && since.Elapsed.TotalSeconds < 4) await Task.Delay(50);
+            await Task.Delay(300);
+            if (_media.Current is { Artwork: not null } now && now.Title == title) continue;
+            lost++;
+            File.AppendAllLines(output, [$"burst {bursts}, {title}, {_media.Current?.Title}", .. _log.Lines.TakeLast(12),
+                "  " + await Look("the manager the test kept", kept),
+                "  " + await Look("a new manager", await global::Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync())]);
+            await Task.Delay(6000);
+            File.AppendAllLines(output, ["  10 s later: " + await Look("a new manager", await global::Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync()), $"  ISLAND then: artwork {_media.Current?.Artwork is not null}"]);
+        }
+        File.AppendAllLines(output, [$"{bursts} bursts, {lost} without a picture"]);
+    }
+
+    [Fact]
     public async Task Gap_between_tracks_never_shows_as_missing()
     {
         using var player = new TestPlayer("--gap --tracks 4");
