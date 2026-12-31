@@ -19,6 +19,8 @@ public sealed class MediaService : IMediaService, IDisposable
     private static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ArtworkTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan AudioRecheck = TimeSpan.FromSeconds(1.5);
+    /// <summary>No deadline is further away than this. One that seems to be means the clock was set back.</summary>
+    private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
 
     [Flags]
     private enum Dirty { None = 0, Sessions = 1, Playback = 2, Properties = 4, Audio = 8, Pin = 16 }
@@ -42,8 +44,8 @@ public sealed class MediaService : IMediaService, IDisposable
     private CancellationTokenSource? _artworkLoad;
     private bool _readingProperties, _readPropertiesAgain, _findingAudio;
     private PlaybackState _lastState;
-    private DateTimeOffset? _audioCheckAt, _retryAt;
-    private int _failures, _audioRetries;
+    private DateTimeOffset? _audioCheckAt, _retryAt, _readAgainAt;
+    private int _failures, _readFailures, _audioRetries;
 
     // Written by the worker, read anywhere.
     private volatile Binding? _binding;
@@ -203,12 +205,14 @@ public sealed class MediaService : IMediaService, IDisposable
     private TimeSpan UntilNextDeadline()
     {
         DateTimeOffset? next = null;
-        foreach (var at in (DateTimeOffset?[])[_tracks.Deadline, _audioCheckAt, _retryAt])
+        foreach (var at in (DateTimeOffset?[])[_tracks.Deadline, _audioCheckAt, _retryAt, _readAgainAt])
             if (at is not null && (next is null || at < next)) next = at;
         if (next is null) return Timeout.InfiniteTimeSpan;
         var wait = next.Value - DateTimeOffset.UtcNow;
-        return wait > TimeSpan.Zero ? wait : TimeSpan.Zero;
+        return wait <= TimeSpan.Zero ? TimeSpan.Zero : wait < LongestWait ? wait : LongestWait;
     }
+
+    private static bool IsDue(DateTimeOffset? at, DateTimeOffset now) => at is { } t && (t <= now || t - now > LongestWait);
 
     /// <summary>Handles everything that happened since the last step, then publishes at most once.</summary>
     private void Step()
@@ -216,8 +220,9 @@ public sealed class MediaService : IMediaService, IDisposable
         var sessions = _sessions;
         var now = DateTimeOffset.UtcNow;
         var dirty = (Dirty)Interlocked.Exchange(ref _dirty, 0);
-        if (_retryAt <= now) { _retryAt = null; dirty |= Dirty.Sessions; }
-        if (_audioCheckAt <= now) { _audioCheckAt = null; dirty |= Dirty.Audio; }
+        if (IsDue(_retryAt, now)) { _retryAt = null; dirty |= Dirty.Sessions; }
+        if (IsDue(_audioCheckAt, now)) { _audioCheckAt = null; dirty |= Dirty.Audio; }
+        if (IsDue(_readAgainAt, now)) { _readAgainAt = null; dirty |= Dirty.Properties; }
         try
         {
             while (_inbox.TryDequeue(out var action)) action();
@@ -307,6 +312,7 @@ public sealed class MediaService : IMediaService, IDisposable
         }
         _binding = next;
         _readingProperties = _readPropertiesAgain = false;
+        (_readAgainAt, _readFailures) = (null, 0);
         if (next is null)
         {
             _artworkLoad?.Cancel();
@@ -326,6 +332,7 @@ public sealed class MediaService : IMediaService, IDisposable
         _readingProperties = true;
         Metadata metadata = new(null, null, null);
         IRandomAccessStreamReference? thumbnail = null;
+        var failed = false;
         try
         {
             if (await binding.Session.TryGetMediaPropertiesAsync().AsTask().WaitAsync(CallTimeout, _stop.Token).ConfigureAwait(false) is { } p)
@@ -335,12 +342,24 @@ public sealed class MediaService : IMediaService, IDisposable
             }
         }
         catch (OperationCanceledException) { return; }
-        catch (Exception ex) { _log.Error(Area, "Reading track details failed", ex); }
+        catch (Exception ex)
+        {
+            failed = true;
+            _log.Error(Area, "Reading track details failed", ex);
+        }
 
         Post(() =>
         {
             if (!ReferenceEquals(binding, _binding)) return;
             _readingProperties = false;
+            // Players fail this now and then while skipping. No event follows, so ask again and keep the title until then.
+            _readFailures = failed ? _readFailures + 1 : 0;
+            if (_readFailures is > 0 and <= 3)
+            {
+                if (_readPropertiesAgain) { _readPropertiesAgain = false; ReadProperties(); }
+                else _readAgainAt = DateTimeOffset.UtcNow + TimeSpan.FromMilliseconds(250 * _readFailures);
+                return;
+            }
             _metadata = metadata;
             Report();
             LoadArtwork(thumbnail);
@@ -357,8 +376,8 @@ public sealed class MediaService : IMediaService, IDisposable
             _tracks.SetArtwork(key, null, DateTimeOffset.UtcNow);
             return;
         }
-        var cancel = _artworkLoad = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
-        cancel.CancelAfter(ArtworkTimeout);
+        // Not linked to _stop: that would keep every one of these alive until exit. Unbinding at the end cancels the last.
+        var cancel = _artworkLoad = new CancellationTokenSource(ArtworkTimeout);
         try
         {
             // WaitAsync as well: the stream belongs to another process, which may ignore the cancellation.
