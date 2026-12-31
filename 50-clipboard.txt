@@ -1,0 +1,26 @@
+Text:Clipboard
+Button:Pause recording
+Button:Clear history
+Edit:Search clipboard
+List:Clipboard history
+ListItem:Second note for the test, Text  ·  Now
+Image: (offscreen)
+Text:Second note for the test
+Text:Text  ·  Now
+Button:Pin
+Button:Delete
+ListItem:https://example.com/island, Link  ·  Now
+Image: (offscreen)
+Text:https://example.com/island
+Text:Link  ·  Now
+Button:Pin
+Button:Delete
+ListItem:First note for the test, Text  ·  Now
+Image: (offscreen)
+Text:First note for the test
+Text:Text  ·  Now
+Button:Pin
+Button:Delete
+Text:Enter copies  ·  Del removes  ·  Ctrl+P pins
+Button:Now playing
+Button:Home

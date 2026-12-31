@@ -1,0 +1,14 @@
+windows_animations_were_on=1
+startup_ms=975
+hook_roundtrip_ms=18.47
+idle_cpu_percent_of_machine=0
+working_set_mb=238.91
+private_mb=101.57
+handles=1640
+growth_mb_after_40_panels=-2.62
+handle_growth=71
+startup_ms=259
+startup_ms=191
+startup_ms=253
+hook_closed_ms=12.13
+startup_ms=303

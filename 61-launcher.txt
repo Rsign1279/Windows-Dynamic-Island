@@ -1,0 +1,9 @@
+Edit:Search apps
+List:Search results
+ListItem:Character Map, App
+Text:Character Map
+Text:App
+Button:Pin
+Text:Enter opens  ·  Ctrl+P pins
+Button:Now playing
+Button:Home

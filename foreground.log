@@ -1,0 +1,238 @@
+22:31:19.369 : Windows.UI.Core.CoreWindow of SearchHost
+22:31:19.605 : Progman of explorer
+22:31:28.454 Hover and home: WinUIDesktopWin32WindowClass of Island
+22:31:31.798 Hover and home: Progman of explorer
+22:31:33.256 Settings: WinUIDesktopWin32WindowClass of Island
+22:31:35.873 Settings: Progman of explorer
+22:31:37.317 Switches work with mouse and keyboard, and their page can be left at any moment: WinUIDesktopWin32WindowClass of Island
+22:31:53.065 Switches work with mouse and keyboard, and their page can be left at any moment: Progman of explorer
+22:31:55.169 Music from Microsoft Edge: Chrome_WidgetWin_1 of msedge
+22:31:59.467 Music from Microsoft Edge: WinUIDesktopWin32WindowClass of Island
+22:32:02.632 Music from Microsoft Edge: Chrome_WidgetWin_1 of msedge
+22:32:04.091 Music from Microsoft Edge: Progman of explorer
+22:32:07.919 Music hover, expand and metadata: WinUIDesktopWin32WindowClass of Island
+22:32:25.264 Rapid skipping ends on the right track: Progman of explorer
+22:32:26.671 Clicking elsewhere closes the panel: WinUIDesktopWin32WindowClass of Island
+22:32:28.319 Clicking elsewhere closes the panel: Progman of explorer
+22:32:29.048 A program that takes the front for a moment does not close the panel: WinUIDesktopWin32WindowClass of Island
+22:32:33.872 A program that takes the front for a moment does not close the panel: Progman of explorer
+22:32:33.901 A program that takes the front for a moment does not close the panel: WinUIDesktopWin32WindowClass of Island
+22:32:34.520 A program that takes the front for a moment does not close the panel: Progman of explorer
+22:32:39.491 Approval: review, then allow: WinUIDesktopWin32WindowClass of Island
+22:32:43.179 Approval: review, then allow: Progman of explorer
+22:32:46.402 Approval: deny: WinUIDesktopWin32WindowClass of Island
+22:32:48.828 Approval: deny: Progman of explorer
+22:32:50.287 Approval while a panel is open: a pill, not an interruption: WinUIDesktopWin32WindowClass of Island
+22:32:59.931 Approval while a panel is open: a pill, not an interruption: Progman of explorer
+22:33:01.551 Agent list: WinUIDesktopWin32WindowClass of Island
+22:33:03.197 Agent list: Progman of explorer
+22:33:10.370 Claude Code: connect in the settings: WinUIDesktopWin32WindowClass of Island
+22:33:19.027 Claude Code: connect in the settings: Progman of explorer
+22:33:22.684 Claude Code: allow a real request: WinUIDesktopWin32WindowClass of Island
+22:33:25.316 Claude Code: allow a real request: Progman of explorer
+22:33:29.644 Claude Code: deny a real request: WinUIDesktopWin32WindowClass of Island
+22:33:32.006 Claude Code: deny a real request: Progman of explorer
+22:33:33.403 Claude Code: disconnect: WinUIDesktopWin32WindowClass of Island
+22:33:41.415 Claude Code: disconnect: Progman of explorer
+22:33:42.897 Usage dashboard: WinUIDesktopWin32WindowClass of Island
+22:33:48.437 Usage dashboard: Progman of explorer
+22:33:51.555 Clipboard history: WinUIDesktopWin32WindowClass of Island
+22:33:53.428 Clipboard history: Progman of explorer
+22:33:55.366 A panel that is reopened at once starts afresh: WinUIDesktopWin32WindowClass of Island
+22:33:55.539 A panel that is reopened at once starts afresh: Progman of explorer
+22:33:55.605 A panel that is reopened at once starts afresh: WinUIDesktopWin32WindowClass of Island
+22:33:55.798 A panel that is reopened at once starts afresh: Progman of explorer
+22:33:55.935 A panel that is reopened at once starts afresh: WinUIDesktopWin32WindowClass of Island
+22:33:56.109 A panel that is reopened at once starts afresh: Progman of explorer
+22:33:56.284 A panel that is reopened at once starts afresh: WinUIDesktopWin32WindowClass of Island
+22:33:56.479 A panel that is reopened at once starts afresh: Progman of explorer
+22:33:56.729 A panel that is reopened at once starts afresh: WinUIDesktopWin32WindowClass of Island
+22:33:56.903 A panel that is reopened at once starts afresh: Progman of explorer
+22:33:58.474 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:33:58.647 No invisible area stays after closing: Progman of explorer
+22:33:59.284 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:33:59.521 No invisible area stays after closing: Progman of explorer
+22:34:00.142 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:00.424 No invisible area stays after closing: Progman of explorer
+22:34:01.035 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:01.365 No invisible area stays after closing: Progman of explorer
+22:34:01.995 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:02.370 No invisible area stays after closing: Progman of explorer
+22:34:03.004 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:03.430 No invisible area stays after closing: Progman of explorer
+22:34:04.067 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:04.555 No invisible area stays after closing: Progman of explorer
+22:34:05.128 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:05.650 No invisible area stays after closing: Progman of explorer
+22:34:06.286 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:06.839 No invisible area stays after closing: Progman of explorer
+22:34:07.475 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:08.094 No invisible area stays after closing: Progman of explorer
+22:34:08.731 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:09.399 No invisible area stays after closing: Progman of explorer
+22:34:09.973 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:10.703 No invisible area stays after closing: Progman of explorer
+22:34:11.322 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:12.100 No invisible area stays after closing: Progman of explorer
+22:34:12.751 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:13.561 No invisible area stays after closing: Progman of explorer
+22:34:14.198 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:15.071 No invisible area stays after closing: Progman of explorer
+22:34:15.707 No invisible area stays after closing: WinUIDesktopWin32WindowClass of Island
+22:34:16.624 No invisible area stays after closing: Progman of explorer
+22:34:19.037 Secrets are not recorded: WinUIDesktopWin32WindowClass of Island
+22:34:20.636 Secrets are not recorded: Progman of explorer
+22:34:22.029 Launcher finds and starts an app: WinUIDesktopWin32WindowClass of Island
+22:34:26.693 Launcher finds and starts an app: Progman of explorer
+22:34:27.851 Launcher finds and starts an app: #32770 of charmap
+22:34:28.324 Launcher finds and starts an app: Progman of explorer
+22:34:30.313 Files dragged from File Explorer stay on the shelf: CabinetWClass of explorer
+22:34:37.188 Files dragged from File Explorer stay on the shelf: WinUIDesktopWin32WindowClass of Island
+22:34:40.836 Files dragged from File Explorer stay on the shelf: Progman of explorer
+22:34:42.517 Hides behind a fullscreen window and returns: WindowsForms10.Window.8.app.0.1ab8032_r3_ad1 of Island.E2E
+22:34:43.074 Hides behind a fullscreen window and returns: Shell_TrayWnd of explorer
+22:34:43.127 Works while the Start menu is open: Windows.UI.Core.CoreWindow of SearchHost
+22:34:48.077 Works while the Start menu is open:  of Idle
+22:34:48.108 Works while the Start menu is open: Progman of explorer
+22:34:49.004 Works while the Start menu is open: Chrome_WidgetWin_1 of msedge
+22:34:50.310 Works while the Start menu is open: Progman of explorer
+22:34:50.705 Starting it again opens it, ready to type: WinUIDesktopWin32WindowClass of Island
+22:34:52.339 Starting it again opens it, ready to type: Progman of explorer
+22:34:53.878 Starting it again opens it, ready to type: WinUIDesktopWin32WindowClass of Island
+22:34:54.762 Starting it again opens it, ready to type: Progman of explorer
+22:34:56.238 High contrast gives the island an outline at once: CoverWindowClass of sethc
+22:34:56.861 High contrast gives the island an outline at once: Shell_TrayWnd of explorer
+22:35:00.826 High contrast gives the island an outline at once: WinUIDesktopWin32WindowClass of Island
+22:35:03.018 High contrast gives the island an outline at once: Shell_TrayWnd of explorer
+22:35:08.180 High contrast gives the island an outline at once: WinUIDesktopWin32WindowClass of Island
+22:35:10.301 High contrast gives the island an outline at once: Shell_TrayWnd of explorer
+22:35:11.699 Follows Windows' animation setting while running: WinUIDesktopWin32WindowClass of Island
+22:35:13.284 Follows Windows' animation setting while running: Shell_TrayWnd of explorer
+22:35:15.389 Follows Windows' animation setting while running: WinUIDesktopWin32WindowClass of Island
+22:35:16.219 Follows Windows' animation setting while running: Shell_TrayWnd of explorer
+22:35:17.829 Follows Windows' animation setting while running: WinUIDesktopWin32WindowClass of Island
+22:35:19.397 Follows Windows' animation setting while running: Shell_TrayWnd of explorer
+22:35:21.308 Survives an Explorer restart: WinUIDesktopWin32WindowClass of Island
+22:35:21.503 Survives an Explorer restart: Progman of explorer
+22:35:49.654 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:49.861 Panels opened 40 times do not leak: Progman of explorer
+22:35:50.051 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:50.274 Panels opened 40 times do not leak: Progman of explorer
+22:35:50.466 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:50.686 Panels opened 40 times do not leak: Progman of explorer
+22:35:50.893 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:51.100 Panels opened 40 times do not leak: Progman of explorer
+22:35:51.291 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:51.530 Panels opened 40 times do not leak: Progman of explorer
+22:35:51.721 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:51.928 Panels opened 40 times do not leak: Progman of explorer
+22:35:52.120 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:52.342 Panels opened 40 times do not leak: Progman of explorer
+22:35:52.549 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:52.755 Panels opened 40 times do not leak: Progman of explorer
+22:35:52.947 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:53.170 Panels opened 40 times do not leak: Progman of explorer
+22:35:53.361 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:53.583 Panels opened 40 times do not leak: Progman of explorer
+22:35:53.775 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:53.998 Panels opened 40 times do not leak: Progman of explorer
+22:35:54.219 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:54.410 Panels opened 40 times do not leak: Progman of explorer
+22:35:54.601 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:54.824 Panels opened 40 times do not leak: Progman of explorer
+22:35:55.031 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:55.238 Panels opened 40 times do not leak: Progman of explorer
+22:35:55.429 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:55.652 Panels opened 40 times do not leak: Progman of explorer
+22:35:55.844 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:56.082 Panels opened 40 times do not leak: Progman of explorer
+22:35:56.259 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:56.482 Panels opened 40 times do not leak: Progman of explorer
+22:35:56.689 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:56.895 Panels opened 40 times do not leak: Progman of explorer
+22:35:57.087 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:57.309 Panels opened 40 times do not leak: Progman of explorer
+22:35:57.516 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:35:57.723 Panels opened 40 times do not leak: Progman of explorer
+22:35:59.916 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:00.140 Panels opened 40 times do not leak: Progman of explorer
+22:36:00.331 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:00.553 Panels opened 40 times do not leak: Progman of explorer
+22:36:00.745 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:00.967 Panels opened 40 times do not leak: Progman of explorer
+22:36:01.175 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:01.382 Panels opened 40 times do not leak: Progman of explorer
+22:36:01.574 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:01.795 Panels opened 40 times do not leak: Progman of explorer
+22:36:01.988 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:02.211 Panels opened 40 times do not leak: Progman of explorer
+22:36:02.403 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:02.625 Panels opened 40 times do not leak: Progman of explorer
+22:36:02.816 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:03.038 Panels opened 40 times do not leak: Progman of explorer
+22:36:03.229 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:03.451 Panels opened 40 times do not leak: Progman of explorer
+22:36:03.658 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:03.865 Panels opened 40 times do not leak: Progman of explorer
+22:36:04.057 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:04.279 Panels opened 40 times do not leak: Progman of explorer
+22:36:04.470 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:04.693 Panels opened 40 times do not leak: Progman of explorer
+22:36:04.885 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:05.108 Panels opened 40 times do not leak: Progman of explorer
+22:36:05.299 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:05.520 Panels opened 40 times do not leak: Progman of explorer
+22:36:05.728 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:05.936 Panels opened 40 times do not leak: Progman of explorer
+22:36:06.126 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:06.349 Panels opened 40 times do not leak: Progman of explorer
+22:36:06.540 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:06.762 Panels opened 40 times do not leak: Progman of explorer
+22:36:06.954 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:07.177 Panels opened 40 times do not leak: Progman of explorer
+22:36:07.385 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:07.590 Panels opened 40 times do not leak: Progman of explorer
+22:36:07.783 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:08.005 Panels opened 40 times do not leak: Progman of explorer
+22:36:08.198 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:08.435 Panels opened 40 times do not leak: Progman of explorer
+22:36:08.611 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:08.849 Panels opened 40 times do not leak: Progman of explorer
+22:36:09.039 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:09.246 Panels opened 40 times do not leak: Progman of explorer
+22:36:09.439 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:09.658 Panels opened 40 times do not leak: Progman of explorer
+22:36:09.848 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:10.071 Panels opened 40 times do not leak: Progman of explorer
+22:36:10.276 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:10.498 Panels opened 40 times do not leak: Progman of explorer
+22:36:10.673 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:10.895 Panels opened 40 times do not leak: Progman of explorer
+22:36:11.099 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:11.305 Panels opened 40 times do not leak: Progman of explorer
+22:36:11.513 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:11.734 Panels opened 40 times do not leak: Progman of explorer
+22:36:11.910 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:12.131 Panels opened 40 times do not leak: Progman of explorer
+22:36:12.337 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:12.560 Panels opened 40 times do not leak: Progman of explorer
+22:36:12.736 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:12.955 Panels opened 40 times do not leak: Progman of explorer
+22:36:13.146 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:13.368 Panels opened 40 times do not leak: Progman of explorer
+22:36:13.573 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:13.779 Panels opened 40 times do not leak: Progman of explorer
+22:36:13.970 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:14.207 Panels opened 40 times do not leak: Progman of explorer
+22:36:14.380 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:14.603 Panels opened 40 times do not leak: Progman of explorer
+22:36:14.793 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:15.013 Panels opened 40 times do not leak: Progman of explorer
+22:36:15.203 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:15.439 Panels opened 40 times do not leak: Progman of explorer
+22:36:15.614 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:15.834 Panels opened 40 times do not leak: Progman of explorer
+22:36:16.024 Panels opened 40 times do not leak: WinUIDesktopWin32WindowClass of Island
+22:36:16.246 Panels opened 40 times do not leak: Progman of explorer
+22:36:23.469 Started behind a fullscreen window, it stays out of the way: WindowsForms10.Window.8.app.0.1ab8032_r3_ad1 of Island.E2E
+22:36:26.323 The relay lets agents continue when Island is closed: Shell_TrayWnd of explorer

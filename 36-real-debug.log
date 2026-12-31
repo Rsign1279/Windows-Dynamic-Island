@@ -1,0 +1,224 @@
+2026-12-31T06:33:20.577Z [DEBUG] MDM settings load completed in 0ms
+2026-12-31T06:33:20.579Z [DEBUG] Config file read as missing at start-up: looking again.
+2026-12-31T06:33:20.580Z [DEBUG] Broken symlink or missing file encountered for settings.json at path: C:\Program Files\ClaudeCode\managed-settings.json
+2026-12-31T06:33:20.583Z [DEBUG] Broken symlink or missing file encountered for settings.json at path: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\real-allow\.claude\settings.json
+2026-12-31T06:33:20.583Z [DEBUG] Broken symlink or missing file encountered for settings.json at path: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\real-allow\.claude\settings.local.json
+2026-12-31T06:33:20.584Z [DEBUG] Broken symlink or missing file encountered for settings.json at path: C:\Program Files\ClaudeCode\managed-settings.json
+2026-12-31T06:33:20.584Z [DEBUG] CA certs: Config fallback - globalEnv keys: , settingsEnv keys: none
+2026-12-31T06:33:20.585Z [DEBUG] [init] configureGlobalMTLS starting
+2026-12-31T06:33:20.586Z [DEBUG] [init] configureGlobalMTLS complete
+2026-12-31T06:33:20.586Z [DEBUG] [init] configureGlobalAgents starting
+2026-12-31T06:33:20.586Z [DEBUG] CA certs: stores=bundled,system, extraCertsPath=undefined
+2026-12-31T06:33:20.586Z [DEBUG] CA certs: Loaded 117 bundled root certificates
+2026-12-31T06:33:20.644Z [DEBUG] CA certs: Dropped 83 expired certificate(s) from system store
+2026-12-31T06:33:20.644Z [DEBUG] CA certs: Loaded 332 system CA certificates
+2026-12-31T06:33:20.683Z [ERROR] CA certs: Dropped the certificate with SHA-256 fingerprint E7:68:56:34:EF:AC:F6:9A:CE:93:9A:6B:25:5B:7B:4F:AB:EF:42:93:5B:50:A2:65:AC:B5:CB:60:27:E4:4E:70 and subject "C=US\nO=VeriSign\\, Inc.\nOU=Class 3 Public Primary Certification Authority": it names itself as its issuer, but its own key did not sign it, or signed it in a form that Claude Code cannot check, and no CA that chains to a root in the CA list signed it. If another root certificate of the same CA signed it, this one stays once this list holds that root certificate too. Only the lists for Claude Code's own connections take certificates from the NODE_EXTRA_CA_CERTS file. If you add that root and connections still fail, take it out again: while this list holds it, the variable below changes nothing. CLAUDE_CODE_DISABLE_SELF_NAMED_CERT_DROP=1 keeps every such certificate, whoever signed it, and can break connections that work without it.
+2026-12-31T06:33:20.683Z [ERROR] CA certs: Dropped the certificate with SHA-256 fingerprint 8B:13:DB:B2:5E:B3:39:A6:30:C7:6C:81:0D:14:B4:4B:55:2E:68:DC:10:A9:3E:82:E7:54:DA:23:F8:58:77:4A and subject "CN=Root Agency": it names itself as its issuer, but whether its own key signed it could not be checked (Error: error:0b00007d:X.509 certificate routines:OPENSSL_internal:PUBLIC_KEY_DECODE_ERROR), most likely because the runtime cannot read that key, and then TLS can verify nothing under it either, and no CA that chains to a root in the CA list signed it. If another root certificate of the same CA signed it, this one stays once this list holds that root certificate too. Only the lists for Claude Code's own connections take certificates from the NODE_EXTRA_CA_CERTS file. If you add that root and connections still fail, take it out again: while this list holds it, the variable below changes nothing. CLAUDE_CODE_DISABLE_SELF_NAMED_CERT_DROP=1 keeps every such certificate, whoever signed it, and can break connections that work without it.
+2026-12-31T06:33:20.683Z [DEBUG] CA certs: Dropped 2 certificate(s) that do not chain to a root in the CA list
+2026-12-31T06:33:20.683Z [DEBUG] mTLS: Creating HTTPS agent with custom certificates
+2026-12-31T06:33:20.687Z [DEBUG] [init] configureGlobalAgents complete
+2026-12-31T06:33:20.687Z [DEBUG] Using bash path: "C:\Program Files\Git\bin\bash.exe"
+2026-12-31T06:33:20.689Z [DEBUG] Error log sink initialized
+2026-12-31T06:33:20.690Z [ERROR] Failed to save config with lock: Error: ENOENT: no such file or directory, lstat 'C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json'
+2026-12-31T06:33:20.691Z [DEBUG] Setting permissions for new file: 600
+2026-12-31T06:33:20.691Z [DEBUG] Writing to temp file: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.921c1f420d2e
+2026-12-31T06:33:20.696Z [DEBUG] Temp file written successfully, size: 167 bytes
+2026-12-31T06:33:20.696Z [DEBUG] Created C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json
+2026-12-31T06:33:20.700Z [DEBUG] Preserving file permissions: 100666
+2026-12-31T06:33:20.700Z [DEBUG] Writing to temp file: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.35d4891d28d9
+2026-12-31T06:33:20.700Z [DEBUG] Applied original permissions to temp file
+2026-12-31T06:33:20.706Z [DEBUG] Temp file written successfully, size: 268 bytes
+2026-12-31T06:33:20.706Z [DEBUG] Renaming C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.35d4891d28d9 to C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json
+2026-12-31T06:33:20.706Z [DEBUG] File C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json written atomically
+2026-12-31T06:33:20.718Z [DEBUG] [Claude in Chrome] Disabled: OAuth token has no scope accepted by /api/oauth/validate (needs user:profile, user:office, or user:ccr_inference; env-var and setup-token sessions default to user:inference only)
+2026-12-31T06:33:20.720Z [DEBUG] [ToolSearch:optimistic] mode=tst, ENABLE_TOOL_SEARCH=undefined, result=true
+2026-12-31T06:33:20.721Z [DEBUG] [claudeai-mcp] Disabled: API-key auth precedence active
+2026-12-31T06:33:20.721Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-12-31T06:33:20.723Z [DEBUG] [STARTUP] Running setup()...
+2026-12-31T06:33:20.728Z [INFO] [uds-messaging] Listening: \\.\pipe\LOCAL\cc-msg-6e06e2661eddc35509cbc1726effe380
+2026-12-31T06:33:20.729Z [DEBUG] [uds-messaging] Inject messages (auth line REQUIRED here; a pipe is not reachable via socat/AF_UNIX): node -e "const c=require('net').connect(process.argv[1],()=>{c.write(JSON.stringify({type:'auth',token:[REDACTED]})+'\n'+JSON.stringify({type:'user',message:{role:'user',content:'hello'}})+'\n');c.end()})" "\\.\pipe\LOCAL\cc-msg-6e06e2661eddc35509cbc1726effe380"
+2026-12-31T06:33:20.729Z [DEBUG] [uds-messaging] Connect when the data is ready (run the command first, then connect and write its output as ONE line, as in the node recipe above): a connection that sends no complete line within 30000 ms is closed
+2026-12-31T06:33:20.729Z [DEBUG] Error log sink initialized
+2026-12-31T06:33:20.731Z [DEBUG] installed_plugins.json doesn't exist, returning empty V2 object
+2026-12-31T06:33:20.731Z [DEBUG] Loading skills from: managed=C:\Program Files\ClaudeCode\.claude\skills, user=C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\skills, project=[]
+2026-12-31T06:33:20.731Z [DEBUG] [STARTUP] setup() completed in 8ms
+2026-12-31T06:33:20.731Z [DEBUG] Cleared mTLS configuration cache
+2026-12-31T06:33:20.734Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-12-31T06:33:20.736Z [DEBUG] Found 6 plugins (6 enabled, 0 disabled)
+2026-12-31T06:33:20.737Z [DEBUG] getPluginSkills: Processing 6 enabled plugins
+2026-12-31T06:33:20.737Z [DEBUG] Checking plugin cc-plugin-agents-md: skillsPath=none, skillsPaths=0 paths
+2026-12-31T06:33:20.737Z [DEBUG] Checking plugin cc-plugin-privacy: skillsPath=none, skillsPaths=0 paths
+2026-12-31T06:33:20.737Z [DEBUG] Checking plugin cc-plugin-plugin-authoring: skillsPath=none, skillsPaths=0 paths
+2026-12-31T06:33:20.737Z [DEBUG] Checking plugin cc-plugin-flag-gate: skillsPath=none, skillsPaths=0 paths
+2026-12-31T06:33:20.737Z [DEBUG] Checking plugin cc-plugin-flag: skillsPath=none, skillsPaths=0 paths
+2026-12-31T06:33:20.737Z [DEBUG] Checking plugin cc-plugin-verbs: skillsPath=none, skillsPaths=0 paths
+2026-12-31T06:33:20.737Z [DEBUG] Total plugin workflows loaded: 0
+2026-12-31T06:33:20.737Z [DEBUG] Total plugin commands loaded: 0
+2026-12-31T06:33:20.737Z [DEBUG] Total plugin skills loaded: 0 (0 duplicate/user-owned entries skipped)
+2026-12-31T06:33:20.737Z [DEBUG] cc-plugin-sec-default@builtin not seated: no managed settings and not a Team or Enterprise organization (none)
+2026-12-31T06:33:20.738Z [DEBUG] Failed to stat directory C:\Program Files\ClaudeCode\.claude\agents: ENOENT: no such file or directory, stat 'C:\Program Files\ClaudeCode\.claude\agents'
+2026-12-31T06:33:20.738Z [DEBUG] Failed to stat directory C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\agents: ENOENT: no such file or directory, stat 'C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\agents'
+2026-12-31T06:33:20.738Z [DEBUG] Total plugin agents loaded: 0
+2026-12-31T06:33:20.738Z [DEBUG] plugin cc-plugin-agents-md: no pluginConfigs["agents-md@builtin" or "cc-plugin-agents-md@builtin"].options in user, --settings or managed settings (project settings are not read); every option is its default
+2026-12-31T06:33:20.739Z [DEBUG] Failed to stat directory C:\Program Files\ClaudeCode\.claude\commands: ENOENT: no such file or directory, stat 'C:\Program Files\ClaudeCode\.claude\commands'
+2026-12-31T06:33:20.739Z [DEBUG] Failed to stat directory C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\commands: ENOENT: no such file or directory, stat 'C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\commands'
+2026-12-31T06:33:20.739Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-12-31T06:33:20.739Z [DEBUG] getSkills returning: 0 skill dir commands, 0 plugin skills, 32 bundled skills, 1 builtin plugin skills
+2026-12-31T06:33:20.740Z [DEBUG] [STARTUP] Commands and agents loaded in 6ms
+2026-12-31T06:33:20.741Z [DEBUG] [LSP MANAGER] initializeLspServerManager() called
+2026-12-31T06:33:20.741Z [DEBUG] [LSP MANAGER] Created manager instance, state=pending
+2026-12-31T06:33:20.741Z [DEBUG] [LSP MANAGER] Starting async initialization (generation 1)
+2026-12-31T06:33:20.741Z [DEBUG] Starting background startup prefetches
+2026-12-31T06:33:20.742Z [DEBUG] [Bootstrap] Skipped: Nonessential traffic disabled
+2026-12-31T06:33:20.742Z [DEBUG] [STARTUP] MCP configs resolved in 16ms (awaited at +21ms)
+2026-12-31T06:33:20.742Z [DEBUG] Artifacts MCP server not added: artifact_tool_off (login)
+2026-12-31T06:33:20.743Z [DEBUG] Total LSP servers loaded: 0
+2026-12-31T06:33:20.743Z [DEBUG] [LSP SERVER MANAGER] getAllLspServers returned 0 server(s)
+2026-12-31T06:33:20.743Z [DEBUG] LSP manager initialized with 0 servers
+2026-12-31T06:33:20.743Z [DEBUG] LSP server manager initialized successfully
+2026-12-31T06:33:20.743Z [DEBUG] LSP notification handlers registered successfully for all 0 server(s)
+2026-12-31T06:33:20.743Z [DEBUG] Cleared mTLS configuration cache
+2026-12-31T06:33:20.744Z [DEBUG] Initialized versioned plugins system with 0 plugins
+2026-12-31T06:33:20.744Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-12-31T06:33:20.744Z [DEBUG] [MCP] --mcp-config servers running fully async (nonblocking)
+2026-12-31T06:33:20.744Z [DEBUG] [MCP] claude.ai connectors running fully async (nonblocking)
+2026-12-31T06:33:20.745Z [DEBUG] [auto-mode] verifyAutoModeGateAccess: enabledState=enabled disabledBySettings=false model=claude-opus-5-6 modelSupported=true disableFastModeBreakerFires=false carouselAvailable=true canEnterAuto=true
+2026-12-31T06:33:20.745Z [DEBUG] [servedCatalog] off (essential_traffic)
+2026-12-31T06:33:20.748Z [DEBUG] [Perfetto] initializePerfettoTracing called, env value: undefined
+2026-12-31T06:33:20.748Z [DEBUG] [3P telemetry] isTelemetryEnabled=false (CLAUDE_CODE_ENABLE_TELEMETRY=undefined)
+2026-12-31T06:33:20.748Z [DEBUG] [3P telemetry] Exporters that may carry the Authorization of the start: 0, of which 0 follow the host's credential
+2026-12-31T06:33:20.754Z [DEBUG] Plugin autoupdate: command-source refresh disabled by tengu_plugin_command_source_refresh (still excluding command-sourced plugins from the regular pass)
+2026-12-31T06:33:20.755Z [DEBUG] Plugin autoupdate: skipped (auto-updater disabled)
+2026-12-31T06:33:20.755Z [DEBUG] memory index backfill: ENOENT: no such file or directory, scandir 'C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\projects\C--Users-runneradmin-AppData-Local-Temp-island-e2e-9040-real-allow\memory\'
+2026-12-31T06:33:20.756Z [DEBUG] plugin cc-plugin-privacy: no pluginConfigs["cc-plugin-privacy@builtin"].options in user, --settings or managed settings (project settings are not read); every option is its default
+2026-12-31T06:33:20.757Z [DEBUG] hooks native host made (for the plugins the binary carries)
+2026-12-31T06:33:20.757Z [DEBUG] hooks module cc-plugin-agents-md@builtin loaded (native, environment 1, tier builtin); events: session.start,prompt.context,command.run,session.compact,prompt.submit,turn.start,turn.complete,agent.spawn,tool.call,prompt.mention
+2026-12-31T06:33:20.757Z [DEBUG] hooks module cc-plugin-plugin-authoring@builtin loaded (native, environment 2, tier builtin); events: skill.prompt,tool.check,tool.call
+2026-12-31T06:33:20.758Z [DEBUG] hooks module cc-plugin-verbs@builtin loaded (native, environment 3, tier builtin); events: ui.verbs
+2026-12-31T06:33:20.758Z [DEBUG] hooks module cc-plugin-privacy@builtin loaded (native, environment 4, tier builtin); events: tool.check,session.identity
+2026-12-31T06:33:20.758Z [DEBUG] hooks module cc-plugin-flag-gate@builtin loaded (native, environment 5, tier builtin); events: flag.value
+2026-12-31T06:33:20.758Z [DEBUG] hooks module cc-plugin-flag@builtin loaded (native, environment 6, tier builtin); events: flag.value
+2026-12-31T06:33:20.758Z [DEBUG] engine.create: no plugin-provided interfaces; $ built for cc-plugin-agents-md,cc-plugin-plugin-authoring,cc-plugin-verbs,cc-plugin-privacy,cc-plugin-flag-gate,cc-plugin-flag
+2026-12-31T06:33:20.758Z [DEBUG] plugin.register: cc-plugin-agents-md (builtin, cc-plugin-agents-md@builtin), judged by core alone: admitted
+2026-12-31T06:33:20.758Z [DEBUG] plugin.register: cc-plugin-plugin-authoring (builtin, cc-plugin-plugin-authoring@builtin), judged by core alone: admitted
+2026-12-31T06:33:20.758Z [DEBUG] plugin.register: cc-plugin-verbs (builtin, cc-plugin-verbs@builtin), judged by core alone: admitted
+2026-12-31T06:33:20.758Z [DEBUG] plugin.register: cc-plugin-privacy (builtin, cc-plugin-privacy@builtin), judged by core alone: admitted
+2026-12-31T06:33:20.758Z [DEBUG] plugin.register: cc-plugin-flag-gate (builtin, cc-plugin-flag-gate@builtin), judged by core alone: admitted
+2026-12-31T06:33:20.758Z [DEBUG] plugin.register: cc-plugin-flag (builtin, cc-plugin-flag@builtin), judged by core alone: admitted
+2026-12-31T06:33:20.759Z [DEBUG] Registered 0 hooks from 6 plugins
+2026-12-31T06:33:20.759Z [DEBUG] [3P telemetry] Event dropped (no event logger initialized): hook_execution_start
+2026-12-31T06:33:20.760Z [DEBUG] settings.read: the engine's merge was raised (the loaded plugins changed) in 0.7 ms; 0 keys answered otherwise than the files.
+2026-12-31T06:33:20.761Z [DEBUG] settings.read: the engine's merge is not raised again (the loaded plugins changed): neither the loaded plugins nor the settings changed.
+2026-12-31T06:33:20.768Z [DEBUG] Hooks: Config-based async hook, backgrounding process async_hook_7616
+2026-12-31T06:33:20.769Z [DEBUG] Hooks: Registering async hook async_hook_7616 (SessionStart:startup) with timeout 600000ms
+2026-12-31T06:33:20.769Z [DEBUG] Hooks: SessionStart:startup [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude] moved to the background (9ms)
+2026-12-31T06:33:20.777Z [DEBUG] [ScheduledTasks] scheduler start() — enabled=false, hasTasks=false
+2026-12-31T06:33:20.778Z [DEBUG] session.start: raised (surface none, not interactive)
+2026-12-31T06:33:20.781Z [DEBUG] hooks module cc-plugin-agents-md@builtin session.start settled in 2.1ms (native link, next() included)
+2026-12-31T06:33:20.787Z [DEBUG] installPluginsForHeadless: starting
+2026-12-31T06:33:20.787Z [DEBUG] installPluginsForHeadless: no marketplaces declared
+2026-12-31T06:33:20.788Z [DEBUG] [sessionRegistry] sweep permitted (domain win32:runnervm6bgbx)
+2026-12-31T06:33:20.788Z [DEBUG] Failed to stat directory C:\Program Files\ClaudeCode\.claude\output-styles: ENOENT: no such file or directory, stat 'C:\Program Files\ClaudeCode\.claude\output-styles'
+2026-12-31T06:33:20.788Z [DEBUG] Failed to stat directory C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\output-styles: ENOENT: no such file or directory, stat 'C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\output-styles'
+2026-12-31T06:33:20.788Z [DEBUG] Total plugin output styles loaded: 0
+2026-12-31T06:33:20.788Z [DEBUG] act_dont_rederive_arm_active source=growthbook
+2026-12-31T06:33:20.790Z [DEBUG] installed_plugins.json doesn't exist, returning empty V2 object
+2026-12-31T06:33:20.791Z [DEBUG] Watching C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\real-allow for C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\real-allow\.claude to appear
+2026-12-31T06:33:20.791Z [DEBUG] Watching for changes in setting files C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\settings.json...
+2026-12-31T06:33:20.793Z [DEBUG] Preserving file permissions: 100666
+2026-12-31T06:33:20.793Z [DEBUG] Writing to temp file: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.a738a4891b9f
+2026-12-31T06:33:20.794Z [DEBUG] Applied original permissions to temp file
+2026-12-31T06:33:20.802Z [DEBUG] Hooks: async_hook_7616 (SessionStart:startup) produced no response payload — skipping attachment
+2026-12-31T06:33:20.802Z [DEBUG] Temp file written successfully, size: 348 bytes
+2026-12-31T06:33:20.802Z [DEBUG] Renaming C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.a738a4891b9f to C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json
+2026-12-31T06:33:20.803Z [DEBUG] File C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json written atomically
+2026-12-31T06:33:20.806Z [DEBUG] $.fs.ancestors (cc-plugin-agents-md): CLAUDE.md, .claude/CLAUDE.md, CLAUDE.local.md found 0 of 7 directories
+2026-12-31T06:33:20.807Z [DEBUG] Preserving file permissions: 100666
+2026-12-31T06:33:20.807Z [DEBUG] Writing to temp file: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.7563364d627d
+2026-12-31T06:33:20.808Z [DEBUG] Applied original permissions to temp file
+2026-12-31T06:33:20.811Z [DEBUG] $.fs.ancestors (cc-plugin-agents-md): AGENTS.md, .claude/AGENTS.md found 0 of 7 directories
+2026-12-31T06:33:20.811Z [DEBUG] hooks module cc-plugin-agents-md@builtin prompt.context settled in 25.6ms (native link, next() included)
+2026-12-31T06:33:20.813Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-12-31T06:33:20.813Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-12-31T06:33:20.813Z [DEBUG] Invalidating session environment cache
+2026-12-31T06:33:20.813Z [DEBUG] Hooks: checkForNewResponses returning 0 responses, 0 hooks still pending
+2026-12-31T06:33:20.814Z [DEBUG] Sending 13 skills via attachment (initial)
+2026-12-31T06:33:20.819Z [DEBUG] Temp file written successfully, size: 1165 bytes
+2026-12-31T06:33:20.819Z [DEBUG] Renaming C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.7563364d627d to C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json
+2026-12-31T06:33:20.820Z [DEBUG] File C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json written atomically
+2026-12-31T06:33:20.821Z [DEBUG] $.store.set (cc-plugin-agents-md@builtin): usage-rows-queued
+2026-12-31T06:33:20.846Z [DEBUG] Hooks: UserPromptSubmit [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude] finished with status 0 (30ms)
+2026-12-31T06:33:20.846Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-12-31T06:33:20.852Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-12-31T06:33:20.852Z [DEBUG] [session-notices] advertise=false mode=default flag=false(disabled) pollChannel=false ownEventsOnly=false remote=false remoteEnv=false nonInteractive=true
+2026-12-31T06:33:20.853Z [DEBUG] [engine] turn 1 start
+2026-12-31T06:33:20.854Z [DEBUG] hooks module cc-plugin-agents-md@builtin turn.start settled in 0.9ms (native link, next() included)
+2026-12-31T06:33:20.854Z [DEBUG] hooks module cc-plugin-agents-md@builtin prompt.submit settled in 38.1ms (native link, next() included)
+2026-12-31T06:33:20.856Z [DEBUG] autocompact: tokens=[REDACTED] level=ok effectiveWindow=380000
+2026-12-31T06:33:20.865Z [DEBUG] Dynamic tool loading: 0/11 deferred tools included
+2026-12-31T06:33:20.866Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.358.b48; cc_entrypoint=sdk-cli;
+2026-12-31T06:33:20.866Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-12-31T06:33:20.871Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-12-31T06:33:20.871Z [DEBUG] [API:timing] dispatching to firstParty model=claude-opus-5-6
+2026-12-31T06:33:20.873Z [DEBUG] [API REQUEST] /v1/messages source=sdk
+2026-12-31T06:33:20.876Z [DEBUG] Preserving file permissions: 100666
+2026-12-31T06:33:20.876Z [DEBUG] Writing to temp file: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.f621177f1279
+2026-12-31T06:33:20.877Z [DEBUG] Applied original permissions to temp file
+2026-12-31T06:33:20.882Z [DEBUG] Stream started - received first chunk
+2026-12-31T06:33:20.882Z [DEBUG] [API:timing] first byte after 11ms
+2026-12-31T06:33:20.891Z [DEBUG] Hooks: Config-based async hook, backgrounding process async_hook_12256
+2026-12-31T06:33:20.891Z [DEBUG] Hooks: Registering async hook async_hook_12256 (PreToolUse:Bash) with timeout 600000ms
+2026-12-31T06:33:20.891Z [DEBUG] Hooks: PreToolUse:Bash [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude] moved to the background (5ms)
+2026-12-31T06:33:20.909Z [DEBUG] hooks module cc-plugin-privacy@builtin tool.check settled in 16.6ms (native link, next() included)
+2026-12-31T06:33:20.909Z [DEBUG] executePermissionRequestHooks called for tool: Bash
+2026-12-31T06:33:20.910Z [DEBUG] Temp file written successfully, size: 1271 bytes
+2026-12-31T06:33:20.910Z [DEBUG] Renaming C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json.tmp.12896.f621177f1279 to C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json
+2026-12-31T06:33:20.913Z [DEBUG] File C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\.claude.json written atomically
+2026-12-31T06:33:20.922Z [DEBUG] Hooks: async_hook_12256 (PreToolUse:Bash) produced no response payload — skipping attachment
+2026-12-31T06:33:21.113Z [DEBUG] [fs.watch probe] verdict: delivers
+2026-12-31T06:33:25.286Z [DEBUG] Hooks: Checking first line for async: {"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}
+2026-12-31T06:33:25.286Z [DEBUG] Hooks: Parsed initial response: {"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}
+2026-12-31T06:33:25.286Z [DEBUG] Hooks: Initial response is not async, continuing normal processing
+2026-12-31T06:33:25.289Z [DEBUG] Hooks: PermissionRequest:Bash [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude] finished with status 0 (4380ms)
+2026-12-31T06:33:25.290Z [DEBUG] Successfully parsed and validated hook JSON output
+2026-12-31T06:33:25.290Z [DEBUG] "Hook PermissionRequest:Bash (PermissionRequest) success:\n{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"allow\"}}}"
+2026-12-31T06:33:25.290Z [DEBUG] Hook PermissionRequest (D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude) returned permissionDecision: allow
+2026-12-31T06:33:25.291Z [INFO] [Stall] tool_dispatch_start tool=Bash toolUseId=toolu_mock permissionDecisionMs=4399
+2026-12-31T06:33:25.294Z [DEBUG] Creating shell snapshot for bash (C:\Program Files\Git\bin\bash.exe)
+2026-12-31T06:33:25.294Z [DEBUG] Looking for shell config file: C:\Users\runneradmin\.bashrc
+2026-12-31T06:33:25.322Z [DEBUG] Shell config file not found: C:\Users\runneradmin\.bashrc, creating snapshot with Claude Code defaults only
+2026-12-31T06:33:25.322Z [DEBUG] Snapshots directory: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\shell-snapshots
+2026-12-31T06:33:25.341Z [DEBUG] Creating snapshot at: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\shell-snapshots\snapshot-bash-gvegprvaadaz.sh
+2026-12-31T06:33:25.341Z [DEBUG] Commands wait up to 10000ms
+2026-12-31T06:33:25.730Z [DEBUG] Spawn-env probe captured 158 keys
+2026-12-31T06:33:25.757Z [DEBUG] settings.read: the engine's merge is not raised again (a retention sweep starts): neither the loaded plugins nor the settings changed.
+2026-12-31T06:33:25.973Z [DEBUG] Shell snapshot created successfully (4212 bytes)
+2026-12-31T06:33:25.975Z [DEBUG] No session environment scripts found
+2026-12-31T06:33:25.976Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-12-31T06:33:26.073Z [INFO] [Stall] tool_dispatch_end tool=Bash toolUseId=toolu_mock outcome=ok durationMs=782
+2026-12-31T06:33:26.078Z [DEBUG] Hooks: Config-based async hook, backgrounding process async_hook_12612
+2026-12-31T06:33:26.078Z [DEBUG] Hooks: Registering async hook async_hook_12612 (PostToolUse:Bash) with timeout 600000ms
+2026-12-31T06:33:26.078Z [DEBUG] Hooks: PostToolUse:Bash [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude] moved to the background (4ms)
+2026-12-31T06:33:26.082Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-12-31T06:33:26.082Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-12-31T06:33:26.082Z [DEBUG] Hooks: checkForNewResponses returning 0 responses, 1 hooks still pending
+2026-12-31T06:33:26.083Z [DEBUG] autocompact: tokens=[REDACTED] level=ok effectiveWindow=380000
+2026-12-31T06:33:26.085Z [DEBUG] Dynamic tool loading: 0/11 deferred tools included
+2026-12-31T06:33:26.086Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.358.b48; cc_entrypoint=sdk-cli;
+2026-12-31T06:33:26.086Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-12-31T06:33:26.087Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-12-31T06:33:26.087Z [DEBUG] [API:timing] dispatching to firstParty model=claude-opus-5-6
+2026-12-31T06:33:26.087Z [DEBUG] [API REQUEST] /v1/messages source=sdk
+2026-12-31T06:33:26.090Z [DEBUG] Stream started - received first chunk
+2026-12-31T06:33:26.090Z [DEBUG] [API:timing] first byte after 3ms
+2026-12-31T06:33:26.126Z [DEBUG] Hooks: async_hook_12612 (PostToolUse:Bash) produced no response payload — skipping attachment
+2026-12-31T06:33:26.143Z [DEBUG] Hooks: Stop [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude] finished with status 0 (47ms)
+2026-12-31T06:33:26.143Z [DEBUG] Hook output does not start with {, treating as plain text
+2026-12-31T06:33:26.144Z [DEBUG] [engine] turn 1 end (turns=2 usage in=20 out=10 cost=$0.0003 api=25ms stop=end_turn resultLen=9)
+2026-12-31T06:33:26.145Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-12-31T06:33:26.146Z [DEBUG] hooks module cc-plugin-agents-md@builtin turn.complete settled in 0.1ms (native link, next() included)
+2026-12-31T06:33:26.148Z [DEBUG] [uds-messaging] Shutting down
+2026-12-31T06:33:26.148Z [DEBUG] LSP server manager shut down successfully
+2026-12-31T06:33:26.149Z [DEBUG] Cleaned up session snapshot: C:\Users\runneradmin\AppData\Local\Temp\island-e2e-9040\claude-config\shell-snapshots\snapshot-bash-gvegprvaadaz.sh
+2026-12-31T06:33:26.184Z [DEBUG] SessionEnd:other [D:\a\Windows-Dynamic-Island\Windows-Dynamic-Island\artifacts\publish\ARM64\island-hook.exe claude] completed with status 0
+2026-12-31T06:33:26.184Z [DEBUG] Hook output does not start with {, treating as plain text

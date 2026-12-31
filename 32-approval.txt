@@ -1,0 +1,17 @@
+Button:Back
+Text:Bash
+Text:As reported by Claude Code · island-windows
+Text:In C:\src\island-windows
+Pane:Complete request
+Text:command
+Text:dotnet build Island.slnx -c Release
+Text:description (written by the agent)
+Text:Build the solution
+Text:Allowing applies to this request only.
+Button:Deny
+Text:Deny
+Button:Allow once
+Text:Allow once
+Button:Now playing
+Button:1 agent
+Button:Home

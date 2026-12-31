@@ -1,0 +1,9 @@
+Text:AI Usage
+Button:Refresh usage
+Button:Claude Code, Weekly limit, 63% used, Current
+Text:Claude Code
+Text:63%
+Button:7 not connected
+Text:7 not connected
+Button:Now playing
+Button:Home

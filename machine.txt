@@ -1,0 +1,15 @@
+
+Caption                : Microsoft Windows 11 Enterprise
+Version                : 10.0.26200
+OSArchitecture         : ARM 64-bit Processor
+TotalVisibleMemorySize : 16766980
+
+
+Name                      : Cobalt 200
+NumberOfLogicalProcessors : 4
+L3CacheSize               : 0
+
+
+Name               : Microsoft Hyper-V Video
+CurrentRefreshRate : 1
+

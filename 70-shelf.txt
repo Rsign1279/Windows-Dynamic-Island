@@ -1,0 +1,9 @@
+Text:File Shelf
+Text:1 item
+Button:Remove all from shelf
+List:Files on the shelf
+ListItem:Report.pdf, file
+Text:Report.pdf
+Text:Files stay where they are
+Button:Now playing
+Button:Home

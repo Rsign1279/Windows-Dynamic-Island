@@ -1,0 +1,36 @@
+Pane:PopupHost
+Window:Popup (offscreen)
+ToolTip:Close settings
+Text:Close settings
+Text:Settings
+Button:Close settings
+Button:General
+Text:General
+Button:Display and position
+Text:Display and position
+Button:Motion
+Text:Motion
+Button:Notifications
+Text:Notifications
+Button:Shortcuts
+Text:Shortcuts
+Button:Music
+Text:Music
+Button:Coding agents
+Text:Coding agents
+Button:AI usage
+Text:AI usage
+Button:Clipboard
+Text:Clipboard
+Button:Files
+Text:Files
+Button:Apps (offscreen)
+Text:Apps (offscreen)
+Button:Privacy and data (offscreen)
+Text:Privacy and data (offscreen)
+ScrollBar:Vertical
+Button:Vertical Small Decrease
+Button:Vertical Large Decrease (offscreen)
+Button:Vertical Large Increase
+Button:Vertical Small Increase
+Button:Home
