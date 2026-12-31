@@ -97,6 +97,9 @@ Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same
   round on x64 and on ARM64. The same with our template: no error in 151 and 149 rounds. Hovered buttons: none in 152 and 147.
 - **Fix:** our switches have a template with the colors written into it (`Controls/Toggle.cs`).
 - **Safety net:** after any unexpected error in the UI, the app checks that frames still arrive, and otherwise restarts itself.
+  Tried with a real freeze (WinUI's template put back, forced collections) on x64: the app replaced itself within a minute. On ARM64
+  the freeze did not come in six attempts, so there the recovery is untested; the restart itself is tested on both.
+- **Wider check:** the whole end-to-end run with a forced collection every 50 ms: no unexpected error on either machine.
 - **Regression tests:** "Switches work with mouse and keyboard, and their page can be left at any moment", "A restart replaces the
   running instance" and "No unhandled error in the whole run".
 

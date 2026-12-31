@@ -29,5 +29,17 @@ if ($LASTEXITCODE) { exit 1 }
 $player = "$root/tests/Island.TestMediaPlayer"
 if (Test-Path $player) { dotnet build $player -c Release -v q --nologo; if ($LASTEXITCODE) { exit 1 } }
 $exe = Get-ChildItem "$root/tests/Island.E2E/bin/Release" -Recurse -Filter Island.E2E.exe | Select-Object -First 1
+# Everything that starts meanwhile, with its parent: when a panel closes unexpectedly, this tells who took the front.
+if ($env:GITHUB_ACTIONS) { Register-CimIndicationEvent -ClassName Win32_ProcessStartTrace -SourceIdentifier started }
 & $exe.FullName (Resolve-Path $AppDir) (Resolve-Path $OutDir) $Only
-exit $LASTEXITCODE
+$result = $LASTEXITCODE
+if ($env:GITHUB_ACTIONS) {
+    $names = @{}
+    Get-Process | ForEach-Object { $names[[uint32]$_.Id] = $_.ProcessName }
+    $events = @(Get-Event -SourceIdentifier started -ErrorAction SilentlyContinue | ForEach-Object { $_.SourceEventArgs.NewEvent })
+    $events | ForEach-Object { $names[$_.ProcessID] = $_.ProcessName }
+    $events | ForEach-Object {
+        '{0:HH:mm:ss.fff} {1} ({2}) from {3} ({4})' -f [DateTime]::FromFileTime($_.TIME_CREATED), $_.ProcessName, $_.ProcessID, $names[$_.ParentProcessID], $_.ParentProcessID
+    } | Set-Content "$OutDir/processes.log"
+}
+exit $result

@@ -334,7 +334,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
 
     private void OnActiveChanged(bool active)
     {
-        if (!active) CloseLikeFlyout();
+        if (!active) CloseLikeFlyout(Win32.GetForegroundWindow());
         // When the last window closes, Windows picks another one, in spite of WS_EX_NOACTIVATE. Keys typed then are not for us.
         else if (!WantsFocus(_shown)) Win32.SetForegroundWindow(Win32.GetShellWindow());
     }
@@ -345,13 +345,15 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     /// </summary>
     public void OnForegroundChanged(nint window)
     {
-        if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout();
+        if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout(window);
     }
 
     /// <summary>Going anywhere else closes the panel, as with any flyout.</summary>
-    private void CloseLikeFlyout()
+    private void CloseLikeFlyout(nint inFront)
     {
-        if (_holds == 0 && _dragCount == 0 && _shown.IsUserSession) _scheduler.CloseUser();
+        if (_holds != 0 || _dragCount != 0 || !_shown.IsUserSession) return;
+        _log.Info("shell", $"{_shown.Primary?.Kind} closed, a window of class {Win32.ClassName(inFront)} came to the front"); // never its title
+        _scheduler.CloseUser();
     }
 
     public void Open(ActivityKind kind) => _scheduler.OpenUser(kind);
