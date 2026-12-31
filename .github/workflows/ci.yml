@@ -66,7 +66,7 @@ jobs:
           function Escape($text) { "$text".Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A') }
           $failed = 0
           foreach ($file in Get-ChildItem artifacts/tests -Filter *.trx -Recurse -ErrorAction Ignore) {
-            try { $results = ([xml](Get-Content $file -Raw)).TestRun.Results.UnitTestResult }
+            try { $results = ([xml](Get-Content -LiteralPath $file -Raw)).TestRun.Results.UnitTestResult }
             catch { "::error title=$($file.Name)::$(Escape $_)"; continue }
             foreach ($test in $results | Where-Object outcome -eq Failed) {
               $failed++

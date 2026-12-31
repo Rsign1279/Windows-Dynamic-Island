@@ -46,6 +46,7 @@ public sealed class MediaService : IMediaService, IDisposable
     private PlaybackState _lastState;
     private DateTimeOffset? _audioCheckAt, _retryAt, _readAgainAt;
     private int _failures, _readFailures, _audioRetries;
+    private (string? Key, int Count) _artworkFailures;
 
     // Written by the worker, read anywhere.
     private volatile Binding? _binding;
@@ -240,7 +241,7 @@ public sealed class MediaService : IMediaService, IDisposable
             Mark(Dirty.None); // for whatever is still in the inbox
         }
         if ((dirty & Dirty.Audio) != 0) FindAudio();
-        _tracks.Tick(now);
+        _tracks.Tick(DateTimeOffset.UtcNow);
         Publish(!ReferenceEquals(sessions, _sessions));
     }
 
@@ -356,7 +357,7 @@ public sealed class MediaService : IMediaService, IDisposable
             _readFailures = failed ? _readFailures + 1 : 0;
             if (_readFailures is > 0 and <= 3)
             {
-                if (_readPropertiesAgain) { _readPropertiesAgain = false; ReadProperties(); }
+                if (_readPropertiesAgain) { (_readPropertiesAgain, _readFailures) = (false, 0); ReadProperties(); } // a new track, a new chance
                 else _readAgainAt = DateTimeOffset.UtcNow + TimeSpan.FromMilliseconds(250 * _readFailures);
                 return;
             }
@@ -382,7 +383,14 @@ public sealed class MediaService : IMediaService, IDisposable
         {
             // WaitAsync as well: the stream belongs to another process, which may ignore the cancellation.
             var artwork = await ArtworkReader.ReadAsync(thumbnail, _artwork, cancel.Token).WaitAsync(cancel.Token).ConfigureAwait(false);
-            Post(() => _tracks.SetArtwork(key, artwork, DateTimeOffset.UtcNow));
+            Post(() =>
+            {
+                _tracks.SetArtwork(key, artwork, DateTimeOffset.UtcNow);
+                if (artwork is not null || key != _tracks.LatestKey) return;
+                // While skipping, a player can close the picture before it was read, and no event follows. Ask again a few times.
+                _artworkFailures = _artworkFailures.Key == key ? (key, _artworkFailures.Count + 1) : (key, 1);
+                if (_artworkFailures.Count <= 3) _readAgainAt = DateTimeOffset.UtcNow + TimeSpan.FromMilliseconds(250 * _artworkFailures.Count);
+            });
         }
         catch (OperationCanceledException) { }
     }

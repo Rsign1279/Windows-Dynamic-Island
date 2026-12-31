@@ -28,6 +28,7 @@ public sealed class TrackCoordinator
     public static readonly TimeSpan ArtworkWait = TimeSpan.FromMilliseconds(150);
     /// <summary>Shortest time between two track changes on screen. A burst of skips ends on its last track.</summary>
     public static readonly TimeSpan MinTrackInterval = TimeSpan.FromMilliseconds(150);
+    private static readonly TimeSpan ClockSlack = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan CommandWindow = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan SeekWindow = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan StalePosition = TimeSpan.FromSeconds(3);
@@ -167,8 +168,9 @@ public sealed class TrackCoordinator
             // The picture of the previous track is often reported once more with the new title: give the real one a moment.
             var mayBeStale = next.Artwork is { } art && art.Hash == _shown?.Artwork?.Hash;
             if ((!next.ArtworkKnown || mayBeStale) && due < next.WaitingSince + ArtworkWait) due = next.WaitingSince + ArtworkWait;
-            // No wait is longer than this, so a later time means the clock was set back.
-            if (now < due && due - now <= BlankGrace)
+            // No wait is longer than this, so a later time means the clock was set back. The caller's times may be slightly
+            // out of order as well; that is not a reason to show a track early.
+            if (now < due && due - now <= BlankGrace + ClockSlack)
             {
                 Deadline = due;
             }

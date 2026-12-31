@@ -108,6 +108,15 @@ public class TrackCoordinatorTests
     }
 
     [Fact]
+    public void A_slightly_older_time_does_not_show_the_gap_early()
+    {
+        Show("One", "a");
+        _c.Update(Report(null, null), _now);
+        _c.Tick(_now - TimeSpan.FromMilliseconds(20)); // taken before the report was read
+        Assert.Equal("One", _c.Current!.Title);
+    }
+
+    [Fact]
     public void Details_that_arrive_later_do_not_change_the_track()
     {
         _c.Update(Report("One", null), _now);
