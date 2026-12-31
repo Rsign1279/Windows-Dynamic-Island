@@ -20,7 +20,8 @@ internal static class StatusLine
         var started = DateTimeOffset.UtcNow;
         if (Relay.ReadInput() is not { } input) return;
         var previous = args is ["--previous", var encoded] ? PreviousCommand(encoded) : null;
-        var command = previous is null ? null : Task.Run(() => RunPrevious(previous, input));
+        var shell = StatusLineShell.Find(OperatingSystem.IsWindows(), Environment.GetEnvironmentVariable, Environment.GetFolderPath, File.Exists);
+        var command = previous is null || shell is null ? null : Task.Run(() => RunPrevious(shell.Value, previous, input));
         try
         {
             using var doc = JsonDocument.Parse(input);
@@ -42,22 +43,10 @@ internal static class StatusLine
         catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) { return null; }
     }
 
-    private static void RunPrevious(string command, byte[] input)
+    private static void RunPrevious((string Program, string[] Arguments) shell, string command, byte[] input)
     {
-        var start = new ProcessStartInfo { RedirectStandardInput = true, UseShellExecute = false, CreateNoWindow = true };
-        // The same shell Claude Code uses for status lines: Git Bash where present, otherwise PowerShell.
-        if (!OperatingSystem.IsWindows() || Environment.GetEnvironmentVariable("MSYSTEM") is { Length: > 0 })
-        {
-            start.FileName = OperatingSystem.IsWindows() ? GitBash() : "/bin/sh";
-            start.ArgumentList.Add("-c");
-        }
-        else
-        {
-            start.FileName = "powershell.exe";
-            start.ArgumentList.Add("-NoProfile");
-            start.ArgumentList.Add("-Command");
-        }
-        start.ArgumentList.Add(command);
+        var start = new ProcessStartInfo(shell.Program, [.. shell.Arguments, command])
+            { RedirectStandardInput = true, UseShellExecute = false, CreateNoWindow = true };
         using var process = Process.Start(start)!;
         try
         {
@@ -66,18 +55,6 @@ internal static class StatusLine
         }
         catch (IOException) { } // The command does not read its input.
         if (!process.WaitForExit(CommandTimeout)) process.Kill(entireProcessTree: true);
-    }
-
-    private static string GitBash()
-    {
-        var programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return new[]
-        {
-            Environment.GetEnvironmentVariable("CLAUDE_CODE_GIT_BASH_PATH"),
-            Path.Combine(programs, "Git", "bin", "bash.exe"),
-            Path.Combine(local, "Programs", "Git", "bin", "bash.exe"),
-        }.FirstOrDefault(File.Exists) ?? "bash.exe";
     }
 
     /// <summary>For example "Opus · my-project · 5h 23% · 7d 41%".</summary>
