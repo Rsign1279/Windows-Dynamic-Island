@@ -507,6 +507,9 @@ Scenario("Follows Windows' animation setting while running", () =>
         Eventually(() => h.Region.H < 60, "the area of the panel stayed");
         return watch.Elapsed.TotalMilliseconds;
     }
+    void Say(string what) => File.AppendAllText(Path.Combine(h.OutDir, "animations.txt"), $"{DateTime.Now:HH:mm:ss.fff} {what}\n");
+    Say("off"); WindowsAnimations.Set(false); Say("off returned"); Thread.Sleep(9000);
+    Say("on"); WindowsAnimations.Set(true); Say("on returned"); Thread.Sleep(9000);
     var moving = CloseMs();
     double still;
     try { WindowsAnimations.Set(false); Thread.Sleep(1500); still = CloseMs(); }

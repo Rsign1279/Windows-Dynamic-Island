@@ -57,6 +57,16 @@ internal sealed class Composition(SingleInstance instance)
         _log = Own(new FileLog(_paths));
         _settings = new SettingsStore(_paths, _log);
         _log.Enabled = _settings.Current.DiagnosticLogging;
+        var probe = new global::Windows.UI.ViewManagement.UISettings();
+        probe.AnimationsEnabledChanged += (_, _) => _log.Info("probe", $"AnimationsEnabledChanged {probe.AnimationsEnabled}");
+        (bool, bool) before = default;
+        var poll = new System.Threading.Timer(_ =>
+        {
+            var now = (SystemState.AnimationsEnabled, probe.AnimationsEnabled);
+            if (now != before) _log.Info("probe", $"poll: SystemParametersInfo {now.Item1}, UISettings {now.Item2}");
+            before = now;
+        }, null, 0, 20);
+        GC.KeepAlive(poll); s_probe = (poll, probe);
         var system = Own(new SystemState());
 
         var scheduler = Own(new ActivityScheduler());
@@ -132,6 +142,7 @@ internal sealed class Composition(SingleInstance instance)
 
     private static string Version => Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "";
 
+    private static object? s_probe;
     private nint? OnMessage(uint msg, nint w, nint l)
     {
         if (msg == _taskbarCreated && _taskbarCreated != 0)
@@ -142,6 +153,7 @@ internal sealed class Composition(SingleInstance instance)
             if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
             return null;
         }
+        if (msg == Win32.WM_SETTINGCHANGE) _log.Info("probe", $"WM_SETTINGCHANGE w={w:x} l={(l == 0 ? "-" : System.Runtime.InteropServices.Marshal.PtrToStringUni(l))} animations={SystemState.AnimationsEnabled} uisettings={new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled}");
         switch ((int)msg)
         {
             case Win32.WM_HOTKEY: _hotkeys.OnHotkey((int)w); return 0;

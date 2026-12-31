@@ -601,8 +601,11 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         else if (_active.Add(view)) view.Activate();
     }
 
-    private void ApplyProfile() => _surface.Profile = MotionProfile.From(_settings.Current,
-        !SystemState.AnimationsEnabled || (_settings.Current.BatterySaver && _system.EnergySaver));
+    private void ApplyProfile()
+    {
+        _surface.Profile = MotionProfile.From(_settings.Current, !SystemState.AnimationsEnabled || (_settings.Current.BatterySaver && _system.EnergySaver));
+        _log.Info("probe", $"profile: {_surface.Profile}");
+    }
 
     public void Dispose()
     {
