@@ -11,7 +11,8 @@ namespace Island.Core.Usage;
 /// </summary>
 public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, TimeProvider time, ILog log) : IKeyedUsageProvider
 {
-    private static readonly TimeSpan MaxWait = TimeSpan.FromHours(24);
+    private const int MaxResponse = 2 * 1024 * 1024;
+    private static readonly TimeSpan MaxWait = TimeSpan.FromHours(24), RequestTimeout = TimeSpan.FromSeconds(20);
     private DateTimeOffset _notBefore;
     private string? _limitedKey;
 
@@ -40,7 +41,7 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
         AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.All,
         PooledConnectionLifetime = TimeSpan.FromMinutes(5),
     })
-    { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 2 * 1024 * 1024 };
+    { Timeout = RequestTimeout, MaxResponseContentBufferSize = MaxResponse };
 
     protected abstract Task<IReadOnlyList<UsageMetric>> ReadAsync(string key, CancellationToken ct);
 
@@ -90,9 +91,20 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("Island", "1.0"));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        using var response = await http.SendAsync(request, ct);
+        // Limits of our own, whatever client was passed in. Its timeout would not cover reading the body.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(RequestTimeout);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         if (response.StatusCode != HttpStatusCode.OK) throw new UsageHttpException(response.StatusCode, RetryAfter(response));
-        return JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
+        using var content = new MemoryStream();
+        var chunk = new byte[16 * 1024];
+        for (int read; (read = await body.ReadAsync(chunk, timeout.Token)) > 0;)
+        {
+            if (content.Length + read > MaxResponse) throw new JsonException("The answer is too large.");
+            content.Write(chunk, 0, read);
+        }
+        return JsonDocument.Parse(content.ToArray());
     }
 
     /// <summary>How long the provider asked us to wait, or null when this is not a rate limit.</summary>
