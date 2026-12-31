@@ -1,0 +1,95 @@
+start cold: window visible 989 ms, first change on screen 1006 ms
+start cold: window visible 1015 ms, first change on screen 1032 ms
+start cold: window visible 886 ms, first change on screen 902 ms
+start warm: window visible 285 ms, first change on screen 286 ms
+start warm: window visible 269 ms, first change on screen 286 ms
+start warm: window visible 265 ms, first change on screen 282 ms
+start warm: window visible 269 ms, first change on screen 286 ms
+start warm: window visible 265 ms, first change on screen 266 ms
+start warm: window visible 285 ms, first change on screen 286 ms
+hover first: first change 122.0 ms, window region 120.7 ms, 36 intervals, longest 47.5 ms; first 445,6 134x17, last 415,6 194x44
+click open home first: first change 81.0 ms, window region 63.7 ms, 42 intervals, longest 62.7 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 37.2 ms, window region 5.9 ms, 35 intervals, longest 31.8 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home first: first change 27.2 ms, window region 10.1 ms, 42 intervals, longest 62.8 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard first: first change 50.1 ms, window region 49.1 ms, 49 intervals, longest 46.7 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher first: first change 43.6 ms, window region 25.9 ms, 46 intervals, longest 62.6 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 17.4 ms, window region 17.8 ms, 38 intervals, longest 16.1 ms; first 284,0 474x188, last 310,6 404x156
+click open settings first: first change 66.0 ms, window region 48.2 ms, 36 intervals, longest 62.6 ms; first 284,0 474x479, last 284,0 456x496
+hover again: first change 112.4 ms, window region 111.0 ms, 38 intervals, longest 62.2 ms; first 415,6 194x44, last 415,6 194x44
+click open home again: first change 49.1 ms, window region 31.9 ms, 43 intervals, longest 62.9 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 17.4 ms, window region 2.2 ms, 37 intervals, longest 16.2 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home again: first change 33.2 ms, window region 15.9 ms, 42 intervals, longest 62.1 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 21.6 ms, window region 19.9 ms, 48 intervals, longest 32.0 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 33.7 ms, window region 16.2 ms, 44 intervals, longest 62.8 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 17.4 ms, window region 18.9 ms, 36 intervals, longest 30.3 ms; first 284,0 474x188, last 310,6 404x156
+click open settings again: first change 59.6 ms, window region 57.9 ms, 43 intervals, longest 31.8 ms; first 284,0 474x479, last 284,0 456x496
+hover again: first change 112.3 ms, window region 111.0 ms, 36 intervals, longest 62.6 ms; first 445,6 134x17, last 418,13 188x3
+click open home again: first change 43.4 ms, window region 25.9 ms, 46 intervals, longest 31.4 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 33.1 ms, window region 16.1 ms, 29 intervals, longest 46.8 ms; first 284,0 456x164, last 446,7 132x15
+hotkey home again: first change 17.5 ms, window region 16.2 ms, 47 intervals, longest 31.7 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 33.8 ms, window region 16.0 ms, 42 intervals, longest 63.1 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 33.0 ms, window region 15.5 ms, 47 intervals, longest 31.1 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 17.2 ms, window region 18.1 ms, 34 intervals, longest 32.7 ms; first 284,0 474x188, last 310,6 404x156
+click open settings again: first change 43.4 ms, window region 41.5 ms, 37 intervals, longest 46.7 ms; first 284,0 474x479, last 284,0 456x496
+hover again: first change 137.8 ms, window region 108.1 ms, 35 intervals, longest 31.6 ms; first 415,6 194x44, last 415,6 194x44
+click open home again: first change 48.9 ms, window region 31.8 ms, 44 intervals, longest 62.7 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 17.3 ms, window region 18.3 ms, 37 intervals, longest 16.4 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home again: first change 33.5 ms, window region 2.6 ms, 41 intervals, longest 62.8 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 33.8 ms, window region 16.0 ms, 46 intervals, longest 62.1 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 27.9 ms, window region 10.2 ms, 48 intervals, longest 64.1 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 17.7 ms, window region 18.3 ms, 30 intervals, longest 63.1 ms; first 284,0 456x188, last 310,6 404x156
+click open settings again: first change 65.7 ms, window region 47.7 ms, 33 intervals, longest 62.2 ms; first 284,0 474x479, last 284,0 456x496
+hover again: first change 114.3 ms, window region 110.9 ms, 35 intervals, longest 62.5 ms; first 415,6 194x44, last 415,6 194x44
+click open home again: first change 33.2 ms, window region 31.8 ms, 47 intervals, longest 31.2 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 27.2 ms, window region 10.5 ms, 36 intervals, longest 31.7 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home again: first change 33.4 ms, window region 16.2 ms, 43 intervals, longest 47.1 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 18.3 ms, window region 17.2 ms, 49 intervals, longest 31.2 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 33.2 ms, window region 15.9 ms, 45 intervals, longest 47.1 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 17.1 ms, window region 17.7 ms, 37 intervals, longest 16.2 ms; first 284,0 474x188, last 310,6 404x156
+click open settings again: first change 49.8 ms, window region 47.8 ms, 39 intervals, longest 32.1 ms; first 284,0 474x479, last 284,0 456x496
+hover first: first change 128.1 ms, window region 97.2 ms, 40 intervals, longest 31.0 ms; first 445,6 134x17, last 418,13 188x3
+click open home first: first change 49.2 ms, window region 47.6 ms, 46 intervals, longest 32.0 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 17.4 ms, window region 18.8 ms, 33 intervals, longest 62.4 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home first: first change 32.9 ms, window region 4.3 ms, 42 intervals, longest 47.3 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard first: first change 49.3 ms, window region 49.7 ms, 46 intervals, longest 62.3 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher first: first change 43.8 ms, window region 26.0 ms, 46 intervals, longest 47.1 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 35.9 ms, window region 3.8 ms, 34 intervals, longest 63.0 ms; first 284,0 474x188, last 450,7 124x13
+click open settings first: first change 42.9 ms, window region 41.5 ms, 33 intervals, longest 62.9 ms; first 284,0 456x164, last 284,0 456x496
+hover again: first change 112.3 ms, window region 97.3 ms, 37 intervals, longest 31.2 ms; first 415,6 194x44, last 415,6 194x44
+click open home again: first change 49.2 ms, window region 32.7 ms, 42 intervals, longest 46.9 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 18.3 ms, window region 15.4 ms, 35 intervals, longest 29.7 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home again: first change 17.7 ms, window region 16.2 ms, 44 intervals, longest 31.9 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 33.5 ms, window region 16.1 ms, 46 intervals, longest 62.5 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 18.1 ms, window region 16.2 ms, 47 intervals, longest 31.4 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 27.2 ms, window region 9.9 ms, 34 intervals, longest 31.8 ms; first 284,0 474x188, last 310,6 404x156
+click open settings again: first change 65.8 ms, window region 47.7 ms, 36 intervals, longest 62.1 ms; first 284,0 474x479, last 284,0 456x496
+hover again: first change 112.4 ms, window region 97.1 ms, 37 intervals, longest 62.8 ms; first 415,6 194x44, last 415,6 194x44
+click open home again: first change 43.1 ms, window region 25.8 ms, 46 intervals, longest 31.4 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 17.4 ms, window region 2.4 ms, 36 intervals, longest 29.6 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home again: first change 17.7 ms, window region 16.7 ms, 41 intervals, longest 62.4 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 27.7 ms, window region 9.9 ms, 47 intervals, longest 31.5 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 17.9 ms, window region 16.2 ms, 41 intervals, longest 62.9 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 33.0 ms, window region 16.3 ms, 34 intervals, longest 31.8 ms; first 284,0 474x188, last 310,6 404x156
+click open settings again: first change 49.3 ms, window region 50.0 ms, 36 intervals, longest 62.7 ms; first 284,0 474x479, last 284,0 456x496
+hover again: first change 107.6 ms, window region 105.0 ms, 35 intervals, longest 63.0 ms; first 415,6 194x44, last 415,6 194x44
+click open home again: first change 49.2 ms, window region 32.0 ms, 42 intervals, longest 47.2 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 27.0 ms, window region 10.0 ms, 34 intervals, longest 31.8 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home again: first change 17.7 ms, window region 2.7 ms, 41 intervals, longest 62.9 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 33.8 ms, window region 16.3 ms, 44 intervals, longest 62.9 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 18.0 ms, window region 18.8 ms, 48 intervals, longest 32.2 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 17.3 ms, window region 17.9 ms, 33 intervals, longest 47.3 ms; first 284,0 474x188, last 310,6 404x156
+click open settings again: first change 59.7 ms, window region 41.4 ms, 37 intervals, longest 62.1 ms; first 284,0 474x479, last 284,0 456x496
+hover again: first change 122.2 ms, window region 107.1 ms, 36 intervals, longest 62.4 ms; first 415,6 194x44, last 415,6 194x44
+click open home again: first change 49.0 ms, window region 32.0 ms, 44 intervals, longest 31.6 ms; first 303,6 418x137, last 284,0 456x164
+close home: first change 32.0 ms, window region 2.0 ms, 36 intervals, longest 16.1 ms; first 284,0 456x164, last 306,6 412x135
+hotkey home again: first change 19.6 ms, window region 2.9 ms, 42 intervals, longest 62.2 ms; first 306,6 412x135, last 284,0 456x164
+hotkey clipboard again: first change 22.0 ms, window region 16.5 ms, 47 intervals, longest 43.5 ms; first 306,6 452x287, last 284,0 456x312
+hotkey launcher again: first change 17.8 ms, window region 16.2 ms, 45 intervals, longest 47.0 ms; first 306,6 452x160, last 284,0 456x188
+close launcher: first change 17.1 ms, window region 18.0 ms, 36 intervals, longest 31.2 ms; first 284,0 474x188, last 310,6 404x156
+click open settings again: first change 49.8 ms, window region 47.8 ms, 39 intervals, longest 46.6 ms; first 284,0 474x479, last 284,0 456x496
+dormant: switches by thread over 30 s: 9996=1
+home_open: switches by thread over 20 s: .NET TP Gate=4, .NET Finalizer=3, 2072=2, .NET Timer=2, 1760=1, .NET TP Worker=1, .NET TP Worker=1
+home at rest: 1 updates of 132,0 760x620, island 310,7 404x131
+music_playing: switches by thread over 30 s: DWM Compositor Thread=5978, 5660=3847, 2072=139, .NET Finalizer=4, 9528=3
+music_playing_open: switches by thread over 20 s: DWM Compositor Thread=4110, 5660=2669, 2072=175, Composition Token Thread=41, 9996=32, 4184=29, 9528=25, 5408=25
+music_paused: switches by thread over 30 s: 2072=2, 1760=2, .NET Finalizer=1, 4184=1

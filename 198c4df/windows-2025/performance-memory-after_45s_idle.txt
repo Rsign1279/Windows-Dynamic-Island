@@ -1,0 +1,75 @@
+total image    private 3.8 MB, shared 74.4 MB
+total mapped   private 0.3 MB, shared 20.6 MB
+total private  private 15.7 MB, shared 0.0 MB
+of which the .NET heap 1.4 MB
+private  shared  address space (MB)
+    0.3    19.3 2097201.0  mapped (no file)
+    0.2     6.5      15.3  image System.Private.CoreLib.dll
+    0.0     5.6      25.1  image Microsoft.Windows.SDK.NET.dll
+    5.2     0.0       8.0  private 2701a5c0000
+    0.0     4.2      14.5  image Microsoft.ui.xaml.dll
+    0.0     4.1       6.3  image OneCoreUAPCommonProxyStub.dll
+    4.0     0.0       4.0  private 27015e90000
+    0.3     3.4      15.7  image Microsoft.WinUI.dll
+    0.1     2.1       4.5  image coreclr.dll
+    2.0     0.0       2.0  private 27012d70000
+    0.0     1.8       3.5  image combase.dll
+    0.1     1.6       2.4  image ntdll.dll
+    0.0     1.6       2.0  image clrjit.dll
+    0.0     1.6       3.3  image dwmcorei.dll
+    0.1     1.4       5.7  image d3d10warp.dll
+    1.4     0.0   32757.5  private 27057650000
+    0.0     1.4       6.3  image d2d1.dll
+    0.1     1.3       3.5  image Microsoft.InteractiveExperiences.Projection.dll
+    0.0     1.1       3.9  image KernelBase.dll
+    0.0     1.0       1.9  image e_sqlite3.dll
+    0.0     1.0       2.4  image d3d11.dll
+    0.0     1.0       3.1  image dcompi.dll
+    0.1     0.9       8.4  image windows.storage.dll
+    1.0     0.0       1.0  private 27055960000
+    0.0     0.9       1.4  image Microsoft.UI.Input.dll
+    0.0     0.9       2.2  image dcomp.dll
+    0.0     0.9       1.3  image CoreMessagingXP.dll
+    0.1     0.8       7.3  image shell32.dll
+    0.1     0.7       7.1  image Microsoft.UI.Xaml.Controls.dll
+    0.0     0.7       2.4  image DWrite.dll
+    0.0     0.7       2.8  image iertutil.dll
+    0.1     0.7       1.8  image System.Text.Json.dll
+    0.0     0.7       1.3  image WinRT.Runtime.dll
+    0.0     0.7       2.6  image icu.dll
+    0.0     0.7       1.2  image CoreMessaging.dll
+    0.1     0.6       4.5  image D3DCompiler_47.dll
+    0.1     0.7       1.2  image Island.Core.dll
+    0.0     0.7       1.1  image rpcrt4.dll
+    0.0     0.7       2.2  image WindowsCodecs.dll
+    0.0     0.7       2.3  mapped Island.pri
+    0.0     0.6       1.9  image InputHost.dll
+    0.0     0.6       1.3  image ucrtbase.dll
+    0.0     0.6       2.3  image twinapi.appcore.dll
+    0.0     0.5       2.6  image System.Data.Common.dll
+    0.0     0.5       1.3  image dxgi.dll
+    0.5     0.0       1.0  private 27018600000
+    0.0     0.5       1.8  image user32.dll
+    0.0     0.4       1.1  image Island.dll
+    0.0     0.4       1.3  image Windows.UI.dll
+    0.0     0.4       2.4  image System.Security.Cryptography.dll
+    0.0     0.4       1.7  image System.Net.Http.dll
+    0.1     0.4       3.5  image System.Linq.Expressions.dll
+    0.1     0.4       4.2  image UIAutomationCore.dll
+    0.1     0.4       3.3  image comctl32.dll
+    0.0     0.4       1.4  image WinTypes.dll
+    0.0     0.4       1.4  image msctf.dll
+    0.0     0.4       0.8  image kernel32.dll
+    0.0     0.4       0.6  image Microsoft.UI.Windowing.Core.dll
+    0.0     0.3       0.6  image Microsoft.UI.Windowing.dll
+    0.0     0.3       0.5  image marshal.dll
+    0.0     0.3       0.7  image System.Linq.dll
+    0.0     0.3       1.6  image Windows.Globalization.dll
+    0.0     0.3       1.0  image SHCore.dll
+    0.0     0.3       0.7  image uxtheme.dll
+    0.0     0.3       0.4  image directxdatabasehelper.dll
+    0.0     0.3       1.1  image Microsoft.ui.xaml.resources.19h1.dll
+    0.0     0.3       0.6  image Microsoft.Internal.FrameworkUdk.System.dll
+    0.0     0.3       0.5  image Island.Windows.dll
+    0.0     0.3       1.5  image crypt32.dll
+    0.0     0.3       0.6  image Microsoft.DirectManipulation.dll

@@ -1,0 +1,15 @@
+
+Caption                : Microsoft Windows Server 2025 Datacenter
+Version                : 10.0.26100
+OSArchitecture         : 64-bit
+TotalVisibleMemorySize : 16771836
+
+
+Name                      : AMD EPYC 7763 64-Core Processor                
+NumberOfLogicalProcessors : 4
+L3CacheSize               : 32768
+
+
+Name               : Microsoft Hyper-V Video
+CurrentRefreshRate : 1
+

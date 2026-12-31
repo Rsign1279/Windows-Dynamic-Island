@@ -1,0 +1,75 @@
+total image    private 2.9 MB, shared 60.6 MB
+total mapped   private 0.3 MB, shared 30.9 MB
+total private  private 49.8 MB, shared 0.0 MB
+of which the .NET heap 5.3 MB
+private  shared  address space (MB)
+    0.3    29.0 2097214.2  mapped (no file)
+   11.9     0.0      16.0  private 1e22f000000
+   10.8     0.0      16.0  private 1e22b000000
+    9.4     0.0      16.0  private 1e22d000000
+    0.0     8.5      16.1  image Microsoft.ui.xaml.dll
+    0.2     7.1      16.9  image System.Private.CoreLib.dll
+    0.4     5.7      17.5  image Microsoft.WinUI.dll
+    5.3     0.0   32748.0  private 1da0f410000
+    4.1     0.0      16.0  private 1da0d000000
+    0.0     3.7      25.1  image Microsoft.Windows.SDK.NET.dll
+    0.0     3.0      12.2  image OneCoreUAPCommonProxyStub.dll
+    0.1     2.9       4.3  image ntdll.dll
+    0.1     2.2      11.4  image d3d10warp.dll
+    0.1     2.2       5.2  image coreclr.dll
+    2.1     0.0      16.0  private 1e230000000
+    0.0     1.7       2.0  image clrjit.dll
+    0.0     1.6       3.4  image dwmcorei.dll
+    0.1     1.5       3.8  image Microsoft.InteractiveExperiences.Projection.dll
+    0.0     1.3       3.3  image WinUIEdit.dll
+    0.0     1.3       3.9  image dcompi.dll
+    1.2     0.0      32.0  private 1e226a30000
+    1.2     0.0      16.0  private 1e221000000
+    0.0     1.1       1.9  image Microsoft.UI.Input.dll
+    0.1     1.0       9.7  image Microsoft.UI.Xaml.Controls.dll
+    0.0     0.8       1.8  image e_sqlite3.dll
+    0.0     0.8       1.4  image CoreMessagingXP.dll
+    0.1     0.8       1.4  image Island.Core.dll
+    0.0     0.8       1.5  image WinRT.Runtime.dll
+    0.0     0.7       1.2  image Island.dll
+    0.1     0.7       6.8  image combase.dll
+    0.0     0.6      29.7  mapped icudtl.dat
+    0.1     0.5       2.0  image System.Text.Json.dll
+    0.0     0.5       0.8  image System.Linq.dll
+    0.0     0.4       2.6  image TextInputFramework.dll
+    0.0     0.4       2.8  image System.Security.Cryptography.dll
+    0.0     0.4       1.1  image System.Text.RegularExpressions.dll
+    0.0     0.4       0.6  image Microsoft.DirectManipulation.dll
+    0.0     0.4       0.5  image Microsoft.InputStateManager.dll
+    0.0     0.4       0.5  image Island.Windows.dll
+    0.0     0.4       0.6  image marshal.dll
+    0.0     0.3       0.7  image Microsoft.UI.Windowing.Core.dll
+    0.0     0.3       1.2  image Windows.Media.MediaControl.dll
+    0.0     0.3       0.9  image ninput.dll
+    0.0     0.3       2.0  image rpcrt4.dll
+    0.0     0.3       1.6  image AppResolver.dll
+    0.0     0.3       0.7  image Microsoft.UI.Windowing.dll
+    0.0     0.2       3.1  image WinTypes.dll
+    0.0     0.2       1.0  image RTMediaFrame.dll
+    0.2     0.0       4.0  private 1e220940000
+    0.0     0.2       1.1  image Microsoft.ui.xaml.resources.19h1.dll
+    0.0     0.2       0.9  mapped seguisb.ttf
+    0.0     0.2       1.1  image thumbcache.dll
+    0.0     0.2       1.3  image MMDevAPI.dll
+    0.0     0.2       1.3  image TextShaping.dll
+    0.0     0.2       1.8  mapped SegUIVar.ttf
+    0.0     0.2       0.9  image Windows.Energy.dll
+    0.0     0.2       1.5  image Microsoft.Internal.FrameworkUdk.System.dll
+    0.0     0.2       6.9  image KernelBase.dll
+    0.0     0.1       2.9  image Windows.UI.dll
+    0.0     0.2      16.0  mapped ~FontCache-FontFace.dat
+    0.0     0.1       3.6  image Windows.Globalization.dll
+    0.0     0.1       0.3  image System.Collections.dll
+    0.0     0.1       6.5  image CoreUIComponents.dll
+    0.0     0.1       2.8  image crypt32.dll
+    0.0     0.1       2.1  image SHCore.dll
+    0.1     0.0       4.0  private 1e22c540000
+    0.0     0.1       0.6  mapped {DDF571F2-BE98-426D-8288-1A9A39C3FDA2}.2.ver0x0000000000000001.db
+    0.0     0.1       0.9  image PhotoMetadataHandler.dll
+    0.0     0.1       2.7  image user32.dll
+    0.0     0.1       8.0  mapped ~FontCache-S-1-5-21-550492585-2127130952-1759354641-500.dat
