@@ -7,7 +7,10 @@ using static Island.E2E.Harness;
 if (args.Length < 2) { Console.Error.WriteLine("usage: Island.E2E <app folder> <output folder> [filter]"); return 2; }
 Directory.CreateDirectory(args[1]);
 var filter = args.Length > 2 ? args[2] : "";
+using var animations = new WindowsAnimations();
+WindowsAnimations.Set(true);
 using var h = new Harness(args[0], args[1]);
+h.Measure("windows_animations_were_on", animations.WereOn ? 1 : 0);
 Directory.CreateDirectory(h.DataDir);
 File.WriteAllText(Path.Combine(h.DataDir, "settings.json"), """{ "diagnosticLogging": true }""");
 var claudeConfig = Directory.CreateDirectory(Path.Combine(h.DataDir, "claude-config")).FullName;
@@ -491,6 +494,28 @@ Scenario("High contrast gives the island an outline at once", () =>
     using var plain = Capture(midX, h.Region.T + h.Region.H - 6, 1, 5); // the shadow below is never this bright, even on white
     Check(Enumerable.Range(0, 5).All(y => plain.GetPixel(0, y).R < 200), "the outline stays after high contrast was turned off");
     Press(0x1B); Away();
+});
+Scenario("Follows Windows' animation setting while running", () =>
+{
+    double CloseMs()
+    {
+        Press(0x11, 0x12, 0x49);
+        Eventually(() => h.Region.H > 100, "the island did not open"); h.Settle();
+        Press(0x1B);
+        Eventually(() => GetForegroundWindow() != h.Island, "the island did not close"); // now the motion begins, if there is one
+        var watch = Stopwatch.StartNew();
+        Eventually(() => h.Region.H < 60, "the area of the panel stayed");
+        return watch.Elapsed.TotalMilliseconds;
+    }
+    var moving = CloseMs();
+    double still;
+    try { WindowsAnimations.Set(false); Thread.Sleep(1500); still = CloseMs(); }
+    finally { WindowsAnimations.Set(true); }
+    Thread.Sleep(1500);
+    var again = CloseMs();
+    h.Note = $"closing takes {moving:0} ms, {still:0} ms without animations, then {again:0} ms";
+    Check(moving > 250 && still < 200 && again > 250, h.Note);
+    Away();
 });
 Scenario("Survives an Explorer restart", () =>
 {
