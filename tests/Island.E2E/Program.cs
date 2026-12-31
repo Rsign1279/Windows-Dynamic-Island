@@ -241,14 +241,15 @@ Scenario("Launcher finds and starts an app", () =>
 });
 Scenario("Files dragged from File Explorer stay on the shelf", () =>
 {
+    static System.Windows.Automation.AutomationElement? Row(nint w) => ByName(w, "Report.pdf") ?? ByName(w, "Report"); // extensions may be hidden
     var folder = Directory.CreateDirectory(Path.Combine(h.DataDir, "drag")).FullName;
     var file = Path.Combine(folder, "Report.pdf");
     File.WriteAllText(file, "test"); 
     Process.Start("explorer.exe", folder);
     nint explorer = 0;
-    Eventually(() => (explorer = FindWindow("CabinetWClass", null)) != 0 && ByName(explorer, "Report.pdf") is not null, "Explorer did not open", 15);
+    Eventually(() => (explorer = FindWindow("CabinetWClass", null)) != 0 && Row(explorer) is not null, "Explorer did not open", 15);
     Thread.Sleep(1200);
-    var box = ByName(explorer, "Report.pdf")!.Current.BoundingRectangle;
+    var box = Row(explorer)!.Current.BoundingRectangle;
     int x = (int)(box.X + Math.Min(30, box.Width / 2)), y = (int)(box.Y + box.Height / 2);
     h.Record("file-drop", 4.5, () =>
     {
@@ -325,10 +326,10 @@ return h.AllPassed ? 0 : 1;
 
 void OpenFromHome(string name)
 {
-    // The shortcut opens whatever is on the island, so go through the home panel.
-    player?.Send("pause");
+    // The shortcut opens whatever is on the island; every panel but home has a Home button beside it.
     Press(0x11, 0x12, (ushort)'I');
     Eventually(() => h.Region.H > 60, "the shortcut did nothing"); h.Settle();
+    if (ByName(h.Island, "Home") is not null) { ClickOn(h.Island, "Home"); Eventually(() => ByName(h.Island, name) is not null, "Home did not open"); h.Settle(); }
     if (ByName(h.Island, name) is null) { Press(0x1B); Away(); throw new Failure($"home does not offer {name}"); }
     ClickOn(h.Island, name); h.Settle();
 }
