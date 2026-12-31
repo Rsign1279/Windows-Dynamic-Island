@@ -120,10 +120,15 @@ public sealed class MediaServiceTests : IDisposable
         await Until(player, c => c is { Title: "Test Track 1" });
         var blanks = new ConcurrentQueue<string>();
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        _media.Changed += () => { if (_media.Current is not { Title: not null } c) blanks.Enqueue($"{clock.ElapsedMilliseconds} ms: {_media.Current?.ToString() ?? "no session"}"); };
+        _media.Changed += () =>
+        {
+            // The gap takes 150 ms. On a busy machine Windows can take over a second to report the next track, and then a blank is right.
+            var ms = clock.ElapsedMilliseconds;
+            if (_media.Current is not { Title: not null } && ms < TrackCoordinator.BlankGrace.TotalMilliseconds) blanks.Enqueue($"{ms} ms: {_media.Current?.ToString() ?? "no session"}");
+        };
         player.Send("next");
         await Until(player, c => c is { Title: "Test Track 2" });
-        Assert.Empty(blanks);
+        Assert.True(blanks.IsEmpty, $"{string.Join(" | ", blanks)}\n{Describe(player)}");
     }
 
     [Fact]
