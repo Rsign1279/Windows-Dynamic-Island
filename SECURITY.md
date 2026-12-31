@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report it privately at https://github.com/Rsign1279/windows-dynamic-island/security/advisories/new, not in a public issue.
+Report it privately at https://github.com/Rsign1279/Windows-Dynamic-Island/security/advisories/new, not in a public issue.
 Include the version, the steps and what an attacker gains. Leave out real keys, prompts and clipboard contents. Only the latest
 release gets fixes.
 
@@ -61,7 +61,7 @@ In `%LOCALAPPDATA%\Island`, unless noted. The folder has the permissions of your
 ISLAND reads the session logs of Claude Code, Codex and Gemini CLI for token counts. It does not read their credentials.
 
 Clipboard entries marked as private by the program that copied them, from excluded programs, or that look like a secret are not
-kept. "Delete all local data" removes the folder and the saved keys. Agent hooks are removed separately, in the settings or by the
+kept. "Delete all local data" removes these files and the saved keys. Agent hooks are removed separately, in the settings or by the
 uninstaller.
 
 ## Agent approvals
