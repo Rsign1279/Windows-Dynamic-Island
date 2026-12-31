@@ -29,6 +29,14 @@ public sealed class JsonLinesTests : IDisposable
     }
 
     [Fact]
+    public void Half_a_surrogate_pair_reads_as_missing()
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse("""{"a":"\ud800"}""");
+        Assert.Null(doc.RootElement.Str("a"));
+        Assert.Null(doc.RootElement.Time("a"));
+    }
+
+    [Fact]
     public void Starts_over_when_the_file_was_truncated()
     {
         var path = _dir.File("a.jsonl", "new\n");

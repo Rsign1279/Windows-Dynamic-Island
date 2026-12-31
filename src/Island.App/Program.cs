@@ -20,6 +20,8 @@ public static class Program
         {
             if (args.Contains("--quit")) return Instance.RequestQuit(TimeSpan.FromSeconds(10)) ? 0 : 1;
             if (args.Contains("--uninstall-integrations")) return Composition.UninstallIntegrations() ? 0 : 1;
+            // The installer, when the user also wants their data gone. Includes the keys in Credential Manager.
+            if (args.Contains("--delete-data")) return Instance.RequestQuit(TimeSpan.FromSeconds(10)) && Composition.Reset() ? 0 : 1;
             if (args.Contains("--reset"))
             {
                 if (!Instance.RequestQuit(TimeSpan.FromSeconds(10)) || !Composition.Reset()) return 1;

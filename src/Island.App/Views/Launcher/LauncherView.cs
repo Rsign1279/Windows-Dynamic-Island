@@ -17,7 +17,8 @@ public sealed partial class LauncherView : IslandView
 {
     private const string Hint = "Enter opens  ·  Ctrl+P pins";
     private const int Columns = 4, ResultLimit = 12;
-    private const double TileHeight = 80, IconSize = 36, FullHeight = 400, EmptyHeight = 152;
+    private const double TileHeight = 80, IconSize = 36, FullHeight = 400, EmptyHeight = 152, Chrome = 100;
+    private const int MinRows = 3;
 
     private readonly AppServices _services;
     private readonly SearchList<LaunchItem> _search;
@@ -27,6 +28,7 @@ public sealed partial class LauncherView : IslandView
     private readonly Button _add;
     private readonly Footer _footer = new();
     private bool _active, _loading, _launching, _homeIsEmpty;
+    private double? _searchHeight;
 
     public LauncherView(AppServices services)
     {
@@ -68,7 +70,7 @@ public sealed partial class LauncherView : IslandView
 
     public override UIElement InitialFocus => _search.Box;
 
-    public override Size PreferredSize(IslandSize size) => new(PanelUi.Width, _homeIsEmpty && _search.Box.Text.Length == 0 ? EmptyHeight : FullHeight);
+    public override Size PreferredSize(IslandSize size) => new(PanelUi.Width, _searchHeight ?? (_homeIsEmpty ? EmptyHeight : FullHeight));
 
     public override void ApplySize(IslandSize size) { } // only shown expanded
 
@@ -114,6 +116,9 @@ public sealed partial class LauncherView : IslandView
 
         _empty.Text = searching ? (_loading ? "Reading installed apps…" : _add.Visibility == Visibility.Visible ? "" : "No matches") : "Type to find an app, or paste a path or link to add it.";
         _empty.Visibility = (searching ? results.Count == 0 : _homeIsEmpty) ? Visibility.Visible : Visibility.Collapsed;
+        _searchHeight = searching
+            ? Math.Min(FullHeight, Chrome + Math.Max(MinRows, results.Count) * ItemRow.RowHeight + (_add.Visibility == Visibility.Visible ? _add.MinHeight + Tokens.S2 : 0))
+            : null;
         InvalidatePreferredSize();
     }
 

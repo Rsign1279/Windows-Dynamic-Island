@@ -9,6 +9,7 @@ updates:
   - package-ecosystem: dotnet-sdk   # global.json
     directory: /
     schedule: { interval: weekly }
+    ignore: [{ dependency-name: dotnet-sdk, update-types: ['version-update:semver-major'] }]   # stay on the long-term release
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

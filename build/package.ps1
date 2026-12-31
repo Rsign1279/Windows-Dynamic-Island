@@ -36,6 +36,6 @@ $license = "$staging\license.txt"
 ) | Set-Content $license -Encoding utf8BOM
 
 $iscc = (Get-Command ISCC.exe -ErrorAction Ignore)?.Source ?? "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-& $iscc /Qp "/DVersion=$version" "/DPlatform=$Platform" "/DSource=$source" "/DLicense=$license" "/O$output" "/F$name-setup" @signArguments installer\island.iss
+& $iscc /Q "/DVersion=$version" "/DPlatform=$Platform" "/DSource=$source" "/DLicense=$license" "/O$output" "/F$name-setup" @signArguments installer\island.iss
 
 Get-ChildItem "$output\$name-*" | ForEach-Object { '{0}: {1:n1} MB' -f $_.Name, ($_.Length / 1MB) }

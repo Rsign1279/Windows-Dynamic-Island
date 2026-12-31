@@ -62,7 +62,7 @@ internal sealed class Composition(SingleInstance instance)
 
         var scheduler = Own(new ActivityScheduler());
         scheduler.Configure(_settings.Current.Quiet, _settings.Current.Fullscreen);
-        _shell = Own(new IslandShell(scheduler, _settings, system, s => HostWindowFinder.Focus(s.HostProcessId), _log));
+        _shell = Own(new IslandShell(scheduler, _settings, system, s => HostWindowFinder.Focus(s.HostProcessId, s.ProjectName), _log));
         _hotkeys = Own(new Hotkeys(_shell.Window.Hwnd, _log));
         _shell.Window.MessageHook = OnMessage;
 

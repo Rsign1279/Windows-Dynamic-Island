@@ -35,7 +35,7 @@ internal sealed class TestPlayer : IDisposable
 /// <summary>A borderless window covering the primary monitor, like a game or a video.</summary>
 internal sealed class FullscreenWindow : IDisposable
 {
-    private readonly Form _form = new() { FormBorderStyle = FormBorderStyle.None, BackColor = System.Drawing.Color.DarkSlateGray, ShowInTaskbar = true, StartPosition = FormStartPosition.Manual };
+    private readonly Form _form = new() { FormBorderStyle = FormBorderStyle.None, BackColor = System.Drawing.Color.DarkSlateGray, ShowInTaskbar = true, TopMost = true, StartPosition = FormStartPosition.Manual };
     private readonly Thread _thread;
 
     private FullscreenWindow()

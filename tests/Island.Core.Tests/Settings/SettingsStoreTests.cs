@@ -29,6 +29,7 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("[1,2]")]
     [InlineData("null")]
     [InlineData("\0\0\0\0")]
+    [InlineData("""{ "scale": 1.2, "scale": 1.3 }""")]
     public void Corrupt_file_falls_back_and_is_kept(string text)
     {
         Assert.Equal(1.0, Open(text).Current.Scale);

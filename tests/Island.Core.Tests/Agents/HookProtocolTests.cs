@@ -57,6 +57,14 @@ public class HookProtocolTests
     public void Reply_round_trips(HookVerdict v) => Assert.Equal(v, HookProtocol.DecodeReply(HookProtocol.EncodeReply(v)));
 
     [Theory]
+    [InlineData("it-0123abcd", true)]
+    [InlineData("", false)]
+    [InlineData(@"..\..\server\pipe\x", false)]
+    [InlineData("a/b", false)]
+    [InlineData("a.b", false)]
+    public void A_pipe_name_cannot_lead_elsewhere(string name, bool plain) => Assert.Equal(plain, HookProtocol.IsPlainName(name));
+
+    [Theory]
     [InlineData(0)]
     [InlineData(-5)]
     [InlineData(HookProtocol.MaxMessageBytes + 1)]

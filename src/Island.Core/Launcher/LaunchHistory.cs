@@ -1,6 +1,5 @@
 using Island.Core.Platform;
 using Island.Core.Storage;
-using Microsoft.Data.Sqlite;
 
 namespace Island.Core.Launcher;
 
@@ -75,7 +74,7 @@ public sealed class LaunchHistory(IslandDatabase database, ILog log, TimeProvide
         {
             action();
         }
-        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or ObjectDisposedException)
+        catch (Exception ex) when (IslandDatabase.IsStorageFailure(ex))
         {
             log.Error("launcher", "Launch history is unavailable", ex);
         }

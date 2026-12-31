@@ -36,7 +36,8 @@ ISLAND-0.1.0-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /TASKS=startup
 ```
 
 The installer relies on the app for this: a running instance exits on `Island.exe --quit`, `Island.exe --uninstall-integrations`
-removes ISLAND's hooks from other tools and exits with 0 on success, and start at sign-in is the value `ISLAND` under
+removes ISLAND's hooks from other tools, `Island.exe --delete-data` deletes the data folder and the saved keys (both exit with 0
+on success), and start at sign-in is the value `ISLAND` under
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. A silent uninstall keeps `%LOCALAPPDATA%\Island`; otherwise it asks.
 
 ## Releasing

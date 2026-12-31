@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using Island.Core.Platform;
 using Island.Core.Settings;
-using Microsoft.Data.Sqlite;
+using Island.Core.Storage;
 
 namespace Island.Core.Clipboard;
 
@@ -104,7 +104,7 @@ public sealed class ClipboardService : IClipboardService, IDisposable
         {
             return action();
         }
-        catch (Exception ex) when (ex is SqliteException or CryptographicException or IOException or UnauthorizedAccessException or ObjectDisposedException)
+        catch (Exception ex) when (ex is CryptographicException || IslandDatabase.IsStorageFailure(ex))
         {
             _log.Error("clipboard", $"Could not {operation}", ex);
             return fallback;

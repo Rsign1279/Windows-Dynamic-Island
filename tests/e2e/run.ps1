@@ -10,7 +10,9 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 $root = Resolve-Path "$PSScriptRoot/../.."
 if ($env:GITHUB_ACTIONS) {
     # A fresh runner covers the desktop with first-run and server dialogs.
-    'WWAHost', 'UserOOBEBroker', 'ServerManager', 'msedge' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
+    'WWAHost', 'UserOOBEBroker', 'ServerManager', 'msedge', 'wsl', 'WindowsTerminal' | ForEach-Object { Stop-Process -Name $_ -Force -ErrorAction SilentlyContinue }
+    # Restarting Explorer would bring the privacy page back.
+    New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE' -Force | New-ItemProperty -Name DisablePrivacyExperience -Value 1 -Force | Out-Null
     (New-Object -ComObject Shell.Application).MinimizeAll()
 }
 dotnet build "$root/tests/Island.E2E" -c Release -v q --nologo

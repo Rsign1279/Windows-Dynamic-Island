@@ -30,6 +30,8 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
 {
     private static readonly TimeSpan HoverIn = TimeSpan.FromMilliseconds(90), HoverOut = TimeSpan.FromMilliseconds(280);
 
+    private static readonly Activity s_home = new("shell:home", ActivityKind.Home, ActivityPriority.Ambient, IslandSize.Expanded, "Home");
+
     private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();
     private readonly ActivityScheduler _scheduler;
     private readonly ISettingsService _settings;
@@ -186,6 +188,10 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         return (new((float)w, (float)h), (float)h / 2);
     }
 
+    /// <summary>An open panel also gets a way to every other one.</summary>
+    private IReadOnlyList<Activity> Beside(IslandPresentation p) =>
+        p.IsUserSession && _dragCount == 0 && p.Primary?.Kind is not (null or ActivityKind.Home) ? [.. p.Satellites, s_home] : p.Satellites;
+
     /// <summary>Morphs to the current view's size. Safe to call at any time, including in the middle of a morph.</summary>
     private void Remorph()
     {
@@ -204,7 +210,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
                 _ => h / 2,
             });
         }
-        _satellites.Update(_shown.Satellites, size.X);
+        _satellites.Update(Beside(_shown), size.X);
         if (size != _target || radius != _radius)
         {
             var expanding = size.X * size.Y > _target.X * _target.Y;
@@ -316,6 +322,12 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _content.Tapped += (_, e) =>
         {
             if (!_shown.IsUserSession) OpenShown();
+            e.Handled = true;
+        };
+        _content.RightTapped += (_, e) =>
+        {
+            if (_shown.IsUserSession) return;
+            Open(ActivityKind.Home);
             e.Handled = true;
         };
         _root.KeyDown += (_, e) =>

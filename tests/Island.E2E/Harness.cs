@@ -34,10 +34,21 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         Measure("startup_ms", sw.ElapsedMilliseconds);
     }
 
+    /// <summary>A runner shows dialogs, prompts and leftovers of a failed scenario at any time. On a real PC nothing is closed.</summary>
+    private void ClearDesktop()
+    {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is null) return;
+        if (Desktop.ClassOf(Desktop.GetForegroundWindow()) is "Windows.UI.Core.CoreWindow") Desktop.Press(0x1B); // Start or search
+        var closed = false;
+        foreach (var w in Desktop.OtherWindows(_app?.Id)) { Desktop.CloseWindow(w); closed = true; }
+        if (closed) Thread.Sleep(400);
+    }
+
     public void Measure(string name, double value) { _measurements.AppendLine($"{name}={value:0.##}"); Console.WriteLine($"   {name}={value:0.##}"); }
 
     public void Run(string name, Action scenario)
     {
+        ClearDesktop();
         var sw = Stopwatch.StartNew();
         Note = "";
         try
@@ -103,7 +114,10 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     {
         using var p = Process.Start(new ProcessStartInfo(Path.Combine(appDir, "Island.exe"), "--quit") { UseShellExecute = false })!;
         p.WaitForExit(15000);
-        return App.WaitForExit(5000) ? App.ExitCode : -1;
+        if (!App.WaitForExit(5000)) return -1;
+        var code = App.ExitCode;
+        _app = null; // leaving was intended
+        return code;
     }
 
     public (int Exit, string Output, TimeSpan Took) Hook(string arguments, string stdin, int timeoutMs = 60000)
