@@ -1,0 +1,29 @@
+media: 324546 event: properties
+media: 324546 event: properties
+media: 324671 event: properties
+media: 324671 event: properties
+media: 324765 event: properties
+media: 324765 event: properties
+media: 324828 event: properties
+media: 324828 event: properties
+media: 324906 event: properties
+media: 324906 event: properties
+media: 324984 event: properties
+media: 324984 event: properties
+media: 325062 event: properties
+media: 325062 event: properties
+media: 325140 event: properties
+media: 325140 event: properties
+media: 325234 event: properties
+media: 325234 event: properties
+media: 325343 event: properties
+media: 325343 event: properties
+media: 325437 event: properties
+media: 325437 event: properties
+media: 329750 read ok title=Test Track 5 picture=True
+media: 329765 picture ok for Island.TestMediaPlayer#5467
+media: 330156 bind Island.TestMediaPlayer
+media: 330156 bind 
+media: Reading track details failed COMException 
+media: 330156 read FAILED title=- picture=False
+media: 330171 read dropped, other binding

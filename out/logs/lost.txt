@@ -1,0 +1,18 @@
+burst 295, Test Track 6, Test Track 6
+media: 950828 read ok title=Test Track 4 picture=True
+media: 950828 picture ok for Island.TestMediaPlayer#3122
+media: 950906 event: properties
+media: 950906 event: properties
+media: 950906 read ok title=Test Track 5 picture=True
+media: 950921 picture ok for Island.TestMediaPlayer#3123
+media: 951031 event: properties
+media: 951031 event: properties
+media: 951031 read ok title=Test Track 6 picture=False
+media: 951031 read ok title=Test Track 6 picture=False
+media: 951546 read ok title=Test Track 6 picture=False
+media: 952312 read ok title=Test Track 6 picture=False
+  the manager the test kept: 'Test Track 6' no picture
+  a new manager: 'Test Track 6' no picture
+  10 s later: a new manager: 'Test Track 6' no picture
+  ISLAND then: artwork False
+512 bursts, 1 without a picture
