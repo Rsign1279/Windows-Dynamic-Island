@@ -218,7 +218,7 @@ internal static class HookAdapter
     /// <summary>
     /// Every field of the tool input, complete, with hidden characters made visible. The command comes first; the
     /// description after it is the agent's own claim about the command, and is labeled that way. Every line of a value
-    /// is marked with <see cref="ValueMark"/>, so that a value cannot contain what looks like the next label.
+    /// is marked with <see cref="AgentText.ValueMark"/>, so that a value cannot contain what looks like the next label.
     /// </summary>
     private static string Detail(JsonElement? input)
     {
@@ -228,12 +228,10 @@ internal static class HookAdapter
         {
             if (text.Length > 0) text.Append("\n\n");
             text.Append(p.Name == "description" ? "description (written by the agent)" : AgentText.Visible(p.Name).ReplaceLineEndings("⟦U+000A⟧")).Append('\n');
-            text.Append(ValueMark).Append(AgentText.Visible(ValueText(p.Value)).ReplaceLineEndings("\n" + ValueMark));
+            text.Append(AgentText.ValueMark).Append(AgentText.Visible(ValueText(p.Value)).ReplaceLineEndings("\n" + AgentText.ValueMark));
         }
         return text.ToString();
     }
-
-    private const string ValueMark = "│ ";
 
     private static string RawText(JsonElement? input) =>
         input is { } o ? string.Join('\n', o.EnumerateObject().Where(p => p.Name != "description").Select(p => ValueText(p.Value))) : "";
