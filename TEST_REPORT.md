@@ -6,20 +6,20 @@ What was tested, how, and what was not. Every result here comes from a run of th
 
 | Level | What it is | Runs on |
 |---|---|---|
-| Core tests | @CORE@ tests of all decisions: priorities, parsing, storage, approvals, timing | Linux, Windows x64, Windows ARM64 |
-| Windows tests | @WIN@ tests against real Windows services: media sessions, clipboard, DPAPI, Credential Manager, pipes, shell | Windows x64, Windows ARM64 |
-| End-to-end | @E2E@ scenarios with the published app on a real desktop: mouse, keyboard, drag and drop, UI Automation, screenshots | Windows x64, Windows ARM64 |
+| Core tests | <!--core--><!--/core--> tests of all decisions: priorities, parsing, storage, approvals, timing | Linux, Windows x64, Windows ARM64 |
+| Windows tests | <!--win--><!--/win--> tests against real Windows services: media sessions, clipboard, DPAPI, Credential Manager, pipes, shell | Windows x64, Windows ARM64 |
+| End-to-end | <!--e2e--><!--/e2e--> scenarios with the published app on a real desktop: mouse, keyboard, drag and drop, UI Automation, screenshots | Windows x64, Windows ARM64 |
 | Installer | Silent install, start, upgrade, uninstall, kept user data | Windows x64, Windows ARM64 |
 | Security | CodeQL (C# and workflows), audit of dependencies for known vulnerabilities | Every push |
 
 The machines are GitHub's hosted runners: `windows-2025` (Windows Server 2025, x64) and `windows-11-arm` (Windows 11, ARM64). Both are virtual,
 with one 1024x768 screen at 100 % and 64 Hz, no graphics card, no sound device and no battery.
 
-@RUNS@
+<!--runs--><!--/runs-->
 
 ## End-to-end scenarios
 
-@TABLE@
+<!--table--><!--/table-->
 
 The scenarios are in [tests/Island.E2E/Program.cs](tests/Island.E2E/Program.cs). Screenshots, recordings, logs and measurements of the latest run are on
 the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-Dynamic-Island/tree/ci-evidence/windows-2025) and
