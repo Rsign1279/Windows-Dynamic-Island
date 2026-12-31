@@ -513,7 +513,7 @@ Scenario("The relay lets agents continue when Island is closed", () =>
 });
 
 // Takes about twenty minutes and measures instead of testing, so it has to be asked for.
-if (filter.Contains("Performance", StringComparison.OrdinalIgnoreCase)) Performance.Run(h, Scenario);
+if (filter.Contains("Performance", StringComparison.OrdinalIgnoreCase)) { player?.Send("exit"); Performance.Run(h, Scenario); }
 
 Scenario("No unhandled error in the whole run", () =>
 {

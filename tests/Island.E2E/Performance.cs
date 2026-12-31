@@ -18,10 +18,11 @@ internal static partial class Performance
     private static int MidX => ScreenWidth / 2;
     private static RECT Canvas => new() { L = MidX - 380, T = 0, R = MidX + 380, B = 620 };
 
-    public static void Run(Harness harness, Action<string, Action> scenario)
+    public static void Run(Harness harness, Action<string, Action> run)
     {
         h = harness;
-        if (h.IsRunning) h.Quit();
+        // The harness starts the app before a scenario. Only one instance can run, and a second one would exit at once.
+        void scenario(string name, Action body) => run(name, () => { if (h.IsRunning) h.Quit(); body(); });
         scenario("Performance: start", Start);
         scenario("Performance: memory", Memory);
         scenario("Performance: response", Response);
@@ -112,6 +113,7 @@ internal static partial class Performance
         {
             using var s = new Session();
             Thread.Sleep(3000);
+            if (s.Region.H > 24) throw new Failure("the island is not dormant");
             if (n == 0)
             {
                 // Control: does moving the mouse alone count as a change?
@@ -182,6 +184,7 @@ internal static partial class Performance
         Sample("without_island", null, 20);
         using var s = new Session();
         Thread.Sleep(15000); // past the work after a start
+        if (s.Region.H > 24) throw new Failure("the island is not dormant");
         Sample("dormant", s, 30);
         Press(0x11, 0x12, Home); s.Settle(); Thread.Sleep(2000);
         Sample("home_open", s, 20);
@@ -233,16 +236,22 @@ internal static partial class Performance
             Data = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"island-perf-{Environment.ProcessId}-{s_count++}")).FullName;
             if (log) File.WriteAllText(Path.Combine(Data, "settings.json"), """{ "diagnosticLogging": true }""");
             Move(40, ScreenHeight - 120);
-            var info = new ProcessStartInfo(Path.Combine(h.AppDir, "Island.exe")) { UseShellExecute = false };
-            info.Environment["ISLAND_DATA_DIR"] = Data;
+            if (FindWindow(null, "ISLAND") != 0) throw new Failure("another instance is running");
             StartedAt = Stopwatch.GetTimestamp();
-            App = Process.Start(info)!;
+            App = NormalUser.Start(Path.Combine(h.AppDir, "Island.exe"), new Dictionary<string, string>
+            {
+                ["ISLAND_DATA_DIR"] = Data,
+                ["CLAUDE_CONFIG_DIR"] = Path.Combine(Data, "claude-config"),
+            });
             while (Window == 0 || !IsWindowVisible(Window) || Region.W < 10)
             {
-                if (Ms(StartedAt) > 20000) { App.Kill(); throw new Failure("no island window"); }
+                if (App.HasExited) throw new Failure("the app exited at once");
+                if (Ms(StartedAt) > 40000) { App.Kill(); throw new Failure("no island window"); }
                 Window = FindWindow(null, "ISLAND");
                 Thread.Sleep(1);
             }
+            _ = GetWindowThreadProcessId(Window, out var owner);
+            if (owner != App.Id) throw new Failure("the window belongs to another process");
             VisibleMs = Ms(StartedAt);
         }
 
