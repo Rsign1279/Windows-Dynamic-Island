@@ -68,7 +68,7 @@ What each finding was, and the regression test for it, is in [docs/reviews/qa.md
 - **Escape did not close a panel.** In one ARM64 session of the [performance run](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52897604814),
   Home and then the launcher stayed open. The app kept drawing and logged nothing. A probe then opened a panel and pressed Escape 1056 times in 176 fresh
   starts, half of them on ARM64, [without a single failure](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52900233802). So the cause is
-  not known, and it may still happen. Clicking elsewhere closes a panel as well.
+  not known, and it may still happen.
 
 ## Not tested
 
