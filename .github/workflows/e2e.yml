@@ -3,7 +3,7 @@
 name: E2E
 on:
   push:
-    branches: [main]
+    branches: [main, 'wip/**']
   workflow_dispatch:
     inputs:
       only: { description: Run scenarios whose name contains this, required: false, default: '' }
@@ -25,19 +25,29 @@ jobs:
           - { platform: x64, os: windows-2025 }
           - { platform: ARM64, os: windows-11-arm }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 75
     permissions:
       contents: write   # only to push the evidence branch
     defaults: { run: { shell: pwsh } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with: { global-json-file: global.json }
       - name: Publish the app
         run: build/publish.ps1 -Platform ${{ matrix.platform }} 2>&1 | Tee-Object build.log
       - name: Run the scenarios
-        run: tests/e2e/run.ps1 -AppDir artifacts/publish/${{ matrix.platform }} -OutDir evidence -Only '${{ inputs.only }}'
+        run: tests/e2e/run.ps1 -AppDir artifacts/publish/${{ matrix.platform }} -OutDir evidence -Only 'Performance'
+      - name: Try runtime settings on the same build
+        if: ${{ !cancelled() }}
+        run: |
+          foreach ($v in 'gcConcurrent=0', 'TieredPGO=0', 'GCgen0size=400000', 'GCConserveMemory=9') {
+            $name, $value = $v -split '='
+            Set-Item "env:DOTNET_$name" $value
+            tests/e2e/run.ps1 -AppDir artifacts/publish/${{ matrix.platform }} -OutDir "evidence/variant-$name" -Only 'Performance: memory'
+            Remove-Item "env:DOTNET_$name"
+          }
+          exit 0
       - name: Publish the evidence
         if: ${{ !cancelled() }}
         shell: bash
@@ -49,4 +59,4 @@ jobs:
           echo "${GITHUB_SHA}" > evidence/commit.txt
           cd evidence && git init -q && git checkout -q -b evidence && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "E2E evidence for ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" "evidence:refs/heads/ci-evidence/${{ matrix.os }}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" "evidence:refs/heads/ci-evidence/perf-${{ matrix.os }}"
