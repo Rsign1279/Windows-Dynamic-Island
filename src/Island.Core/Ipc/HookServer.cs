@@ -17,9 +17,11 @@ public sealed class HookServer(
     ILog log) : IAsyncDisposable
 {
     /// <summary>Instances waiting at any time, so that hooks which start together all find one.</summary>
-    private const int Listeners = 4;
+    private const int Listeners = 16;
     private const int MaxConnections = 64;
-    private static readonly TimeSpan IoTimeout = TimeSpan.FromSeconds(2);
+    /// <summary>Long, because a hook connects before it prepares its message, which can take seconds on a busy computer.</summary>
+    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReplyTimeout = TimeSpan.FromSeconds(2);
 
     private readonly CancellationTokenSource _stop = new();
     private readonly SemaphoreSlim _slots = new(MaxConnections);
@@ -79,7 +81,7 @@ public sealed class HookServer(
             HookMessage? message;
             using (var read = CancellationTokenSource.CreateLinkedTokenSource(stop))
             {
-                read.CancelAfter(IoTimeout);
+                read.CancelAfter(ReadTimeout);
                 var body = await HookProtocol.ReadFrameAsync(pipe, reply: false, read.Token).ConfigureAwait(false);
                 message = body is null ? null : HookProtocol.Decode(body);
             }
@@ -90,6 +92,8 @@ public sealed class HookServer(
             }
             if (message.Kind != HookKind.Permission)
             {
+                // Tells the hook that its message has arrived.
+                await pipe.DisposeAsync().ConfigureAwait(false);
                 await handle(message, stop).ConfigureAwait(false);
                 return;
             }
@@ -100,10 +104,10 @@ public sealed class HookServer(
             if (!gone.IsCancellationRequested)
             {
                 using var write = CancellationTokenSource.CreateLinkedTokenSource(stop);
-                write.CancelAfter(IoTimeout);
+                write.CancelAfter(ReplyTimeout);
                 await HookProtocol.WriteFrameAsync(pipe, HookProtocol.EncodeReply(verdict), write.Token).ConfigureAwait(false);
                 // Closing first could discard the reply before the hook has read it.
-                await Task.WhenAny(hangUp, Task.Delay(IoTimeout, stop)).ConfigureAwait(false);
+                await Task.WhenAny(hangUp, Task.Delay(ReplyTimeout, stop)).ConfigureAwait(false);
             }
             await gone.CancelAsync().ConfigureAwait(false);
             await hangUp.ConfigureAwait(false);

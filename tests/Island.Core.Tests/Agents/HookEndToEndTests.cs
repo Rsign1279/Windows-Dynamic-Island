@@ -144,6 +144,20 @@ public sealed class HookEndToEndTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Stays_until_an_event_has_arrived_but_not_forever()
+    {
+        var name = "it-" + Guid.NewGuid().ToString("N")[..12];
+        await using var pipe = TestPipe.Create(name);
+        var hook = HookProcess.RunAsync(name, Payload("Stop"), "claude");
+        await pipe.WaitForConnectionAsync().WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.NotNull(await HookProtocol.ReadFrameAsync(pipe, reply: false, CancellationToken.None));
+        // The connection stays open, as if Island hung.
+        var result = await hook;
+        AssertSilent(result);
+        Assert.InRange(result.Elapsed.TotalMilliseconds, 450, 20_000);
+    }
+
+    [Fact]
     public async Task Only_shown_fields_leave_the_hook_process()
     {
         List<HookMessage> seen = [];
