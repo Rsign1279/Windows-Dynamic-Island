@@ -54,10 +54,12 @@ public partial class WindowTests
             }
         }
         Show(10);
+        var region = Win32.CreateRectRgn(0, 0, 1, 1); // so that 0 always means that counting failed
         var before = GetGuiResources(process.Handle, 0);
         Assert.NotEqual(0u, before);
         Show(1000);
         // Other tests of this process draw at the same time, so a few objects more or less mean nothing.
         Assert.InRange(GetGuiResources(process.Handle, 0), 0u, before + 200);
+        Win32.DeleteObject(region);
     }
 }

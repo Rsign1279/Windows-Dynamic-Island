@@ -36,10 +36,12 @@ public sealed class HookEndToEndTests : IAsyncLifetime
     private static string Payload(string name, string tool = """{"command":"dotnet test","description":"Run tests"}""", string extra = "") =>
         $$"""{"session_id":"s1","transcript_path":"/secret/t.jsonl","cwd":"/src/app","hook_event_name":"{{name}}","tool_name":"Bash","tool_input":{{tool}}{{extra}}}""";
 
-    private async Task<ApprovalRequest> NextRequest()
+    private async Task<ApprovalRequest> NextRequest(Task<HookProcess.Result> hook)
     {
-        for (var i = 0; i < 500 && _service.PendingApprovals.Count == 0; i++) await Task.Delay(20);
-        return Assert.Single(_service.PendingApprovals);
+        for (var i = 0; i < 1500 && _service.PendingApprovals.Count == 0 && !hook.IsCompleted; i++) await Task.Delay(20);
+        // A hook that has ended says why; one that has not is still starting or waiting.
+        Assert.True(_service.PendingApprovals.Count == 1, $"no request; hook: {(hook.IsCompleted ? await hook : "still running")}; server: {string.Join(" | ", _pipe.Log)}");
+        return _service.PendingApprovals[0];
     }
 
     private static void AssertSilent(HookProcess.Result r) => Assert.Equal((0, "", ""), (r.ExitCode, r.Output, r.Error));
@@ -51,7 +53,7 @@ public sealed class HookEndToEndTests : IAsyncLifetime
     public async Task Prints_the_documented_answer(string provider, ApprovalDecision decision, string expected)
     {
         var hook = HookProcess.RunAsync(_pipe.Name, Payload("PermissionRequest"), provider);
-        var request = await NextRequest();
+        var request = await NextRequest(hook);
         Assert.Equal(("dotnet test", "/src/app"), (request.Summary, request.WorkingDirectory));
         Assert.True(_service.Resolve(request.Id, decision));
         var result = await hook;
@@ -62,7 +64,7 @@ public sealed class HookEndToEndTests : IAsyncLifetime
     public async Task Prints_a_denial_with_a_reason()
     {
         var hook = HookProcess.RunAsync(_pipe.Name, Payload("PermissionRequest"), "claude");
-        _service.Resolve((await NextRequest()).Id, ApprovalDecision.Deny);
+        _service.Resolve((await NextRequest(hook)).Id, ApprovalDecision.Deny);
         using var json = JsonDocument.Parse((await hook).Output);
         var decision = json.RootElement.GetProperty("hookSpecificOutput").GetProperty("decision");
         Assert.Equal("deny", decision.GetProperty("behavior").GetString());
@@ -117,7 +119,7 @@ public sealed class HookEndToEndTests : IAsyncLifetime
     public async Task Island_closing_while_the_hook_waits_defers()
     {
         var hook = HookProcess.RunAsync(_pipe.Name, Payload("PermissionRequest"), "claude");
-        await NextRequest();
+        await NextRequest(hook);
         _service.Dispose();
         AssertSilent(await hook);
     }
@@ -127,7 +129,7 @@ public sealed class HookEndToEndTests : IAsyncLifetime
     {
         using var kill = new CancellationTokenSource();
         var hook = HookProcess.RunProgramAsync(HookProcess.Exe, _pipe.Name, Payload("PermissionRequest"), ["claude"], kill.Token);
-        var request = await NextRequest();
+        var request = await NextRequest(hook);
         await kill.CancelAsync();
         await hook;
         for (var i = 0; i < 100 && _service.PendingApprovals.Count > 0; i++) await Task.Delay(20);
@@ -176,7 +178,7 @@ public sealed class HookEndToEndTests : IAsyncLifetime
     public async Task A_request_too_large_to_relay_is_left_to_the_agent()
     {
         var hook = HookProcess.RunAsync(_pipe.Name, Payload("PermissionRequest", $$"""{"file_path":"big.txt","content":"{{new string('x', 2_000_000)}}"}"""), "claude");
-        var request = await NextRequest();
+        var request = await NextRequest(hook);
         Assert.Equal((false, null), (request.SupportsDirectDecision, request.FullDetail));
         AssertSilent(await hook);
     }

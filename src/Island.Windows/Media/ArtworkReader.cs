@@ -12,35 +12,28 @@ internal static class ArtworkReader
     private const long MaxPixels = 40_000_000;
     private const uint SampleSize = 64;
 
-    /// <summary>Null when there is no usable picture. Throws only on cancellation.</summary>
+    /// <summary>Null when there is no usable picture. Throws when it cannot be read.</summary>
     public static async Task<Artwork?> ReadAsync(IRandomAccessStreamReference source, ArtworkCache cache, CancellationToken cancel)
     {
-        try
+        using var stream = await source.OpenReadAsync().AsTask(cancel).ConfigureAwait(false);
+        if (stream.Size > MaxBytes) return null;
+        using var reader = stream.AsStreamForRead();
+        using var copy = new MemoryStream((int)stream.Size);
+        var chunk = new byte[64 * 1024];
+        for (int read; (read = await reader.ReadAsync(chunk, cancel).ConfigureAwait(false)) > 0;)
         {
-            using var stream = await source.OpenReadAsync().AsTask(cancel).ConfigureAwait(false);
-            if (stream.Size > MaxBytes) return null;
-            using var reader = stream.AsStreamForRead();
-            using var copy = new MemoryStream((int)stream.Size);
-            var chunk = new byte[64 * 1024];
-            for (int read; (read = await reader.ReadAsync(chunk, cancel).ConfigureAwait(false)) > 0;)
-            {
-                if (copy.Length + read > MaxBytes) return null;
-                copy.Write(chunk, 0, read);
-            }
-            if (copy.Length == 0) return null;
+            if (copy.Length + read > MaxBytes) return null;
+            copy.Write(chunk, 0, read);
+        }
+        if (copy.Length == 0) return null;
 
-            var bytes = copy.ToArray();
-            var hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
-            if (cache.Get(hash) is { } known) return known;
-            if (await SampleAsync(bytes, cancel).ConfigureAwait(false) is not { } pixels) return null;
-            var artwork = new Artwork(bytes, hash, PaletteExtractor.Extract(pixels));
-            cache.Add(artwork);
-            return artwork;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            return null; // the app closed the stream, or the picture is damaged
-        }
+        var bytes = copy.ToArray();
+        var hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
+        if (cache.Get(hash) is { } known) return known;
+        if (await SampleAsync(bytes, cancel).ConfigureAwait(false) is not { } pixels) return null;
+        var artwork = new Artwork(bytes, hash, PaletteExtractor.Extract(pixels));
+        cache.Add(artwork);
+        return artwork;
     }
 
     private static async Task<byte[]?> SampleAsync(byte[] bytes, CancellationToken cancel)

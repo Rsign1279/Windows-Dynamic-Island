@@ -82,7 +82,13 @@ public sealed class HookServer(
             using (var read = CancellationTokenSource.CreateLinkedTokenSource(stop))
             {
                 read.CancelAfter(ReadTimeout);
-                var body = await HookProtocol.ReadFrameAsync(pipe, reply: false, read.Token).ConfigureAwait(false);
+                byte[]? body;
+                try { body = await HookProtocol.ReadFrameAsync(pipe, reply: false, read.Token).ConfigureAwait(false); }
+                catch (OperationCanceledException) when (!stop.IsCancellationRequested)
+                {
+                    log.Info("agents", "A hook connected but did not send its message in time");
+                    return;
+                }
                 message = body is null ? null : HookProtocol.Decode(body);
             }
             if (message is null)

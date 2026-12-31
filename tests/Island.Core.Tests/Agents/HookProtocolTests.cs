@@ -91,11 +91,19 @@ public class HookProtocolTests
 internal sealed class TestPipe : IAsyncDisposable
 {
     public string Name { get; } = "it-" + Guid.NewGuid().ToString("N")[..12];
+    /// <summary>What the server logged.</summary>
+    public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
     private readonly HookServer _server;
+
+    private sealed class Lines(System.Collections.Concurrent.ConcurrentQueue<string> lines) : ILog
+    {
+        public void Info(string area, string message) => lines.Enqueue(message);
+        public void Error(string area, string message, Exception? ex = null) => lines.Enqueue($"{message} {ex}");
+    }
 
     public TestPipe(Func<HookMessage, CancellationToken, Task<HookVerdict>> handle)
     {
-        _server = new(_ => Create(Name), handle, NullLog.Instance);
+        _server = new(_ => Create(Name), handle, new Lines(Log));
         Assert.True(_server.Start());
     }
 

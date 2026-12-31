@@ -378,11 +378,17 @@ public sealed class MediaService : IMediaService, IDisposable
             return;
         }
         // Not linked to _stop: that would keep every one of these alive until exit. Unbinding at the end cancels the last.
-        var cancel = _artworkLoad = new CancellationTokenSource(ArtworkTimeout);
+        var cancel = _artworkLoad = new CancellationTokenSource();
         try
         {
-            // WaitAsync as well: the stream belongs to another process, which may ignore the cancellation.
-            var artwork = await ArtworkReader.ReadAsync(thumbnail, _artwork, cancel.Token).WaitAsync(cancel.Token).ConfigureAwait(false);
+            Artwork? artwork = null;
+            // With a time limit as well: the stream belongs to another process, which may ignore the cancellation.
+            try { artwork = await ArtworkReader.ReadAsync(thumbnail, _artwork, cancel.Token).WaitAsync(ArtworkTimeout, cancel.Token).ConfigureAwait(false); }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                cancel.Cancel(); // after the time limit it could still be reading
+                _log.Error(Area, "Reading the artwork failed", ex);
+            }
             Post(() =>
             {
                 _tracks.SetArtwork(key, artwork, DateTimeOffset.UtcNow);
