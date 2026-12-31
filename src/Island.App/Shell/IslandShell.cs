@@ -350,8 +350,8 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     }
 
     /// <summary>
-    /// Going anywhere else closes the panel, as with any flyout. A background program can take the front for a few
-    /// milliseconds, though; OneDrive does when it starts. That must not fold away a request while it is read,
+    /// Going anywhere else closes the panel, as with any flyout. A background program can take the front for a
+    /// moment, though; OneDrive was seen to while it installed itself. That must not fold away a request while it is read,
     /// so the panel closes only if the front is still somewhere else a moment later.
     /// </summary>
     private void CloseLikeFlyout(nint inFront)

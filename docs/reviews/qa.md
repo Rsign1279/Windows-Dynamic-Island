@@ -106,9 +106,12 @@ Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same
 ## The panel that folded away
 
 - **Seen:** on ARM64, a request under review closed while it was still pending, in two of three runs.
-- **Cause:** the log of process starts and of the window class that closed the panel showed it: OneDrive was installing itself, and its
-  hidden window took the front for less than 15 ms. ISLAND closes panels when another program comes to the front, as flyouts do.
-- **Fix:** a panel closes only if the front is still somewhere else a moment (84 ms) later.
+- **Cause, seen:** in a later run that logged which window closed a panel, OneDrive's window did so to the music panel while OneDrive was
+  installing itself. A check of the front window every 15 ms never saw it, so it was there only for a moment. ISLAND closes panels when
+  another program comes to the front, as flyouts do.
+- **Cause, inferred:** the runs in which the request closed did not log the window, so that it was OneDrive there too is likely, not proven.
+- **Fix:** a panel closes only if the front is still somewhere else 50 ms later.
+- **Not covered:** the CI desktop now keeps OneDrive from starting, so the fix is tested with a stand-in and not with OneDrive itself.
 - **Regression test:** "A program that takes the front for a moment does not close the panel".
 
 ## E2E scenarios to add
