@@ -348,6 +348,7 @@ Scenario("Hides behind a fullscreen window and returns", () =>
     h.Shot("80-fullscreen");
     full.Dispose();
     Eventually(() => IsWindowVisible(h.Island) && h.Region.H > 5, "the island did not return", 6);
+    Check(GetForegroundWindow() != h.Island, "the island took the keyboard when the last window closed");
 });
 Scenario("Works while the Start menu is open", () =>
 {

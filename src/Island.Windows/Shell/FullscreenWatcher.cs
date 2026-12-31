@@ -14,7 +14,7 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
     private static FullscreenWatcher? s_instance;
     private readonly Func<nint> _monitor;
     private readonly nint _foregroundHook, _minimizeHook;
-    private nint _locationHook, _goneHook, _fullscreenWindow;
+    private nint _locationHook, _goneHook, _front, _fullscreenWindow;
     private bool _isFullscreen;
 
     [LibraryImport("user32.dll")] private static partial nint SetWinEventHook(uint min, uint max, nint module, delegate* unmanaged<nint, uint, nint, int, int, uint, uint, void> proc, uint pid, uint tid, uint flags);
@@ -25,12 +25,12 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
         (_monitor, s_instance) = (monitor, this);
         _foregroundHook = SetWinEventHook(Foreground, Foreground, 0, &OnEvent, 0, 0, 0);
         _minimizeHook = SetWinEventHook(MoveSizeEnd, MinimizeEnd, 0, &OnEvent, 0, 0, 0);
-        Watch(); // the state itself is only read by Evaluate, once somebody listens to Changed
+        Watch(Win32.GetForegroundWindow()); // the state itself is only read by Evaluate, once somebody listens to Changed
     }
 
     public event Action<bool>? Changed;
     /// <summary>Another application came to the front. Some topmost windows push others down when they do.</summary>
-    public event Action? ForegroundChanged;
+    public event Action<nint>? ForegroundChanged;
     public event Action<Exception>? Failed;
 
     [UnmanagedCallersOnly]
@@ -45,23 +45,25 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
     {
         if (evt == Foreground)
         {
-            Watch();
+            // GetForegroundWindow can still be 0 at this moment, and no other event would follow.
+            Watch(hwnd);
             Evaluate();
-            ForegroundChanged?.Invoke();
+            ForegroundChanged?.Invoke(hwnd);
         }
         else if (evt is >= Destroy and <= Hide)
         {
             // When the last window closes nothing comes to the front, so there is no foreground event.
-            if (hwnd == _fullscreenWindow) Evaluate();
+            if (hwnd == _fullscreenWindow || hwnd == _front) Evaluate();
         }
-        else if (evt != LocationChange || hwnd == Win32.GetForegroundWindow() || hwnd == _fullscreenWindow) Evaluate();
+        else if (evt != LocationChange || hwnd == _front || hwnd == _fullscreenWindow) Evaluate();
     }
 
-    private void Watch()
+    private void Watch(nint window)
     {
         // While our own panel is in front, keep watching the application behind it.
-        if (Win32.GetWindowThreadProcessId(Win32.GetForegroundWindow(), out var pid) != 0 && pid != Environment.ProcessId)
+        if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId)
         {
+            _front = window;
             foreach (var hook in new[] { _locationHook, _goneHook }) if (hook != 0) UnhookWinEvent(hook);
             _locationHook = SetWinEventHook(LocationChange, LocationChange, 0, &OnEvent, pid, 0, 0);
             _goneHook = SetWinEventHook(Destroy, Hide, 0, &OnEvent, pid, 0, 0);
@@ -70,10 +72,10 @@ public sealed unsafe partial class FullscreenWatcher : IDisposable
 
     public void Evaluate()
     {
-        var (foreground, monitor) = (Win32.GetForegroundWindow(), _monitor());
-        // Our own panel in front of a game, or a click on another monitor, must not count as leaving fullscreen.
-        if (foreground == 0 || (Win32.GetWindowThreadProcessId(foreground, out var pid) != 0 && pid == Environment.ProcessId)
-            || (_fullscreenWindow != 0 && Monitors.MonitorFromWindow(foreground, 0) != monitor)) foreground = _fullscreenWindow;
+        // The last window in front that is not ours: our own panel before a game must not count as leaving fullscreen.
+        var (foreground, monitor) = (_front, _monitor());
+        // Nor does a click on another monitor.
+        if (_fullscreenWindow != 0 && Monitors.MonitorFromWindow(foreground, 0) != monitor) foreground = _fullscreenWindow;
         var now = IsFullscreen(foreground, monitor);
         _fullscreenWindow = now ? foreground : 0;
         if (now == _isFullscreen) return;

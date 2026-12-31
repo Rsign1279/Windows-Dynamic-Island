@@ -13,7 +13,6 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Windows.ApplicationModel.DataTransfer;
 using Color = Windows.UI.Color;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 using DispatcherQueuePriority = Microsoft.UI.Dispatching.DispatcherQueuePriority;
@@ -42,7 +41,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private readonly Dictionary<ActivityKind, IslandView> _views = [];
     private readonly HashSet<IslandView> _active = [];
 
-    private readonly Grid _root = new() { RequestedTheme = ElementTheme.Dark, AllowDrop = true, Background = Tokens.Brush(Color.FromArgb(0, 0, 0, 0)) };
+    private readonly Grid _root = new() { RequestedTheme = ElementTheme.Dark, Background = Tokens.Brush(Color.FromArgb(0, 0, 0, 0)) };
     private readonly Grid _content = new();
     private readonly SatelliteBar _satellites = new();
     private readonly OverlayWindow _window;
@@ -60,6 +59,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private int _holds, _dragCount;
     private double _wheel;
     private nint _previousForeground;
+    private FileDropTarget? _drop;
     private MonitorInfo? _monitor;
 
     public IslandShell(ActivityScheduler scheduler, ISettingsService settings, SystemState system, Func<AgentSession, bool> focusHost, ILog log)
@@ -278,22 +278,24 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         {
             var hadFocus = Win32.GetForegroundWindow() == _window.Hwnd;
             _window.SetActivatable(false);
-            if (hadFocus && Win32.IsWindow(_previousForeground)) Win32.SetForegroundWindow(_previousForeground);
+            if (hadFocus) Win32.SetForegroundWindow(Win32.IsWindowVisible(_previousForeground) ? _previousForeground : Win32.GetShellWindow());
         }
     }
 
     private void OnActiveChanged(bool active)
     {
         if (!active) CloseLikeFlyout();
+        // When the last window closes, Windows picks another one, in spite of WS_EX_NOACTIVATE. Keys typed then are not for us.
+        else if (!WantsFocus(_shown)) Win32.SetForegroundWindow(Win32.GetShellWindow());
     }
 
     /// <summary>
     /// Another application came to the front. Being deactivated is not enough to notice it: a panel that Windows did not
     /// let have the keyboard is never deactivated either.
     /// </summary>
-    public void OnForegroundChanged()
+    public void OnForegroundChanged(nint window)
     {
-        if (Win32.GetWindowThreadProcessId(Win32.GetForegroundWindow(), out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout();
+        if (Win32.GetWindowThreadProcessId(window, out var pid) != 0 && pid != Environment.ProcessId) CloseLikeFlyout();
     }
 
     /// <summary>Going anywhere else closes the panel, as with any flyout.</summary>
@@ -340,7 +342,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             if (_shell is not { } shell) return;
             _shell = null;
             shell._holds--;
-            shell.OnForegroundChanged(); // whatever came to the front meanwhile was ignored
+            shell.OnForegroundChanged(Win32.GetForegroundWindow()); // whatever came to the front meanwhile was ignored
         }
     }
 
@@ -371,10 +373,14 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         };
         _root.PointerWheelChanged += OnWheel;
 
-        _root.DragEnter += OnDragOver;
-        _root.DragOver += OnDragOver;
-        _root.DragLeave += (_, _) => EndDrag(false);
-        _root.Drop += OnDrop;
+        try
+        {
+            _drop = new FileDropTarget(_window.Hwnd, e => _log.Error("shell", "drag and drop failed", e))
+            {
+                Entered = OnDragEntered, Left = () => EndDrag(false), Dropped = OnDropped,
+            };
+        }
+        catch (Exception e) { _log.Error("shell", "files cannot be dropped on the island", e); } // everything else still works
     }
 
     /// <summary>A click on a control inside the island is not a click on the island.</summary>
@@ -433,59 +439,23 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         e.Handled = true;
     }
 
-    private async void OnDragOver(object sender, DragEventArgs e)
+    /// <summary>Files came over the island. False refuses them.</summary>
+    private bool OnDragEntered(int count)
     {
-        if (_holds > 0) return; // our own shelf items being dragged out
-        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) { e.AcceptedOperation = DataPackageOperation.None; return; }
-        // Link, because the shelf keeps a reference: the source must never treat this as a move and delete the file.
-        e.AcceptedOperation = e.AllowedOperations.HasFlag(DataPackageOperation.Link) ? DataPackageOperation.Link : DataPackageOperation.Copy;
-        e.DragUIOverride.Caption = "Keep on shelf";
-        e.Handled = true;
-        if (_dragCount > 0) return;
-        _dragCount = 1;
+        if (_holds > 0) return false; // our own shelf items being dragged out
+        _dragCount = count;
         _scheduler.BeginDrag();
-        var deferral = e.GetDeferral();
-        try
-        {
-            var count = (await e.DataView.GetStorageItemsAsync()).Count;
-            if (_dragCount > 0 && count > 0)
-            {
-                _dragCount = count;
-                if (_view is IDropTarget shelf) shelf.SetDropState(true, count);
-            }
-        }
-        catch (Exception ex) { _log.Error("shell", "reading dragged items failed", ex); }
-        finally { deferral.Complete(); }
+        if (_view is IDropTarget shelf) shelf.SetDropState(true, count);
+        return true;
     }
 
-    private async void OnDrop(object sender, DragEventArgs e)
+    private async void OnDropped(IReadOnlyList<string> paths)
     {
-        if (_holds > 0) return;
-        List<string> paths;
-        int items;
-        var deferral = e.GetDeferral();
+        EndDrag(paths.Count > 0);
         try
         {
-            var dropped = await e.DataView.GetStorageItemsAsync();
-            items = dropped.Count;
-            // Items without a path live inside another application, e.g. an email attachment. There is no file to refer to.
-            paths = [.. dropped.Select(i => i.Path).Where(p => p.Length > 0)];
-            e.AcceptedOperation = paths.Count == 0 ? DataPackageOperation.None
-                : e.AllowedOperations.HasFlag(DataPackageOperation.Link) ? DataPackageOperation.Link : DataPackageOperation.Copy;
-        }
-        catch (Exception ex)
-        {
-            EndDrag(false);
-            _log.Error("shell", "drop failed", ex);
-            Notify("Could not add the files");
-            return;
-        }
-        finally { deferral.Complete(); } // Explorer waits for this, and looking at a network path can take a while
-        try
-        {
-            EndDrag(paths.Count > 0);
+            // The source program waits until this returns, so nothing that can take time may run before the first await.
             if (paths.Count > 0 && FilesDropped is { } handler) await handler(paths);
-            if (paths.Count < items) Notify("Some items were not added", "They are not files on this PC.");
         }
         catch (Exception ex)
         {
@@ -547,6 +517,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _scheduler.Changed -= OnScheduler;
         _settings.Changed -= OnSettings;
         _system.Changed -= OnSystem;
+        _drop?.Dispose();
         _hoverTimer.Stop();
         _regionTimer.Stop();
         foreach (var v in _active.ToList()) Deactivate(v);

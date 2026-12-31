@@ -118,10 +118,10 @@ internal sealed class Composition(SingleInstance instance)
         _fullscreen = Own(new FullscreenWatcher(() => _shell.Monitor?.Handle ?? 0));
         _fullscreen.Changed += _shell.SetFullscreen;
         _fullscreen.Failed += e => _log.Error("shell", "checking for a fullscreen window failed", e);
-        _fullscreen.ForegroundChanged += () =>
+        _fullscreen.ForegroundChanged += window =>
         {
             if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
-            _shell.OnForegroundChanged();
+            _shell.OnForegroundChanged(window);
         };
         _shell.Placed += _fullscreen.Evaluate;
         _fullscreen.Evaluate();
