@@ -34,7 +34,11 @@ public sealed class ShelfService : IShelfService, IDisposable
         _timeout = probeTimeout ?? TimeSpan.FromSeconds(2);
         // First in the save queue: opening the database can take a moment, and later saves must not overtake the load.
         // Under the lock, or the save that Restore queues could be forgotten again by this assignment.
-        lock (_gate) if (settings.Current.ShelfPersistent) _save = Task.Run(Restore);
+        lock (_gate)
+        {
+            if (settings.Current.ShelfPersistent) _save = Task.Run(Restore);
+            else QueueSave([]); // paths may be left if ISLAND ended before it could delete them
+        }
         settings.Changed += OnSettingsChanged;
     }
 

@@ -130,7 +130,7 @@ Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same
 
 - **Seen:** by the probe above. 137 of 545 openings on x64 did not show the full clipboard list.
 - **Cause:** a panel is reset when it has faded out. Reopened before that, within about 0.2 seconds, it was never reset and still had the
-  last search. The same went for a half-typed key in Usage and a request under review.
+  last search. By the code, the same went for a half-typed key in Usage and a request under review.
 - **Fix:** a panel that is reopened while it fades out is reset first.
 - **Regression test:** "A panel that is reopened at once starts afresh".
 
@@ -151,3 +151,7 @@ Make every scenario set up its own state (quit ISLAND, start the player and wait
 
 Seen under heavy load only. `Warns_once_per_threshold_and_window`: fixed, a fake had 300 ms of real time. Not fixed, cause not
 proven: `Does_not_allocate_per_frame`, `Deterministic_and_fast` (a 50 ms time limit per run), `Persists_only_when_enabled`, once each.
+
+Reading the code behind the last one showed a real gap, whether or not it is what failed: shelf paths stayed in the database if ISLAND ended
+before it could delete them after saving was turned off. They are now deleted at the next start.
+"Paths_left_behind_are_deleted_at_the_next_start_when_saving_is_off" failed before the change.

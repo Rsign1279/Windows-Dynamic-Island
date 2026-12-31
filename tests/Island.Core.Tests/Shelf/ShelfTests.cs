@@ -182,4 +182,21 @@ public sealed class ShelfServiceTests : IDisposable
         await Task.Delay(100);
         Assert.Empty(empty.Items);
     }
+
+    [Fact]
+    public async Task Paths_left_behind_are_deleted_at_the_next_start_when_saving_is_off()
+    {
+        _shell.Add(@"C:\a.txt");
+        _settings.Update(s => s with { ShelfPersistent = true });
+        var shelf = NewService();
+        await shelf.AddAsync([@"C:\a.txt"]);
+        shelf.Dispose();
+        _settings.Update(s => s with { ShelfPersistent = false }); // nobody listens, as when ISLAND ends before it could delete them
+        NewService().Dispose();
+
+        _settings.Update(s => s with { ShelfPersistent = true });
+        var later = NewService();
+        later.Dispose(); // waits for the load
+        Assert.Empty(later.Items);
+    }
 }
