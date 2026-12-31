@@ -75,6 +75,7 @@ only its own entries when you disconnect. Details: [INTEGRATIONS.md](INTEGRATION
 
 - Version 0.1 is new. It was tested on automated Windows Server 2025 (x64) and Windows 11 (ARM64) machines, not on a broad set of PCs.
   [TEST_REPORT.md](TEST_REPORT.md) lists what was tested, and what was not.
+- Music was tested with Microsoft Edge and our own test player. Spotify and other players use the same Windows interface but were not tried.
 - Gemini CLI requests can be seen but not answered in ISLAND. Cursor is not supported, because it offers no documented way.
 - Secret detection in the clipboard is a heuristic and will miss some.
 
