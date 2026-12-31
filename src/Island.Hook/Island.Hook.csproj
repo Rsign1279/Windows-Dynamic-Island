@@ -5,7 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>island-hook</AssemblyName>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
-    <PublishAot>true</PublishAot>
+    <!-- Native only when a runtime identifier is given (dotnet publish -r win-x64). Plain builds, used by the tests, need no compiler package. -->
+    <PublishAot Condition="'$(RuntimeIdentifier)' != ''">true</PublishAot>
     <!-- Its only packages of its own are the SDK's build tools, whose hashes differ between SDK builds. What ships is
          locked in Island.App. -->
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
