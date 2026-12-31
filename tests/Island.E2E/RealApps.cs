@@ -62,6 +62,7 @@ internal sealed class RealClaude : IDisposable
     private const int Port = 8977;
     private readonly Process _model;
     private readonly string _config;
+    private Process? _running;
     public static string? Bin => Environment.GetEnvironmentVariable("CLAUDE_CODE_BIN") is { Length: > 0 } bin ? bin : null;
 
     public RealClaude(string config)
@@ -74,22 +75,26 @@ internal sealed class RealClaude : IDisposable
         _model.OutputDataReceived += (_, _) => { }; _model.BeginOutputReadLine();
     }
 
-    public Task<(int Exit, string Output)> Run(string project) => Task.Run(() =>
+    public Task<(int Exit, string Output)> Run(string project, string log) => Task.Run(() =>
     {
         Directory.CreateDirectory(project);
         // cmd.exe finds claude.exe as well as npm's claude.cmd.
-        var info = new ProcessStartInfo("cmd.exe") { Arguments = "/d /c claude -p \"Please run it\" --permission-mode default --output-format json", WorkingDirectory = project,
+        var info = new ProcessStartInfo("cmd.exe") { Arguments = $"/d /c claude -p \"Please run it\" --permission-mode default --output-format json --debug-file \"{log}\"", WorkingDirectory = project,
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
         info.Environment["PATH"] = Bin + ";" + Environment.GetEnvironmentVariable("PATH");
         foreach (var (k, v) in new Dictionary<string, string> { ["CLAUDE_CONFIG_DIR"] = _config, ["ANTHROPIC_BASE_URL"] = $"http://127.0.0.1:{Port}",
             ["ANTHROPIC_API_KEY"] = "dummy", ["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1" }) info.Environment[k] = v;
         using var p = Process.Start(info)!;
+        _running = p;
         p.StandardInput.Close();
         var error = p.StandardError.ReadToEndAsync();
         var output = p.StandardOutput.ReadToEndAsync();
         if (!p.WaitForExit(150_000)) { p.Kill(entireProcessTree: true); throw new Failure("Claude Code did not finish"); }
         return (p.ExitCode, output.Result + error.Result);
     });
+
+    /// <summary>Ends a run that a failed scenario left behind; its request would appear in the middle of the next one.</summary>
+    public void Abort() { try { _running?.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* finished */ } }
 
     public void Dispose() { try { _model.Kill(); } catch (InvalidOperationException) { } _model.Dispose(); }
 }

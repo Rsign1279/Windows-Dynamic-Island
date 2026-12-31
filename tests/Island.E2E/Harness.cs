@@ -46,6 +46,8 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is null) return;
         if (Desktop.ClassOf(Desktop.GetForegroundWindow()) is "Windows.UI.Core.CoreWindow") Desktop.Press(0x1B); // Start or search
+        // The runner's image starts wsl.exe by itself, now and then. Its window asks to install WSL and takes the keyboard.
+        foreach (var p in Process.GetProcessesByName("wsl")) { try { p.Kill(); } catch (Exception) { /* it just ended */ } }
         var closed = false;
         foreach (var w in Desktop.OtherWindows(_app?.Id)) 
         {
@@ -74,7 +76,13 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         catch (Exception e)
         {
             _results.Add((name, false, sw.Elapsed.TotalSeconds, e is Failure ? e.Message : e.ToString()));
-            try { Shot("FAIL-" + name.Replace(' ', '-'), full: true); File.WriteAllLines(Path.Combine(outDir, $"FAIL-{name.Replace(' ', '-')}.txt"), Desktop.Texts(Island)); }
+            try
+            {
+                var file = "FAIL-" + string.Concat(name.Where(c => c is ' ' || char.IsAsciiLetterOrDigit(c))).Replace(' ', '-'); // a colon would hide it in a stream
+                Shot(file, full: true);
+                File.WriteAllLines(Path.Combine(outDir, file + ".txt"), Desktop.Texts(Island));
+                if (Region.H > 60) { Desktop.Press(0x1B); Thread.Sleep(300); Desktop.Press(0x1B); } // no panel may be left for the next scenario
+            }
             catch (Exception) { /* the evidence is a bonus */ }
         }
         var r = _results[^1];

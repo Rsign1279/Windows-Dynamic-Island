@@ -232,7 +232,9 @@ if (RealClaude.Bin is not null)
         Scenario($"Claude Code: {(allow ? "allow" : "deny")} a real request", () =>
         {
             var project = Path.Combine(h.DataDir, allow ? "real-allow" : "real-deny");
-            var run = claude.Run(project);
+            var run = claude.Run(project, Path.Combine(h.OutDir, allow ? "36-real-debug.log" : "37-real-debug.log"));
+            try
+            {
             Check(WaitFor(() => run.IsCompleted || Shows(h.Island, "requires attention"), 100) && !run.IsCompleted, $"no approval card; {(run.IsCompleted ? run.Result.Output : "still running")}");
             h.Settle(); h.Shot(allow ? "36-real-approval" : "37-real-approval-deny");
             ClickOn(h.Island, "Review request");
@@ -245,6 +247,8 @@ if (RealClaude.Bin is not null)
             File.WriteAllText(Path.Combine(h.OutDir, allow ? "36-real.json" : "37-real.json"), run.Result.Output);
             Check(File.Exists(Path.Combine(project, "made.txt")) == allow, allow ? "Claude Code did not run the allowed command" : "Claude Code ran a denied command");
             Away();
+            }
+            finally { claude.Abort(); }
         });
     Scenario("Claude Code: disconnect", () =>
     {
