@@ -57,7 +57,7 @@ public sealed class LauncherService : ILauncherService, IDisposable
         lock (_gate)
         {
             if (_refresh is { IsCompleted: false }) return _refresh;
-            if (_apps is not null && _clock.GetUtcNow() - _refreshedAt < RefreshInterval) return Task.CompletedTask;
+            if (_apps is not null && (_clock.GetUtcNow() - _refreshedAt).Duration() < RefreshInterval) return Task.CompletedTask;
             return _refresh = Read();
         }
 
