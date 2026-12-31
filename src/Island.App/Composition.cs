@@ -62,7 +62,7 @@ internal sealed class Composition(SingleInstance instance)
 
         var scheduler = Own(new ActivityScheduler());
         scheduler.Configure(_settings.Current.Quiet, _settings.Current.Fullscreen);
-        _shell = Own(new IslandShell(scheduler, _settings, system, s => HostWindowFinder.Focus(s.HostProcessId), _log));
+        _shell = Own(new IslandShell(scheduler, _settings, system, s => HostWindowFinder.Focus(s.HostProcessId, s.ProjectName), _log));
         _hotkeys = Own(new Hotkeys(_shell.Window.Hwnd, _log));
         _shell.Window.MessageHook = OnMessage;
 
@@ -74,7 +74,7 @@ internal sealed class Composition(SingleInstance instance)
         var media = Own(new MediaService(_log));
         var spectrum = Own(new SpectrumService(media, _log));
         var agents = Own(new AgentService(_settings, _log));
-        var http = Own(new HttpClient { Timeout = TimeSpan.FromSeconds(20) });
+        var http = Own(HttpUsageProvider.CreateClient());
         var credentials = new CredentialStore(_log);
         var claude = new ClaudeUsageProvider(_paths.Root, _log);
         var providers = UsageProviders.Create(claude, credentials, http, _log);
@@ -101,7 +101,8 @@ internal sealed class Composition(SingleInstance instance)
         _shell.Presented += MeasureFrames;
 
         Own(new ActivityBridge(scheduler, media, agents, usage, _settings));
-        Own(new HookPipe(agents, _log)).Start();
+        if (!Own(new HookPipe(agents, _log)).Start())
+            _shell.Notify("Coding agents cannot connect", "Another program uses ISLAND's connection. Agents ask in their own window.");
         usage.Start();
 
         _tray = Own(new TrayIcon(_shell.Window.Hwnd, () => _shell.ToggleCurrent(), TrayMenu));
@@ -207,7 +208,7 @@ internal sealed class Composition(SingleInstance instance)
     private void OpenDataFolder()
     {
         Directory.CreateDirectory(_paths.Root);
-        using var _ = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { _paths.Root } });
+        using var _ = Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { ArgumentList = { _paths.Root } });
     }
 
     /// <summary>A second process does the deleting, because this one holds the files open.</summary>
@@ -234,7 +235,7 @@ internal sealed class Composition(SingleInstance instance)
             var credentials = new CredentialStore(NullLog.Instance);
             foreach (var p in UsageProviders.Create(new ClaudeUsageProvider(paths.Root, NullLog.Instance), credentials, new HttpClient(), NullLog.Instance).OfType<IKeyedUsageProvider>())
                 if (p.HasKey) p.SetKey(null);
-            if (Directory.Exists(paths.Root)) Directory.Delete(paths.Root, recursive: true);
+            paths.DeleteData();
             Startup.Set(false, Environment.ProcessPath!);
             return true;
         }
@@ -249,6 +250,7 @@ internal sealed class Composition(SingleInstance instance)
             var ok = true;
             foreach (var i in await manager.ListAsync())
                 if (i.Status is IntegrationStatus.Installed or IntegrationStatus.Outdated) ok &= (await manager.UninstallAsync(i.Id)).Success;
+                else if (i.Status == IntegrationStatus.Error) ok = false; // our hooks may still be in a file that cannot be read
             return ok;
         }).GetAwaiter().GetResult();
     }

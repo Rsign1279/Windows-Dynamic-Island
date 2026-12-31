@@ -115,6 +115,37 @@ public sealed class HttpProvidersTests
         }
     }
 
+    [Fact]
+    public async Task An_endless_answer_is_cut_off()
+    {
+        var body = new EndlessStream();
+        var (provider, _) = OpenRouter(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(body) });
+        provider.SetKey("sk-or-v1-secret");
+        Assert.Equal(ProviderStatus.Error, (await provider.FetchAsync(default)).Status);
+        Assert.InRange(body.Served, 1, 3 * 1024 * 1024);
+    }
+
+    private sealed class EndlessStream : Stream
+    {
+        public long Served;
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (Served > 64 * 1024 * 1024) throw new InvalidOperationException("Read far more than any answer holds.");
+            buffer.AsSpan(offset, count).Fill((byte)' ');
+            Served += count;
+            return count;
+        }
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     [Theory]
     [InlineData("short")]
     [InlineData("sk-or-v1-with space")]

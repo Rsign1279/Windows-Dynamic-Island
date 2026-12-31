@@ -24,6 +24,13 @@ function WaitFor([scriptblock]$condition, [int]$seconds) {
     for ($i = 0; $i -lt $seconds * 4; $i++) { if (& $condition) { return $true }; Start-Sleep -Milliseconds 250 }
     return $false
 }
+# A handle kept open here would make the next instance believe that ISLAND is already running.
+function HoldsMutex {
+    $mutex = $null
+    if (-not [Threading.Mutex]::TryOpenExisting('Local\IslandApp', [ref]$mutex)) { return $false }
+    $mutex.Dispose()
+    return $true
+}
 # Start-Process -Wait would also wait for the app that the setup starts.
 function Install($log, [string[]]$more) {
     $process = Start-Process $Setup (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$logs\$log.log`"") + $more) -PassThru
@@ -44,7 +51,7 @@ Assert ($entry.InstallLocation.TrimEnd('\') -eq $app) 'registered for this user 
 Assert (-not (Running)) 'a silent first install does not start the app'
 
 Start-Process $exe
-$launched = (WaitFor { $mutex = $null; [Threading.Mutex]::TryOpenExisting('Local\IslandApp', [ref]$mutex) } 30) -and (Running)
+$launched = (WaitFor { HoldsMutex } 30) -and (Running)
 if ($launched) { 'ok: the installed app runs' }
 elseif ($RequireLaunch) { throw 'The installed app did not stay running' }
 else { Write-Host '::warning title=installer/test.ps1::The app does not stay running yet, so closing it during an upgrade was not tested' }

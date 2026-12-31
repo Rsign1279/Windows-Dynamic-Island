@@ -12,8 +12,12 @@ internal static class JsonRead
     public static string? Str(this JsonElement e, string name, int maxLength = 128)
     {
         if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.String) return null;
-        var s = v.GetString()!;
-        return s.Length <= maxLength ? s : s[..maxLength];
+        try
+        {
+            var s = v.GetString()!;
+            return s.Length <= maxLength ? s : s[..maxLength];
+        }
+        catch (InvalidOperationException) { return null; } // half of a surrogate pair
     }
 
     public static double? Num(this JsonElement e, string name) =>

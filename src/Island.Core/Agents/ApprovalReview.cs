@@ -26,12 +26,6 @@ public sealed class ApprovalReview(TimeProvider time)
         else Current = same ?? pending.FirstOrDefault();
     }
 
-    /// <summary>Shows a particular request, unless another one is under review.</summary>
-    public void Select(ApprovalRequest request)
-    {
-        if (!IsReviewing) Current = request;
-    }
-
     public void BeginReview()
     {
         if (Current is null || IsReviewing) return;
@@ -43,6 +37,8 @@ public sealed class ApprovalReview(TimeProvider time)
     {
         if (IsReviewing) _readSince ??= time.GetUtcNow();
     }
+
+    public bool HasRead => _readSince is not null;
 
     public bool CanDeny => IsReviewing && !IsGone && Current!.SupportsDirectDecision && time.GetUtcNow() < Current.ExpiresAt;
 

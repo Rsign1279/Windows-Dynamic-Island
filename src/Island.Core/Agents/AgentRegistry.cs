@@ -162,7 +162,11 @@ internal sealed class AgentRegistry(TimeProvider time)
         : e.Session.LastUpdate + (IsActive(e.Session.State) ? Silence : KeepInactive);
 
     private AgentSession Disconnect(Entry entry) =>
-        entry.Session = entry.Session with { State = AgentState.Disconnected, Activity = null, ToolName = null, LastUpdate = time.GetUtcNow() };
+        entry.Session = entry.Session with
+        {
+            // Windows may give the process id to another program from now on.
+            State = AgentState.Disconnected, Activity = null, ToolName = null, HostProcessId = null, LastUpdate = time.GetUtcNow(),
+        };
 
     private void Evict() =>
         _sessions.Remove(_sessions.OrderBy(p => IsActive(p.Value.Session.State)).ThenBy(p => p.Value.Session.LastUpdate).First().Key);

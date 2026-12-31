@@ -1,6 +1,6 @@
 name: Release
 on:
-  push: { tags: ['v*'], branches: [agent/release] }
+  push: { tags: ['v*'] }
   workflow_dispatch:   # rehearsal: everything except the attestation and the release
 
 permissions:

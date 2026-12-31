@@ -26,7 +26,7 @@ cat <<NOTES
 Check a download against \`SHA256SUMS\`, and check that this repository's workflow built it:
 
 \`\`\`
-gh attestation verify ISLAND-$version-x64-setup.exe --repo ${GITHUB_REPOSITORY:-Rsign1279/windows-dynamic-island}
+gh attestation verify ISLAND-$version-x64-setup.exe --repo ${GITHUB_REPOSITORY:-Rsign1279/Windows-Dynamic-Island}
 \`\`\`
 
 By installing you accept the MIT License and the Microsoft Windows App SDK license terms, both included in the download.

@@ -63,6 +63,7 @@ internal sealed partial class SatelliteBar : Canvas
         ActivityKind.Agents => ("\uE99A", "Agents"),
         ActivityKind.Approval => ("\uE7BA", "An agent needs your approval"),
         ActivityKind.FileShelf => ("\uE8B7", "Files"),
+        ActivityKind.Home => ("\uE80F", "Home"),
         _ => ("\uEA8F", "Notification"),
     };
 }
