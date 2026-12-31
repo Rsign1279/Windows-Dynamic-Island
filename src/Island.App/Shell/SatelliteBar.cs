@@ -41,6 +41,14 @@ internal sealed partial class SatelliteBar : Canvas
         EntranceMotion.Play([.. satellites.Where(a => !before.Contains(a.Kind)).Select(a => _buttons[a.Kind])]);
     }
 
+    /// <summary>Forgets the pills, so that the next update makes new ones in the current colors.</summary>
+    public void Rebuild()
+    {
+        Children.Clear();
+        _buttons.Clear();
+        (_shown, _x) = ([], double.NaN);
+    }
+
     private Button GetButton(Activity a)
     {
         var (glyph, name) = Describe(a.Kind);

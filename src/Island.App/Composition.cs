@@ -58,13 +58,13 @@ internal sealed class Composition(SingleInstance instance)
         _settings = new SettingsStore(_paths, _log);
         _log.Enabled = _settings.Current.DiagnosticLogging;
         var system = Own(new SystemState());
-        Tokens.HighContrast = system.HighContrast;
 
         var scheduler = Own(new ActivityScheduler());
         scheduler.Configure(_settings.Current.Quiet, _settings.Current.Fullscreen);
         _shell = Own(new IslandShell(scheduler, _settings, system, s => HostWindowFinder.Focus(s.HostProcessId, s.ProjectName), _log));
         _hotkeys = Own(new Hotkeys(_shell.Window.Hwnd, _log));
         _shell.Window.MessageHook = OnMessage;
+        Win32.WTSRegisterSessionNotification(_shell.Window.Hwnd, 0);
         // Before anything that can fail or take time: a running instance can always be found and asked to quit.
         instance.Listen(() => _ui.TryEnqueue(() => { if (!_quitting) _shell.OpenCurrent(); }), () => _ui.TryEnqueue(Quit));
 
@@ -157,6 +157,9 @@ internal sealed class Composition(SingleInstance instance)
                     if (_settings.Current.AlwaysOnTop) _shell.Window.SetTopmost(true);
                 });
                 return null;
+            case Win32.WM_WTSSESSION_CHANGE when w is 7 or 8: // locked, unlocked
+                _ui.TryEnqueue(() => { if (!_quitting) _shell.SetAway(w == 7); });
+                return 0;
             case Win32.WM_ENDSESSION when w != 0: Teardown(); return 0;
         }
         return null;
@@ -287,7 +290,7 @@ internal sealed class Composition(SingleInstance instance)
     {
         if (_quitting) return;
         _quitting = true;
-        _settings.Changed -= OnSettings;
+        if (_settings is not null) _settings.Changed -= OnSettings; // null when not even the settings could be read
         while (_owned.TryPop(out var item))
         {
             // Every part gets its chance to close: pending approvals are released and the database is flushed.

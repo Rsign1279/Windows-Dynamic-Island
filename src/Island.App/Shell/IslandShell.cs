@@ -60,6 +60,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private double _wheel;
     private nint _previousForeground;
     private FileDropTarget? _drop;
+    private bool _contrast, _away;
     private MonitorInfo? _monitor;
 
     public IslandShell(ActivityScheduler scheduler, ISettingsService settings, SystemState system, Func<AgentSession, bool> focusHost, ILog log)
@@ -110,6 +111,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     public void Start()
     {
         ApplyProfile();
+        ApplyContrast();
         Place();
         var (size, radius) = DormantGeometry();
         (_target, _radius) = (size, radius);
@@ -148,7 +150,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
                 if (next is not null)
                 {
                     next.PreferredSizeChanged += Remorph;
-                    if (_active.Add(next)) next.Activate();
+                    if (!_away && _active.Add(next)) next.Activate();
                 }
                 _transition.Show(next);
             }
@@ -506,7 +508,32 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         if (old.Fullscreen != now.Fullscreen) SetFullscreen(_fullscreen);
     });
 
-    private void OnSystem() => _ui.TryEnqueue(() => { if (!_disposed) ApplyProfile(); });
+    private void OnSystem() => _ui.TryEnqueue(() =>
+    {
+        if (_disposed) return;
+        ApplyProfile();
+        if (_system.HighContrast == _contrast) return;
+        ApplyContrast();
+        _views.Clear(); // views read their colors when they are built; the current one is replaced here and leaves as usual
+        _satellites.Rebuild();
+        Render(_scheduler.Current);
+    });
+
+    private void ApplyContrast()
+    {
+        Tokens.HighContrast = _contrast = _system.HighContrast;
+        _surface.SetOutline(Tokens.SurfaceOutline, Tokens.SurfaceOutlineThickness);
+    }
+
+    /// <summary>While the PC is locked nobody sees the island, so nothing on it may listen to audio or animate.</summary>
+    public void SetAway(bool away)
+    {
+        if (_disposed || _away == away) return;
+        _away = away;
+        if (_view is not { } view) return;
+        if (away) Deactivate(view);
+        else if (_active.Add(view)) view.Activate();
+    }
 
     private void ApplyProfile() => _surface.Profile = MotionProfile.From(_settings.Current,
         !_system.AnimationsEnabled || (_settings.Current.BatterySaver && _system.EnergySaver));

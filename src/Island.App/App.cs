@@ -16,6 +16,7 @@ public sealed partial class App : Application, IXamlMetadataProvider
 
     public App()
     {
+        HighContrastAdjustment = ApplicationHighContrastAdjustment.None; // Tokens brings its own high-contrast colors
         UnhandledException += (_, e) =>
         {
             // A failing event handler should not close the island. It is logged and the shell keeps running.

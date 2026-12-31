@@ -374,6 +374,27 @@ Scenario("Starting it again opens it, ready to type", () =>
     Press(0x1B); Away();
     Eventually(() => h.Region.H < 60, "Escape does not close it");
 });
+Scenario("High contrast gives the island an outline at once", () =>
+{
+    var was = HighContrast.Get();
+    try
+    {
+        HighContrast.Set(true); Thread.Sleep(3000);
+        Move(midX, h.Region.T + 8); Thread.Sleep(700); h.Settle();
+        Press(0x11, 0x12, 0x49); // Ctrl+Alt+I
+        Eventually(() => h.Region.H > 100, "the island did not open"); h.Settle(); Thread.Sleep(500);
+        h.Shot("82-high-contrast");
+        using var edge = Capture(midX, h.Region.T + h.Region.H - 6, 1, 6);
+        Check(Enumerable.Range(0, 6).Any(y => edge.GetPixel(0, y) is { R: > 200, G: > 200, B: > 200 }), "no white outline at the bottom edge");
+        Press(0x1B); Away();
+    }
+    finally { HighContrast.Set(was); Thread.Sleep(3000); }
+    Move(midX, h.Region.T + 8); Thread.Sleep(700); Press(0x11, 0x12, 0x49);
+    Eventually(() => h.Region.H > 100, "the island did not open afterwards"); h.Settle(); Thread.Sleep(500);
+    using var plain = Capture(midX, h.Region.T + h.Region.H - 5, 1, 4);
+    Check(Enumerable.Range(0, 4).All(y => plain.GetPixel(0, y).R < 60), "the outline stays after high contrast was turned off");
+    Press(0x1B); Away();
+});
 Scenario("Survives an Explorer restart", () =>
 {
     foreach (var p in Process.GetProcessesByName("explorer")) p.Kill();
