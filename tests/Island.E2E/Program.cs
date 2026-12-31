@@ -314,9 +314,12 @@ Scenario("Usage dashboard", () =>
     h.Hook("statusline", $$$"""{"session_id":"e2e-3","cwd":"C:\\src","model":{"id":"test","display_name":"Test"},"version":"2.1.80","rate_limits":{"five_hour":{"used_percentage":42.4,"resets_at":{{{reset}}} },"seven_day":{"used_percentage":63.9,"resets_at":{{{week}}} } } }""");
     OpenFromHome("Usage");
     Eventually(() => Shows(h.Island, "Claude Code"), "Claude Code is not listed");
-    h.Settle(); Thread.Sleep(600); h.Shot("40-usage");
+    h.Settle(); Move(farX, farY); Thread.Sleep(600); h.Shot("40-usage");
     File.WriteAllLines(Path.Combine(h.OutDir, "40-usage.txt"), Texts(h.Island));
     Check(Shows(h.Island, "42%") || Shows(h.Island, "63%"), "the reported percentage is not shown");
+    // UI Automation reports what is left of a button after clipping.
+    var quiet = ByName(h.Island, Texts(h.Island).Select(t => t.Split(':', 2)[1]).First(t => t.EndsWith(" not connected")))!.Current.BoundingRectangle;
+    Check(quiet.Width >= 375, $"the highlight of a row is cut off at {quiet.Width}");
     Press(0x1B); Away();
 });
 

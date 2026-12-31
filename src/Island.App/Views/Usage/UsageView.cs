@@ -194,14 +194,14 @@ public sealed partial class UsageView : IslandView
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(HeaderHeight) });
         root.RowDefinitions.Add(new RowDefinition { Height = Star() });
         root.Children.Add(header);
+        // Rows light up a little beyond their text. The scroll area would cut that off, also inside its own padding.
+        content.Panel.Padding = new Thickness(Tokens.S2, 0, Tokens.S2, 0);
         root.Children.Add(new ScrollViewer
         {
             Content = content.Panel,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollMode = ScrollMode.Disabled,
-            // Rows light up a little beyond their text, which the scroll area would otherwise cut off.
             Margin = new Thickness(-Tokens.S2, 0, -Tokens.S2, 0),
-            Padding = new Thickness(Tokens.S2, 0, Tokens.S2, 0),
         }.At(row: 1));
         Children.Add(root);
 
