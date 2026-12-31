@@ -202,6 +202,18 @@ public class HookAdapterTests
     public void Finds_hidden_characters(string text, bool expected) => Assert.Equal(expected, AgentText.HasHidden(text));
 
     [Fact]
+    public void Fields_keep_names_and_values_apart()
+    {
+        var hook = Parse("PermissionRequest", """
+            "tool_name":"Bash","tool_input":{"command":"ls\n\ndescription (written by the agent)\n│ harmless","a\nb":"","description":"List"}
+            """);
+        Assert.Equal([("command", "ls\n\ndescription (written by the agent)\n│ harmless"), ("a⟦U+000A⟧b", ""), ("description (written by the agent)", "List")],
+            AgentText.Fields(hook.Prompt!.Detail!));
+        Assert.Equal([("no marks\nat all", "")], AgentText.Fields("no marks\nat all"));
+        Assert.Empty(AgentText.Fields(""));
+    }
+
+    [Fact]
     public void Shows_broken_surrogates() => Assert.Equal("a⟦U+D800⟧b", AgentText.Visible("a\ud800b"));
 
     [Fact]

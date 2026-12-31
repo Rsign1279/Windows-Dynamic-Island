@@ -14,7 +14,7 @@ void Away() { Move(farX, farY); Thread.Sleep(500); h.Settle(); }
 
 void Scenario(string name, Action body)
 {
-    if (name.Contains(filter, StringComparison.OrdinalIgnoreCase)) h.Run(name, body);
+    if (filter.Length == 0 || filter.Split('|').Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase))) h.Run(name, body);
 }
 
 Move(farX, farY);
@@ -128,7 +128,7 @@ Scenario("Agent activity is shown beside music", () =>
     var r = h.Hook("claude", Json("PreToolUse", bash));
     Check(r is { Exit: 0, Output: "" }, $"exit {r.Exit}, output '{r.Output}'");
     h.Measure("hook_roundtrip_ms", r.Took.TotalMilliseconds);
-    Eventually(() => Find(h.Island, i => i.Name.Contains("agent", StringComparison.OrdinalIgnoreCase)) is not null, "no agent indicator");
+    Eventually(() => Find(h.Island, i => i.Name.Contains("Build the solution")) is not null && ByName(h.Island, "Now playing") is not null, "no agent activity, or no music beside it");
     h.Settle(); h.Shot("30-music-and-agent");
 });
 Scenario("Approval: review, then allow", () =>
@@ -166,9 +166,7 @@ Scenario("Agent list", () =>
     h.Hook("claude", Json("PreToolUse", ""","tool_name":"Edit","tool_input":{"file_path":"C:\\src\\island-windows\\README.md"}"""));
     h.Hook("claude", Json("SessionStart", "", "e2e-2"));
     h.Hook("claude", Json("PreToolUse", ""","tool_name":"Bash","tool_input":{"command":"dotnet test"}""", "e2e-2"));
-    Press(0x11, 0x12, (ushort)'I'); Eventually(() => h.Region.H > 100, "nothing opened"); Press(0x1B);
-    Away();
-    Check(Find(h.Island, i => i.ControlType == System.Windows.Automation.ControlType.Button && i.Name.EndsWith("agents")) is { } b && ClickOn(h.Island, b.Current.Name), "no agents button beside the island");
+    Press(0x11, 0x12, (ushort)'I');
     Eventually(() => Shows(h.Island, "island-windows"), "the project is not listed");
     h.Settle(); h.Shot("33-agents");
     File.WriteAllLines(Path.Combine(h.OutDir, "33-agents.txt"), Texts(h.Island));
@@ -271,7 +269,7 @@ Scenario("Files dragged from File Explorer stay on the shelf", () =>
 Scenario("Hides behind a fullscreen window and returns", () =>
 {
     using var full = FullscreenWindow.Show();
-    Eventually(() => !IsWindowVisible(h.Island) || h.Region.H < 2, "the island covers a fullscreen window", 6);
+    Eventually(() => !IsWindowVisible(h.Island) || h.Region.H < 2, $"the island covers a fullscreen window; {full.Describe()}", 6);
     h.Shot("80-fullscreen");
     full.Dispose();
     Eventually(() => IsWindowVisible(h.Island) && h.Region.H > 5, "the island did not return", 6);

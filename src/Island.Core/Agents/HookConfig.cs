@@ -72,12 +72,13 @@ internal static partial class HookConfig
             : windows ? $"\"{path}\"" : $"'{path.Replace("'", "'\\''")}'";
     }
 
-    /// <summary>Gemini CLI runs the line with PowerShell on Windows, and counts timeouts in milliseconds.</summary>
+    /// <summary>Gemini CLI runs the line with PowerShell on Windows, and counts timeouts in milliseconds.
+    /// Its PreCompress event is left out: it comes with every turn, whether or not anything is compressed.</summary>
     public static Dictionary<string, JsonObject> Gemini(string hook, bool windows)
     {
         // PowerShell ends a quoted text at typographic quotes too.
         var command = windows ? $"& '{Regex.Replace(hook, "['\u2018-\u201B]", "$0$0")}' gemini" : $"'{hook.Replace("'", "'\\''")}' gemini";
-        return new[] { "SessionStart", "SessionEnd", "BeforeAgent", "AfterAgent", "BeforeTool", "AfterTool", "Notification", "PreCompress" }
+        return new[] { "SessionStart", "SessionEnd", "BeforeAgent", "AfterAgent", "BeforeTool", "AfterTool", "Notification" }
             .ToDictionary(e => e, _ => new JsonObject { ["type"] = "command", ["name"] = "island", ["command"] = command, ["timeout"] = 5000 });
     }
 

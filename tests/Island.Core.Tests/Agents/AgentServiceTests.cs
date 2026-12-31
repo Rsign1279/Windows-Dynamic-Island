@@ -316,6 +316,20 @@ public sealed class AgentServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Listeners_hear_of_changes_in_order()
+    {
+        // While a listener is busy with one change, the next one happens on another thread.
+        List<AgentState> heard = [];
+        _service.SessionTransitioned += s =>
+        {
+            if (s.State == AgentState.Idle) Task.Run(() => Send("UserPromptSubmit")).Wait();
+            heard.Add(s.State);
+        };
+        await Send("SessionStart");
+        Assert.Equal([AgentState.Idle, AgentState.Thinking], heard);
+    }
+
+    [Fact]
     public async Task Concurrent_messages_are_safe()
     {
         await Task.WhenAll(Enumerable.Range(0, 200).Select(i => Task.Run(async () =>
