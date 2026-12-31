@@ -20,17 +20,24 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     public string DataDir { get; } = Path.Combine(Path.GetTempPath(), "island-e2e-" + Environment.ProcessId);
     public nint Island { get; private set; }
     public Process App => _app ?? throw new Failure("app is not running");
+    public bool IsRunning => _app is { HasExited: false };
     public string Note { get; set; } = "";
     public string HookExe => Path.Combine(appDir, "island-hook.exe");
 
     public void Launch()
     {
         var sw = Stopwatch.StartNew();
-        _app = NormalUser.Start(Path.Combine(appDir, "Island.exe"), new Dictionary<string, string> { ["ISLAND_DATA_DIR"] = DataDir });
+        _app = NormalUser.Start(Path.Combine(appDir, "Island.exe"), new Dictionary<string, string>
+        {
+            ["ISLAND_DATA_DIR"] = DataDir,
+            // Never the user's own Claude Code settings.
+            ["CLAUDE_CONFIG_DIR"] = Path.Combine(DataDir, "claude-config"),
+            ["PATH"] = (RealClaude.Bin is { } bin ? bin + ";" : "") + Environment.GetEnvironmentVariable("PATH"),
+        });
         if (!Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && Desktop.IsWindowVisible(Island) && Desktop.RegionOf(Island).W > 10, 20))
             throw new Failure($"no island window; exited={_app.HasExited}");
         Measure("startup_ms", sw.ElapsedMilliseconds);
-        Note = $"integrity 0x{NormalUser.Integrity(_app):X}";
+        Note = $"integrity 0x{NormalUser.Integrity(_app):X}, Explorer {string.Join(", ", Process.GetProcessesByName("explorer").Select(p => $"0x{NormalUser.Integrity(p):X}"))}";
     }
 
     /// <summary>A runner shows dialogs, prompts and leftovers of a failed scenario at any time. On a real PC nothing is closed.</summary>

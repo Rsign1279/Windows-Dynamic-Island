@@ -9,6 +9,7 @@ var filter = args.Length > 2 ? args[2] : "";
 using var h = new Harness(args[0], args[1]);
 Directory.CreateDirectory(h.DataDir);
 File.WriteAllText(Path.Combine(h.DataDir, "settings.json"), """{ "diagnosticLogging": true }""");
+var claudeConfig = Directory.CreateDirectory(Path.Combine(h.DataDir, "claude-config")).FullName;
 int midX = ScreenWidth / 2, farX = 40, farY = ScreenHeight - 120;
 void Away() { Move(farX, farY); Thread.Sleep(500); h.Settle(); }
 
@@ -62,6 +63,25 @@ Scenario("Settings", () =>
 });
 
 // ---- music: a real Windows media session published by tests/Island.TestMediaPlayer -------------------------------
+
+Scenario("Music from Microsoft Edge", () =>
+{
+    using var edge = EdgePlayer.Start(Path.Combine(h.DataDir, "edge"));
+    Check(edge is not null, "Edge is not installed");
+    Eventually(() => edge!.Title.Contains("island-playing"), "Edge does not play", 40);
+    Eventually(() => h.Region.H is > 28 and < 60 && h.Region.W > 100, "no compact music pill", 15);
+    Thread.Sleep(1500); h.Settle(); h.Shot("15-edge-compact");
+    Press(0x11, 0x12, (ushort)'I');
+    Eventually(() => Shows(h.Island, "Played by Edge") && Shows(h.Island, "A real browser"), "title or artist is missing");
+    h.Settle(); h.Shot("16-edge-expanded");
+    File.WriteAllLines(Path.Combine(h.OutDir, "16-edge.txt"), Texts(h.Island));
+    Check(ClickOn(h.Island, "Pause"), "no Pause button");
+    Eventually(() => edge!.Title.Contains("island-paused"), "Edge did not pause");
+    h.Settle(); Check(ClickOn(h.Island, "Play"), "no Play button");
+    Eventually(() => edge!.Title.Contains("island-playing"), "Edge did not resume");
+    Press(0x1B); Away();
+});
+Scenario("The island rests when the music app is gone", () => Eventually(() => h.Region.H < 24, "music is still shown", 15));
 
 using var player = TestPlayer.Start(tracks: 40);
 Scenario("Music appears without taking focus", () =>
@@ -182,6 +202,60 @@ Scenario("Completion returns to music by itself", () =>
 });
 
 // ---- usage: the documented status line payload, sent through the relay ------------------------------------------
+
+// ---- the real Claude Code program, connected the way a person does it ----------------------------------------------
+
+if (RealClaude.Bin is not null)
+{
+    using var claude = new RealClaude(claudeConfig);
+    var settingsFile = Path.Combine(claudeConfig, "settings.json");
+    void OpenAgentSettings()
+    {
+        OpenFromHome("Settings");
+        Eventually(() => ByName(h.Island, "Coding agents") is not null, "no Coding agents page"); h.Settle();
+        ClickOn(h.Island, "Coding agents");
+    }
+    Scenario("Claude Code: connect in the settings", () =>
+    {
+        File.WriteAllText(settingsFile, """{ "cleanupPeriodDays": 33 }""");
+        OpenAgentSettings();
+        Eventually(() => ByName(h.Island, "Connect Claude Code") is not null, "cannot connect Claude Code", 10);
+        h.Settle(); ClickOn(h.Island, "Connect Claude Code");
+        Eventually(() => ByName(h.Island, "Remove Claude Code") is not null, "Claude Code is not connected", 25);
+        h.Settle(); h.Shot("35-claude-connected");
+        var text = File.ReadAllText(settingsFile);
+        Check(text.Contains("PermissionRequest") && text.Contains("\"cleanupPeriodDays\": 33"), "the hooks are missing, or the user's own setting is gone");
+        Press(0x1B); Away();
+    });
+    foreach (var allow in new[] { true, false })
+        Scenario($"Claude Code: {(allow ? "allow" : "deny")} a real request", () =>
+        {
+            var project = Path.Combine(h.DataDir, allow ? "real-allow" : "real-deny");
+            var run = claude.Run(project);
+            Check(WaitFor(() => run.IsCompleted || Shows(h.Island, "requires attention"), 100) && !run.IsCompleted, $"no approval card; {(run.IsCompleted ? run.Result.Output : "still running")}");
+            h.Settle(); h.Shot(allow ? "36-real-approval" : "37-real-approval-deny");
+            ClickOn(h.Island, "Review request");
+            Eventually(() => Shows(h.Island, "echo hi > made.txt"), "the command is not shown");
+            h.Settle(); Thread.Sleep(900);
+            Check(!File.Exists(Path.Combine(project, "made.txt")), "the command ran before it was allowed");
+            Check(ClickOn(h.Island, allow ? "Allow once" : "Deny"), "no such button");
+            Check(run.Wait(90_000), "Claude Code did not finish");
+            h.Note = $"exit {run.Result.Exit}, command ran: {File.Exists(Path.Combine(project, "made.txt"))}";
+            File.WriteAllText(Path.Combine(h.OutDir, allow ? "36-real.json" : "37-real.json"), run.Result.Output);
+            Check(File.Exists(Path.Combine(project, "made.txt")) == allow, allow ? "Claude Code did not run the allowed command" : "Claude Code ran a denied command");
+            Away();
+        });
+    Scenario("Claude Code: disconnect", () =>
+    {
+        OpenAgentSettings();
+        Eventually(() => ByName(h.Island, "Remove Claude Code") is not null, "cannot disconnect", 10);
+        h.Settle(); ClickOn(h.Island, "Remove Claude Code");
+        Eventually(() => ByName(h.Island, "Connect Claude Code") is not null, "still connected", 10);
+        var text = File.ReadAllText(settingsFile);
+        Check(!text.Contains("island-hook") && text.Contains("\"cleanupPeriodDays\": 33"), "the hooks are still there, or the user's own setting is gone");
+        Press(0x1B); Away();
+    });
+}
 
 Scenario("Usage dashboard", () =>
 {
@@ -315,6 +389,7 @@ Scenario("Quits cleanly and starts again with a damaged settings file", () =>
 });
 Scenario("The relay lets agents continue when Island is closed", () =>
 {
+    if (h.IsRunning) h.Quit();
     var r = h.Hook("claude", Json("PermissionRequest", bash));
     h.Measure("hook_closed_ms", r.Took.TotalMilliseconds);
     Check(r is { Exit: 0, Output: "" } && r.Took.TotalSeconds < 2, $"exit {r.Exit}, output '{r.Output}', {r.Took.TotalMilliseconds:0} ms");
