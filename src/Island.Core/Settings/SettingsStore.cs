@@ -12,8 +12,9 @@ namespace Island.Core.Settings;
 internal sealed partial class SettingsJson : JsonSerializerContext;
 
 /// <summary>
-/// Settings in a versioned JSON file. A file that cannot be read is kept aside as settings.corrupt-*.json and
-/// defaults are used. One bad value resets only that value. A file from a newer version is backed up before it is written.
+/// Settings in a versioned JSON file. A file that cannot be understood is moved aside as settings.corrupt-*.json and
+/// defaults are used. One bad value resets only that value. A file from a newer version, or one that another program
+/// had locked, is backed up before it is written.
 /// </summary>
 public sealed class SettingsStore : ISettingsService
 {
@@ -21,6 +22,8 @@ public sealed class SettingsStore : ISettingsService
     private readonly ILog _log;
     private readonly Lock _gate = new();
     private IslandSettings _current;
+    /// <summary>Set while the file holds something we did not write and must not lose.</summary>
+    private string? _keepAs;
 
     public SettingsStore(AppPaths paths, ILog log)
     {
@@ -56,23 +59,25 @@ public sealed class SettingsStore : ISettingsService
         try
         {
             if (!File.Exists(_paths.Settings)) return new();
-            text = File.ReadAllText(_paths.Settings);
+            using var reader = new StreamReader(new FileStream(_paths.Settings, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+            text = reader.ReadToEnd();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             _log.Error("settings", "cannot read settings, using defaults", e);
+            _keepAs = "unread";
             return new();
         }
 
         JsonObject? json;
-        try { json = JsonNode.Parse(text, null, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }) as JsonObject; }
+        try { json = JsonNode.Parse(text, null, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip, AllowDuplicateProperties = false }) as JsonObject; }
         catch (JsonException) { json = null; }
         if (json is null)
         {
-            Backup("corrupt");
+            if (!Keep("corrupt", File.Move)) _keepAs = "corrupt";
             return new();
         }
-        if (json["version"] is JsonValue v && v.TryGetValue(out int version) && version > IslandSettings.CurrentVersion) Backup($"v{version}");
+        if (json["version"] is JsonValue v && v.TryGetValue(out int version) && version > IslandSettings.CurrentVersion) _keepAs = $"v{version}";
         return Normalize(Read(json));
     }
 
@@ -98,14 +103,24 @@ public sealed class SettingsStore : ISettingsService
         return merged.Deserialize(SettingsJson.Default.IslandSettings)!;
     }
 
-    private void Backup(string tag)
+    private bool Keep(string tag, Action<string, string, bool> how)
     {
-        try { File.Copy(_paths.Settings, Path.Combine(_paths.Root, $"settings.{tag}-{DateTime.UtcNow:yyyyMMddHHmmssfff}.json"), true); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _log.Error("settings", "backup failed", e); }
+        try
+        {
+            how(_paths.Settings, Path.Combine(_paths.Root, $"settings.{tag}-{DateTime.UtcNow:yyyyMMddHHmmssfff}.json"), true);
+            return true;
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _log.Error("settings", "backup failed", e); return false; }
     }
 
     private void Save(IslandSettings s)
     {
+        if (_keepAs is { } tag)
+        {
+            if (!Keep(tag, File.Copy)) { LastSaveFailed = true; return; }
+            _keepAs = null;
+        }
         try
         {
             Directory.CreateDirectory(_paths.Root);
