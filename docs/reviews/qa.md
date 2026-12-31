@@ -139,9 +139,10 @@ Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same
 - **Seen:** the x64 machine runs Windows Server, where animations are off. ISLAND followed that, so until commit `198c4df` no x64 run tested
   or measured motion, and nobody had noticed.
 - **Change:** the tests turn animations on and put the setting back at the end.
-- **Found with it:** a running ISLAND did not notice when the setting changed. `UISettings` was not telling it. ISLAND now asks Windows
-  whenever Windows announces a changed setting.
-- **Regression test:** "Follows Windows' animation setting while running" failed before the fix, on both machines.
+- **Found with it:** a running ISLAND did not notice when the setting changed. It relied on `UISettings.AnimationsEnabledChanged`, which did
+  not fire once in [four changes](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52911948717) on each machine. Windows' message about changed settings came every time, within 5 ms, and ISLAND now uses that.
+- **Regression test:** "Follows Windows' animation setting while running". Its first version was wrong: it changed the setting without saving it,
+  and Windows announces only saved changes.
 
 ## E2E scenarios to add
 
