@@ -1,6 +1,7 @@
 ; Per-user installer. Built by build/package.ps1, which passes Version, Platform, Source and License.
 ; Contract with the app: a running instance holds the mutex Local\IslandApp, "Island.exe --quit" asks it to exit,
-; "Island.exe --uninstall-integrations" removes ISLAND's hooks from other tools and exits 0 on success, and the
+; "Island.exe --uninstall-integrations" removes ISLAND's hooks from other tools and exits 0 on success,
+; "Island.exe --delete-data" deletes the data folder and the saved keys and exits 0 on success, and the
 ; HKCU Run value "ISLAND" is what the app's "launch at startup" setting toggles.
 
 #define Exe "Island.exe"
@@ -138,9 +139,26 @@ begin
     RegDeleteValue(HKCU, RunKey, 'ISLAND');
 end;
 
-procedure CurUninstallStepChanged(Step: TUninstallStep);
+{ The app does it, before its files are removed: saved keys are in Credential Manager, not in the folder. }
+procedure OfferToDeleteData;
 var
   Data: String;
+  Code: Integer;
+begin
+  if UninstallSilent then
+    Exit;
+  Data := ExpandConstant('{localappdata}\Island');
+  if MsgBox('Also delete your ISLAND settings, clipboard history, logs and saved keys?' + #13#10 + Data, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) <> IDYES then
+    Exit;
+  if not Exec(ExpandConstant('{app}\{#Exe}'), '--delete-data', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Code := -1;
+  Log(Format('Deleting user data: exit code %d', [Code]));
+  if Code <> 0 then
+    MsgBox('Some data could not be deleted. Delete the folder yourself, and in Windows Credential Manager the entries that start with "ISLAND/":'
+      + #13#10 + Data, mbInformation, MB_OK);
+end;
+
+procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
   if Step = usUninstall then
   begin
@@ -151,12 +169,6 @@ begin
     end;
     RemoveIntegrations;
     RemoveRunValue;
-  end;
-  if Step = usPostUninstall then
-  begin
-    Data := ExpandConstant('{localappdata}\Island');
-    if DirExists(Data) and not UninstallSilent then
-      if MsgBox('Also delete your ISLAND settings, clipboard history and logs?' + #13#10 + Data, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-        DelTree(Data, True, True, True);
+    OfferToDeleteData;
   end;
 end;
