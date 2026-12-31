@@ -20,11 +20,3 @@ Contributions are accepted under the [MIT License](LICENSE).
 ## Security
 
 Please report vulnerabilities privately through the repository's **Security** tab ("Report a vulnerability"), not in an issue.
-
-## Release
-
-1. Set the version in `Directory.Build.props` and `src/Island.App/app.manifest`, and give `CHANGELOG.md` a section for it. Wait until `main` is green.
-2. On GitHub, open *Releases > Draft a new release*, create the tag `v<version>` on `main` and publish. Leave the text empty. Pushing the tag does the same.
-3. The release workflow builds and tests that commit, then adds the installers, portable zips, checksums and text to the release. This takes about 10 minutes.
-
-To rehearse, run the *Release* workflow by hand. It does everything except publish.

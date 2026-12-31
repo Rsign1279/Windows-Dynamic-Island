@@ -45,6 +45,8 @@ on success), and start at sign-in is the value `ISLAND` under
 1. Set `<Version>` in `Directory.Build.props` and `src/Island.App/app.manifest`, and complete that version's section in `CHANGELOG.md`.
 2. Optionally rehearse: run the **Release** workflow by hand. It does everything except the attestation and the release.
 3. Push the tag, for example `git tag v0.1.0 && git push origin v0.1.0`. A tag that does not match the version fails.
+   Or, on GitHub: *Releases > Draft a new release*, create that tag on `main`, leave the text empty and publish. The workflow then
+   adds the files and the text to that release, in about 10 minutes.
 
 The workflow runs all of CI for both architectures on native runners, then publishes the packages with `SHA256SUMS` and a
 [build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations).
