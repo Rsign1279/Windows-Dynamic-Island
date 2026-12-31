@@ -98,4 +98,19 @@ public class ActivityBridgeTests
         _time.Advance(TimeSpan.FromSeconds(9)); _settings.Update(s => s with { NotifyUsage = false });
         _usage.Cross(95); Assert.Null(Primary);
     }
+
+    [Theory]
+    [InlineData(AgentState.WaitingForInput, AgentState.Completed), InlineData(AgentState.WaitingForInput, AgentState.Failed)]
+    [InlineData(AgentState.Blocked, AgentState.WaitingForInput), InlineData(AgentState.Failed, AgentState.Completed)]
+    public void Only_the_latest_news_about_an_agent_is_shown(AgentState older, AgentState newer)
+    {
+        _agents.Move("a", older);
+        var first = Primary!.Title;
+        _agents.Move("a", newer);
+        for (var i = 0; i < 40; i++)
+        {
+            Assert.NotEqual(first, Primary?.Title);
+            _time.Advance(TimeSpan.FromSeconds(0.5));
+        }
+    }
 }

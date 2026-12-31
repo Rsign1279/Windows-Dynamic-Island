@@ -64,6 +64,41 @@ public sealed class AgentServiceTests : IDisposable
         Assert.Equal(AgentState.Idle, Session.State);
     }
 
+    [Theory]
+    [InlineData(1), InlineData(400)]
+    public async Task Setting_the_clock_back_does_not_freeze_a_session(int days)
+    {
+        await Send("UserPromptSubmit");
+        _time.SetBack(TimeSpan.FromDays(days));
+        await Send("PreToolUse", BashInput);
+        Assert.Equal(AgentState.RunningTools, Session.State);
+        await Send("Stop");
+        Assert.Equal(AgentState.Completed, Session.State);
+        Assert.Equal(_time.Now, Session.LastUpdate);
+        _time.Advance(AgentRegistry.KeepInactive + TimeSpan.FromMinutes(1));
+        Assert.Empty(_service.Sessions);
+    }
+
+    [Fact]
+    public async Task A_session_can_be_resumed_after_the_clock_was_set_back()
+    {
+        await Send("SessionStart");
+        await Send("SessionEnd");
+        _time.SetBack(TimeSpan.FromHours(3));
+        await Send("SessionStart");
+        Assert.Equal(AgentState.Idle, Session.State);
+    }
+
+    [Fact]
+    public async Task Requests_of_sessions_that_were_pushed_out_go_with_them()
+    {
+        _settings.Current = _settings.Current with { AgentApprovalsEnabled = false };
+        for (var i = 0; i < AgentRegistry.MaxSessions + 20; i++) await Send("PermissionRequest", BashInput, session: $"s{i}");
+        var known = _service.Sessions.Select(s => s.SessionId).ToHashSet();
+        Assert.Equal(AgentRegistry.MaxSessions, known.Count);
+        Assert.All(_service.PendingApprovals, p => Assert.Contains(p.SessionId, known));
+    }
+
     [Fact]
     public async Task A_wrong_clock_does_not_freeze_a_session()
     {
