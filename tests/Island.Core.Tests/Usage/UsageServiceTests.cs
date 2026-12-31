@@ -13,9 +13,11 @@ public sealed class UsageServiceTests : IDisposable
     private readonly List<int> _crossed = [];
     public void Dispose() => _dir.Dispose();
 
-    private UsageService Create(params IUsageProvider[] providers)
+    private UsageService Create(params IUsageProvider[] providers) => Create(TimeSpan.FromSeconds(30), providers);
+
+    private UsageService Create(TimeSpan timeout, params IUsageProvider[] providers)
     {
-        var service = new UsageService(providers, _settings, _dir.Path, NullLog.Instance, _time, TimeSpan.FromMilliseconds(300));
+        var service = new UsageService(providers, _settings, _dir.Path, NullLog.Instance, _time, timeout);
         service.ThresholdCrossed += (_, _, threshold) => _crossed.Add(threshold);
         return service;
     }
@@ -34,7 +36,7 @@ public sealed class UsageServiceTests : IDisposable
     {
         var hangs = new FakeProvider("hangs", _ => new TaskCompletionSource<UsageSnapshot>().Task);
         var throws = new FakeProvider("throws", _ => throw new InvalidOperationException("secret detail"));
-        using var service = Create(throws, hangs, Sequence((10, null)));
+        using var service = Create(TimeSpan.FromMilliseconds(300), throws, hangs, Sequence((10, null)));
         await service.RefreshAsync();
         Assert.Equal([ProviderStatus.Error, ProviderStatus.Error, ProviderStatus.Ok], service.Snapshots.Select(s => s.Status));
         Assert.DoesNotContain(service.Snapshots, s => s.Message?.Contains("secret") == true);
@@ -188,5 +190,41 @@ public sealed class UsageServiceTests : IDisposable
         Assert.Equal(ProviderStatus.AuthenticationRequired, service.Snapshots.Single().Status);
         Assert.Empty(service.Snapshots.Single().Metrics);
         Assert.Empty(keys.Items);
+    }
+
+    [Fact]
+    public async Task Setting_the_clock_back_does_not_stop_the_refreshes()
+    {
+        var provider = Sequence((10, null));
+        using var service = Create(provider);
+        await service.RefreshDueAsync(default);
+        _time.Now -= TimeSpan.FromDays(1);
+        Assert.InRange(service.NextDelay(), TimeSpan.Zero, TimeSpan.FromSeconds(1));
+        await service.RefreshDueAsync(default);
+        Assert.Equal(2, provider.Calls);
+        await service.RefreshDueAsync(default);
+        Assert.Equal(2, provider.Calls);
+    }
+
+    [Fact]
+    public async Task Opening_after_the_clock_was_set_back_reads_again()
+    {
+        var provider = Sequence((10, null));
+        using var service = Create(provider);
+        await service.RefreshDueAsync(default);
+        _time.Now -= TimeSpan.FromMinutes(1); // too little to look like a clock change by itself
+        service.IsForeground = true;
+        await service.RefreshDueAsync(default);
+        Assert.Equal(2, provider.Calls);
+    }
+
+    [Fact]
+    public async Task A_damaged_alert_file_does_not_stop_the_refreshes()
+    {
+        _dir.File("usage-alerts.json", """{ "p/w": null, "other/w": null }""");
+        using var service = Create(Sequence((95, Start.AddHours(2))));
+        await service.RefreshAsync();
+        Assert.Single(service.Snapshots);
+        Assert.Single(_crossed);
     }
 }

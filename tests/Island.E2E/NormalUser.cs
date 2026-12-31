@@ -1,16 +1,18 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 
 namespace Island.E2E;
 
 /// <summary>
-/// Starts programs with the rights File Explorer has. A CI runner is elevated, people's apps are not, and Windows refuses
-/// drag and drop from a normal program to an elevated one.
+/// Starts programs with the rights an app normally has. A CI runner is an administrator without UAC, people's apps are not:
+/// they get a filtered token at medium integrity, and that decides for example whether drag and drop works.
 /// </summary>
 internal static unsafe partial class NormalUser
 {
-    private const uint Query = 0x8, AllForLaunch = 0x1 | 0x2 | 0x8 | 0x80 | 0x100; // assign, duplicate, query, adjust default, adjust session
+    private const uint Query = 0x8;
     [StructLayout(LayoutKind.Sequential)] private struct STARTUPINFO { public int Cb; public nint Reserved, Desktop, Title; public fixed int Rest[8]; public short Show, Cb2; public nint Reserved2, In, Out, Err; }
     [StructLayout(LayoutKind.Sequential)] private struct PROCESS_INFORMATION { public nint Process, Thread; public int Pid, Tid; }
 
@@ -18,7 +20,10 @@ internal static unsafe partial class NormalUser
     [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetTokenInformation(nint token, int kind, void* data, int size, out int needed);
     [LibraryImport("advapi32.dll")] private static partial uint* GetSidSubAuthority(nint sid, uint index);
     [LibraryImport("advapi32.dll")] private static partial byte* GetSidSubAuthorityCount(nint sid);
-    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool DuplicateTokenEx(nint token, uint access, nint attributes, int level, int type, out nint copy);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SetTokenInformation(nint token, int kind, void* data, int size);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SaferCreateLevel(uint scope, uint level, uint flags, out nint handle, nint reserved);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SaferComputeTokenFromLevel(nint level, nint token, out nint result, uint flags, nint reserved);
+    [LibraryImport("advapi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SaferCloseLevel(nint level);
     [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool CreateProcessWithTokenW(nint token, uint logon, string app, [In, Out] char[] commandLine, uint flags, char[] environment, string directory, in STARTUPINFO startup, out PROCESS_INFORMATION process);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool CloseHandle(nint h);
@@ -37,11 +42,37 @@ internal static unsafe partial class NormalUser
         finally { CloseHandle(token); }
     }
 
+    /// <summary>What "runas /trustlevel:0x20000" uses, plus access for the user to what the process creates.</summary>
+    private static nint FilteredToken()
+    {
+        if (!SaferCreateLevel(2, 0x20000, 1, out var level, 0)) throw new Win32Exception();
+        try
+        {
+            if (!SaferComputeTokenFromLevel(level, 0, out var token, 0, 0)) throw new Win32Exception();
+            using var me = WindowsIdentity.GetCurrent();
+            byte[] user = Bytes(me.User!), medium = Bytes(new SecurityIdentifier("S-1-16-8192"));
+            var dacl = new DiscretionaryAcl(false, false, 2);
+            dacl.AddAccess(AccessControlType.Allow, me.User!, 0x10000000, 0, 0);
+            dacl.AddAccess(AccessControlType.Allow, new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), 0x10000000, 0, 0);
+            var acl = new byte[dacl.BinaryLength]; dacl.GetBinaryForm(acl, 0);
+            fixed (byte* u = user, m = medium, d = acl)
+            {
+                var label = stackalloc nint[2]; label[0] = (nint)m; label[1] = 0x20; // SE_GROUP_INTEGRITY
+                nint owner = (nint)u, list = (nint)d;
+                if (!SetTokenInformation(token, 4, &owner, sizeof(nint)) || !SetTokenInformation(token, 6, &list, sizeof(nint))
+                    || !SetTokenInformation(token, 25, label, 2 * sizeof(nint) + medium.Length)) throw new Win32Exception();
+            }
+            return token;
+        }
+        finally { SaferCloseLevel(level); }
+    }
+
+    private static byte[] Bytes(SecurityIdentifier sid) { var b = new byte[sid.BinaryLength]; sid.GetBinaryForm(b, 0); return b; }
+
     public static Process Start(string exe, IReadOnlyDictionary<string, string> variables)
     {
         using var self = Process.GetCurrentProcess();
-        using var explorer = Process.GetProcessesByName("explorer").FirstOrDefault(p => p.SessionId == self.SessionId);
-        if (explorer is null || Integrity(self) <= Integrity(explorer))
+        if (Integrity(self) <= 0x2000)
         {
             var info = new ProcessStartInfo(exe) { UseShellExecute = false };
             foreach (var (k, v) in variables) info.Environment[k] = v;
@@ -51,20 +82,15 @@ internal static unsafe partial class NormalUser
         foreach (System.Collections.DictionaryEntry e in Environment.GetEnvironmentVariables()) all[(string)e.Key] = (string)e.Value!;
         foreach (var (k, v) in variables) all[k] = v;
         var block = (string.Concat(all.Select(e => $"{e.Key}={e.Value}\0")) + "\0").ToCharArray();
-        if (!OpenProcessToken(explorer.Handle, 0x2, out var token)) throw new Win32Exception();
+        var token = FilteredToken();
         try
         {
-            if (!DuplicateTokenEx(token, AllForLaunch, 0, 2, 1, out var copy)) throw new Win32Exception();
-            try
-            {
-                var startup = new STARTUPINFO { Cb = sizeof(STARTUPINFO) };
-                if (!CreateProcessWithTokenW(copy, 0, exe, $"\"{exe}\"\0".ToCharArray(), 0x400, block, Path.GetDirectoryName(exe)!, startup, out var started)) throw new Win32Exception();
-                var process = Process.GetProcessById(started.Pid);
-                _ = process.SafeHandle; // keeps the exit code readable
-                CloseHandle(started.Thread); CloseHandle(started.Process);
-                return process;
-            }
-            finally { CloseHandle(copy); }
+            var startup = new STARTUPINFO { Cb = sizeof(STARTUPINFO) };
+            if (!CreateProcessWithTokenW(token, 0, exe, $"\"{exe}\"\0".ToCharArray(), 0x400, block, Path.GetDirectoryName(exe)!, startup, out var started)) throw new Win32Exception();
+            var process = Process.GetProcessById(started.Pid);
+            _ = process.SafeHandle; // keeps the exit code readable
+            CloseHandle(started.Thread); CloseHandle(started.Process);
+            return process;
         }
         finally { CloseHandle(token); }
     }

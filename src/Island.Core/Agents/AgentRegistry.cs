@@ -41,6 +41,7 @@ internal sealed class AgentRegistry(TimeProvider time)
         var now = time.GetUtcNow();
         // The time comes from another process; do not let a wrong clock freeze or reorder a session.
         var at = e.Timestamp > now ? now : e.Timestamp < now - MaxDelay ? now - MaxDelay : e.Timestamp;
+        FollowClock(now);
         if (_ended.TryGetValue(key, out var end) && at <= end) return null;
         if (e.SessionEnded)
         {
@@ -152,8 +153,23 @@ internal sealed class AgentRegistry(TimeProvider time)
     /// <summary>When <see cref="Expire"/> next has something to do.</summary>
     public DateTimeOffset? NextDeadline()
     {
+        FollowClock(time.GetUtcNow());
         var next = _sessions.Values.Select(Deadline).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
         return next == DateTimeOffset.MaxValue ? null : next;
+    }
+
+    /// <summary>
+    /// After the clock was set back, everything known lies in the future: new events would look late and nothing would
+    /// expire until the clock has caught up.
+    /// </summary>
+    private void FollowClock(DateTimeOffset now)
+    {
+        foreach (var entry in _sessions.Values.Where(e => e.Session.LastUpdate - now > MaxDelay || e.LastEvent - now > MaxDelay))
+        {
+            entry.LastEvent = now - MaxDelay;
+            entry.Session = entry.Session with { LastUpdate = now, StartedAt = entry.Session.StartedAt > now ? now : entry.Session.StartedAt };
+        }
+        foreach (var key in _ended.Where(e => e.Value - now > MaxDelay).Select(e => e.Key).ToArray()) _ended.Remove(key);
     }
 
     private static DateTimeOffset Deadline(Entry e) =>

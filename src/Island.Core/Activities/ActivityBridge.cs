@@ -26,7 +26,7 @@ public sealed class ActivityBridge : IDisposable
     public ActivityBridge(ActivityScheduler scheduler, IMediaService media, IAgentService agents, IUsageService usage, ISettingsService settings, TimeProvider? time = null)
     {
         (_scheduler, _media, _agents, _usage, _settings, _time) = (scheduler, media, agents, usage, settings, time ?? TimeProvider.System);
-        _pauseTimer = _time.CreateTimer(_ => _scheduler.Withdraw(MediaId), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _pauseTimer = _time.CreateTimer(_ => OnPausedLong(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         _media.Changed += OnMedia;
         _agents.Changed += OnAgents;
         _agents.SessionTransitioned += OnTransition;
@@ -65,6 +65,12 @@ public sealed class ActivityBridge : IDisposable
         }
     }
 
+    private void OnPausedLong()
+    {
+        // Playback may have resumed just as the timer fired.
+        lock (_gate) if (_lastState == PlaybackState.Paused) _scheduler.Withdraw(MediaId);
+    }
+
     public static bool IsWorking(AgentState s) => s is AgentState.Initializing or AgentState.Thinking or AgentState.Executing
         or AgentState.RunningTools or AgentState.EditingFiles or AgentState.RunningTests or AgentState.WaitingForInput
         or AgentState.ApprovalRequired or AgentState.Blocked;
@@ -97,6 +103,9 @@ public sealed class ActivityBridge : IDisposable
             _scheduler.Post(new(key, ActivityKind.Notification, priority, IslandSize.Peek, title, detail, TimeSpan.FromSeconds(seconds), s));
         lock (_gate)
         {
+            // Older news about this session is wrong now, whether or not there is something new to say.
+            var latest = s.State switch { AgentState.Failed => "failed", AgentState.Blocked => "blocked", AgentState.WaitingForInput => "question", _ => null };
+            foreach (var k in (string[])["failed", "blocked", "question"]) if (k != latest) _scheduler.Withdraw($"{k}:{s.SessionId}");
             switch (s.State)
             {
                 case AgentState.Completed when settings.NotifyCompletion:
@@ -115,10 +124,6 @@ public sealed class ActivityBridge : IDisposable
                     break;
                 case AgentState.WaitingForInput:
                     Notify($"question:{s.SessionId}", ActivityPriority.Question, "Agent is waiting for you", s.ProjectName, 8);
-                    break;
-                default:
-                    // It moved on, so older news about this session is wrong now.
-                    foreach (var k in new[] { "failed", "blocked", "question" }) _scheduler.Withdraw($"{k}:{s.SessionId}");
                     break;
             }
         }

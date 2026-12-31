@@ -83,4 +83,21 @@ public class IslandDatabaseTests
         using var check = temp.Database.Open();
         Assert.Equal(200L, check.Scalar("SELECT count(*) FROM meta"));
     }
+
+    /// <summary>Another process, such as a backup, holds the file. It is healthy, so it must not be set aside.</summary>
+    [Fact]
+    public void A_locked_database_is_used_again_once_it_is_free()
+    {
+        using var temp = new TempDatabase();
+        using (var db = temp.Database.Open()) db.Execute("INSERT INTO launches VALUES('app:x', 'X', 1, 'x', 1, 0)");
+        temp.Reopen();
+        using (var other = new SqliteConnection($"Data Source={temp.Paths.Database};Pooling=False"))
+        {
+            other.Open();
+            other.Execute("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE; UPDATE launches SET count=2; COMMIT");
+            Assert.Throws<SqliteException>(() => temp.Database.Open().Dispose());
+        }
+        using (var db = temp.Database.Open()) Assert.Equal(1L, db.Scalar("SELECT COUNT(*) FROM launches"));
+        Assert.False(File.Exists(temp.Paths.Database + ".unusable"));
+    }
 }

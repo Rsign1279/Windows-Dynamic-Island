@@ -1,6 +1,9 @@
+using System.Diagnostics;
 using Island.Core.Clipboard;
 using Island.Core.Platform;
+using Island.Core.Settings;
 using Island.Core.Shelf;
+using Island.Core.Storage;
 using Island.Windows.Clipboard;
 using Island.Windows.Shelf;
 using Windows.Graphics.Imaging;
@@ -35,6 +38,37 @@ public sealed class FileShellTests : IDisposable
         var share = _shell.Probe(@"\\localhost\no-such-share\x");
         Assert.True(share.IsNetworkPath);
         Assert.NotEqual(ShelfItemStatus.Available, share.Status);
+    }
+
+    [Fact]
+    public void Probe_never_throws()
+    {
+        var deep = Path.Combine(_folder, string.Join('\\', Enumerable.Repeat(new string('d', 60), 8)));
+        Directory.CreateDirectory(deep);
+        File.WriteAllText(Path.Combine(deep, "a.txt"), "abc");
+        Assert.Equal(ShelfItemStatus.Available, _shell.Probe(Path.Combine(deep, "a.txt")).Status);
+        foreach (var path in new[] { @"Q:\gone\x", @"C:\a|b", "C:\\" + new string('x', 40_000), @"C:\System Volume Information\x" })
+            Assert.NotEqual(ShelfItemStatus.Available, _shell.Probe(path).Status);
+    }
+
+    /// <summary>An address that is reserved for documentation, so nothing answers there.</summary>
+    [Fact]
+    public async Task A_dead_network_share_does_not_hold_up_the_shelf()
+    {
+        var local = NewFile("local.txt");
+        using var database = new IslandDatabase(new AppPaths(_folder), NullLog.Instance);
+        using var shelf = new ShelfService(_shell, new Settings(), database, NullLog.Instance);
+        var watch = Stopwatch.StartNew();
+        await shelf.AddAsync([@"\\192.0.2.1\share\a", @"\\192.0.2.1\share\b", @"\\192.0.2.1\share\c", local]);
+        Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(6));
+        Assert.Equal("local.txt", Assert.Single(shelf.Items, i => i.Status == ShelfItemStatus.Available).Name);
+    }
+
+    private sealed class Settings : ISettingsService
+    {
+        public IslandSettings Current { get; } = new();
+        public event Action<IslandSettings, IslandSettings>? Changed { add { } remove { } }
+        public void Update(Func<IslandSettings, IslandSettings> change) => throw new NotSupportedException();
     }
 
     [Fact]

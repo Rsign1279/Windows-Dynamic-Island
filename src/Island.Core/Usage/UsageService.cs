@@ -12,6 +12,8 @@ public sealed class UsageService : IUsageService, IUsageControl, IDisposable
     private static readonly TimeSpan MaxBackoff = TimeSpan.FromHours(1);
     /// <summary>While usage is on screen: how soon a changed file is read again, and how old a reading may be on opening.</summary>
     private static readonly TimeSpan ChangeDelay = TimeSpan.FromSeconds(3), OpenAge = TimeSpan.FromSeconds(30);
+    /// <summary>Time synchronization moves the clock by less than this.</summary>
+    private static readonly TimeSpan ClockSlack = TimeSpan.FromMinutes(1);
 
     private sealed class Slot(IUsageProvider provider)
     {
@@ -85,7 +87,7 @@ public sealed class UsageService : IUsageService, IUsageControl, IDisposable
     {
         var now = _time.GetUtcNow();
         List<Slot> due;
-        lock (_gate) due = [.. _slots.Where(s => Enabled(s) && s.DueAt <= now)];
+        lock (_gate) due = [.. _slots.Where(s => Enabled(s) && IsDue(s, now))];
         return Task.WhenAll(due.Select(s => RefreshAsync(s, ct)));
     }
 
@@ -99,7 +101,8 @@ public sealed class UsageService : IUsageService, IUsageControl, IDisposable
         {
             foreach (var slot in _slots.Where(Enabled))
             {
-                if (slot.DueAt < next) (next, reset) = (slot.DueAt, false);
+                if (IsDue(slot, now)) (next, reset) = (now, false);
+                else if (slot.DueAt < next) (next, reset) = (slot.DueAt, false);
                 foreach (var metric in slot.Latest?.Metrics ?? [])
                     if (metric.ResetsAt is { } at && at > now && at < next) (next, reset) = (at, true);
             }
@@ -141,7 +144,7 @@ public sealed class UsageService : IUsageService, IUsageControl, IDisposable
                 var now = _time.GetUtcNow();
                 foreach (var slot in _slots.Where(Enabled))
                 {
-                    if (slot is { Failures: 0, Latest.Status: not ProviderStatus.Unsupported } && now - slot.LastFetch > OpenAge) slot.DueAt = now;
+                    if (slot is { Failures: 0, Latest.Status: not ProviderStatus.Unsupported } && (now - slot.LastFetch).Duration() > OpenAge) slot.DueAt = now;
                     if (slot.Provider is IFileUsageProvider files)
                         foreach (var folder in files.WatchFolders) Watch(folder, slot.Provider.Id);
                 }
@@ -234,6 +237,10 @@ public sealed class UsageService : IUsageService, IUsageControl, IDisposable
         Raise(() => Changed?.Invoke());
         foreach (var (metric, threshold) in crossed) Raise(() => ThresholdCrossed?.Invoke(snapshot, metric, threshold));
     }
+
+    /// <summary>A last reading in the future means the clock was set back. Waiting for it to catch up could take days.</summary>
+    private static bool IsDue(Slot slot, DateTimeOffset now) =>
+        slot.DueAt <= now || (slot.LastFetch - now > ClockSlack && slot.DueAt != DateTimeOffset.MaxValue);
 
     /// <summary>The interval, doubled for each failure in a row, up to an hour or the interval if that is longer.</summary>
     private TimeSpan Backoff(int failures)

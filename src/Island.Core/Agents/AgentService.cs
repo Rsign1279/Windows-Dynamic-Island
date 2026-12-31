@@ -94,6 +94,10 @@ public sealed class AgentService : IAgentService, IDisposable
                 _prompts.Add(new(request.Id, e.Provider, e.SessionId, hook.AgentKey, hook.ToolKey));
             }
             Transitioned(_registry.Apply(e, HasPrompt(e.Provider, e.SessionId)));
+            // The registry keeps a limited number of sessions; one that had to make room takes its prompts with it.
+            var orphaned = _prompts.FindAll(p => p.ApprovalId != request?.Id && _registry.Find(p.Provider, p.SessionId) is null);
+            _prompts.RemoveAll(orphaned.Contains);
+            answered.AddRange(orphaned.Select(p => p.ApprovalId));
             Watch(e, message.AgentStarted);
             ScheduleExpiry();
         }

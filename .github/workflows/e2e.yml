@@ -34,6 +34,13 @@ jobs:
         with: { global-json-file: global.json }
       - name: Publish the app
         run: build/publish.ps1 -Platform ${{ matrix.platform }} 2>&1 | Tee-Object build.log
+      - name: Get the real Claude Code, which runs against a scripted model
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/claude" --no-audit --no-fund '@anthropic-ai/claude-code@2.1.358'
+          $bin = "$env:RUNNER_TEMP\claude\node_modules\.bin"
+          & "$bin\claude.cmd" --version
+          if ($LASTEXITCODE) { exit 1 }
+          "CLAUDE_CODE_BIN=$bin" >> $env:GITHUB_ENV
       - name: Run the scenarios
         env: { ONLY: '${{ inputs.only }}' }
         run: tests/e2e/run.ps1 -AppDir artifacts/publish/${{ matrix.platform }} -OutDir evidence -Only $env:ONLY

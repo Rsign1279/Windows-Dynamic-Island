@@ -255,4 +255,64 @@ public class TrackCoordinatorTests
         _c.Update(Report("Two", state: PlaybackState.Paused), _now);
         Assert.Equal(("One", PlaybackState.Paused), (_c.Current!.Title, _c.Current.State));
     }
+
+    [Fact]
+    public void Setting_the_clock_back_does_not_hold_up_the_next_track()
+    {
+        Show("One", "a");
+        _now -= TimeSpan.FromHours(2);
+        _c.Update(Report("Two"), _now);
+        After(2000);
+        Assert.Equal("Two", _c.Current!.Title);
+        Assert.Null(_c.Deadline);
+    }
+
+    [Fact]
+    public void Setting_the_clock_back_during_a_gap_does_not_freeze_the_old_track()
+    {
+        Show("One", "a");
+        _c.Update(Report(null, null), _now);
+        _now -= TimeSpan.FromHours(2);
+        After(1300);
+        Assert.Null(_c.Current!.Title);
+    }
+
+    [Fact]
+    public void Setting_the_clock_back_forgets_an_unconfirmed_seek_and_an_old_command()
+    {
+        Show("One");
+        _c.NoteSeek(TimeSpan.FromSeconds(90), _now);
+        _c.NoteCommand(NavigationDirection.Previous, _now);
+        _now -= TimeSpan.FromHours(2);
+        _c.Update(Report("One", position: 12, at: _now), _now);
+        Assert.Equal(TimeSpan.FromSeconds(12), _c.Current!.Position);
+        _c.Update(Report("Two"), _now);
+        After(2000);
+        Assert.Equal(NavigationDirection.Next, _c.Direction);
+    }
+
+    [Fact]
+    public void Picture_of_the_previous_track_goes_away_once_the_track_turns_out_to_have_none()
+    {
+        Show("One", "a");
+        _c.Update(Report("Two"), _now);
+        _c.SetArtwork(_c.LatestKey!, Art("a"), _now); // the player still reports the old picture
+        After(500);
+        Assert.Equal("Two", _c.Current!.Title);
+        _c.SetArtwork(_c.Current.TrackKey, null, _now);
+        Assert.Null(_c.Current.Artwork);
+    }
+
+    [Fact]
+    public void Picture_shared_by_an_album_survives_a_report_without_one()
+    {
+        _c.Update(Report("One", album: "Album"), _now);
+        _c.SetArtwork(_c.LatestKey!, Art("a"), _now);
+        After(500);
+        _c.Update(Report("Two", album: "Album"), _now);
+        _c.SetArtwork(_c.LatestKey!, Art("a"), _now);
+        After(500);
+        _c.SetArtwork(_c.Current!.TrackKey, null, _now);
+        Assert.Equal(("Two", "a"), (_c.Current.Title, _c.Current.Artwork?.Hash));
+    }
 }

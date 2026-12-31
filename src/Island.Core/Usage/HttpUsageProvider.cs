@@ -13,7 +13,7 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
 {
     private const int MaxResponse = 2 * 1024 * 1024;
     private static readonly TimeSpan MaxWait = TimeSpan.FromHours(24), RequestTimeout = TimeSpan.FromSeconds(20);
-    private DateTimeOffset _notBefore;
+    private DateTimeOffset _limitedAt, _notBefore;
     private string? _limitedKey;
 
     public abstract string Id { get; }
@@ -52,14 +52,16 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
     public async Task<UsageSnapshot> FetchAsync(CancellationToken ct)
     {
         if (keys.Read(CredentialName) is not { Length: > 0 } key) return Result(ProviderStatus.AuthenticationRequired, KeyHelp);
-        if (Now < _notBefore && key == _limitedKey) return Limited();
+        // A limit from the future was noted before the clock was set back.
+        if (Now < _notBefore && Now >= _limitedAt && key == _limitedKey) return Limited();
         try
         {
             return new(Id, DisplayName, ProviderStatus.Ok, await ReadAsync(key, ct), Now, Source);
         }
         catch (UsageHttpException ex) when (ex.RetryAfter is { } wait)
         {
-            _notBefore = Now + (wait < MaxWait ? wait : MaxWait);
+            _limitedAt = Now;
+            _notBefore = _limitedAt + (wait < MaxWait ? wait : MaxWait);
             _limitedKey = key;
             return Limited();
         }
@@ -70,16 +72,16 @@ public abstract class HttpUsageProvider(HttpClient http, ICredentialStore keys, 
                 ? Result(ProviderStatus.AuthenticationRequired, reason)
                 : Result(ProviderStatus.Error, $"{DisplayName} answered with an error ({(int)ex.Code}).");
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
         {
-            log.Info("usage", $"{Id}: {ex.HttpRequestError}");
+            log.Info("usage", $"{Id}: {(ex as HttpRequestException)?.HttpRequestError.ToString() ?? "connection lost"}");
             return Result(ProviderStatus.Offline, $"{DisplayName} could not be reached.");
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             return Result(ProviderStatus.Offline, $"{DisplayName} took too long to answer.");
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or OverflowException)
         {
             return Result(ProviderStatus.Error, $"{DisplayName} sent an answer Island does not understand.");
         }
