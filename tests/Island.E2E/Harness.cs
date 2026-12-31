@@ -117,7 +117,8 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     public void Settle()
     {
         var last = Region; var stable = 0;
-        Desktop.WaitFor(() => { var r = Region; stable = r.Equals(last) ? stable + 1 : 0; last = r; return stable >= 7; }, 6);
+        // Longer than a panel takes to close, because its region keeps the old size until the motion is over.
+        Desktop.WaitFor(() => { var r = Region; stable = r.Equals(last) ? stable + 1 : 0; last = r; return stable >= 13; }, 6);
     }
 
     /// <summary>Saves the part of the desktop around the island.</summary>

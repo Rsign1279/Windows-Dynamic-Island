@@ -147,7 +147,12 @@ internal sealed class Composition(SingleInstance instance)
             case Win32.WM_HOTKEY: _hotkeys.OnHotkey((int)w); return 0;
             case (int)TrayIcon.Message: _tray?.OnMessage(w, l); return 0;
             case Win32.WM_DISPLAYCHANGE or Win32.WM_DPICHANGED or Win32.WM_SETTINGCHANGE:
-                _ui.TryEnqueue(() => { if (!_quitting) _shell.Place(); }); // after WinUI has processed it as well
+                _ui.TryEnqueue(() => // after WinUI has processed it as well
+                {
+                    if (_quitting) return;
+                    _shell.Place();
+                    _shell.OnSystem();
+                });
                 return null;
             case Win32.WM_POWERBROADCAST when w == 0x12: // PBT_APMRESUMEAUTOMATIC
                 _ui.TryEnqueue(() =>

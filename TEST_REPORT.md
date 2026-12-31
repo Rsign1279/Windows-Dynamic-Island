@@ -55,7 +55,8 @@ the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-D
 | Explorer restart | Tray icon and position come back |
 | Damaged, locked, read-only settings or database | ISLAND starts, keeps a backup and says so |
 | Clock set back | Nothing freezes. Found and fixed in four services |
-| Reduced motion, energy saver, high contrast | Followed while running. High contrast is an end-to-end scenario, the others are unit tests |
+| Windows' animation setting, high contrast | Followed while running. Found and fixed: a change of the animation setting was only noticed at the next start |
+| Energy saver | A unit test only; no machine here has a battery |
 | Panels opened 40 times, 1000 shadows | No growth that lasts |
 | A panel reopened while it still fades out | Found and fixed: it kept the last search instead of starting afresh |
 | Garbage collection while a panel closes | Found and fixed: the island could stop drawing for good, see [docs/reviews/qa.md](docs/reviews/qa.md#the-freeze) |

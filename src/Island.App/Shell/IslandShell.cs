@@ -573,7 +573,8 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         if (old.Fullscreen != now.Fullscreen) SetFullscreen(_fullscreen);
     });
 
-    private void OnSystem() => _ui.TryEnqueue(() =>
+    /// <summary>Animations, contrast or energy saver may have changed. Any thread.</summary>
+    public void OnSystem() => _ui.TryEnqueue(() =>
     {
         if (_disposed) return;
         ApplyProfile();
@@ -601,7 +602,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     }
 
     private void ApplyProfile() => _surface.Profile = MotionProfile.From(_settings.Current,
-        !_system.AnimationsEnabled || (_settings.Current.BatterySaver && _system.EnergySaver));
+        !SystemState.AnimationsEnabled || (_settings.Current.BatterySaver && _system.EnergySaver));
 
     public void Dispose()
     {

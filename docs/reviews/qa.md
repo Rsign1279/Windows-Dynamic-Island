@@ -39,7 +39,7 @@ below describes the runs named above, not the current state.
 | Explorer restart | By reading | Icon and position are restored | Existing E2E |
 | Fullscreen | Fixed later | See above, and C3, F1, F2 | `WindowTests`, E2E |
 | Focus conflicts | Fixed later | S0, S3, S4 | E2E |
-| Reduced motion, energy saver | Fixed | V1 low: the waveform ignored the change until reopened. | None; compiled only |
+| Reduced motion, energy saver | Fixed | V1 low: the waveform ignored the change until reopened. | "Follows Windows' animation setting while running" for the setting; energy saver compiled only |
 | Extended idle | Partly | M3 low: one token source leaked per track. | Hours of idling: not tested |
 | Network loss | Fixed | U2 low: a connection lost while reading was reported as an error, not as offline. | `HttpProvidersTests` |
 | Settings corrupt, locked, read-only, newer | Fixed | D1 **high**: a file locked at start gave defaults, and the next change overwrote the user's settings. D2 **high**: a duplicate key stopped the app from starting. D3 low: a backup on every start. | `SettingsStoreTests`, failed first; `ReadOnlyDataTests`, not run |
@@ -133,6 +133,15 @@ Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same
   last search. By the code, the same went for a half-typed key in Usage and a request under review.
 - **Fix:** a panel that is reopened while it fades out is reset first.
 - **Regression test:** "A panel that is reopened at once starts afresh".
+
+## Everything on x64 stood still
+
+- **Seen:** the x64 machine runs Windows Server, where animations are off. ISLAND followed that, so until commit `198c4df` no x64 run tested
+  or measured motion, and nobody had noticed.
+- **Change:** the tests turn animations on and put the setting back at the end.
+- **Found with it:** a running ISLAND did not notice when the setting changed. `UISettings` was not telling it. ISLAND now asks Windows
+  whenever Windows announces a changed setting.
+- **Regression test:** "Follows Windows' animation setting while running" failed before the fix, on both machines.
 
 ## E2E scenarios to add
 
