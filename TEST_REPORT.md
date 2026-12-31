@@ -42,7 +42,7 @@ the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-D
 | Case | Result |
 |---|---|
 | Rapid track changes | The last track wins, in 30 changes 60 ms apart. Found and fixed: a gap between tracks showed as an empty title |
-| Missing, late or unreadable artwork | A neutral tile, then the picture. Found and fixed: a picture that failed to load once was never asked for again |
+| Missing, late or unreadable artwork | A neutral tile, then the picture. Found and fixed: a picture that failed to load once was never asked for again. Not fixable here: after fast skipping on a busy computer Windows itself lost the picture in 8 of 982 tries, for every program that asks ([run](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52903674672)). The neutral tile then stays until the next track |
 | The music app closes or crashes, session changes | The island rests within seconds |
 | Media, agents and approvals at once; many agents | The most important one is shown, the others beside it |
 | Agent crashes, closed pipe, ISLAND closed or quitting with an open request | The agent shows its own prompt. Nothing is ever approved |

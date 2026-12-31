@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Island.Core.Media;
 using Island.Core.Platform;
 using Island.Windows.Media;
+using Windows.Media.Control;
 
 namespace Island.Windows.Tests.Media;
 
@@ -24,6 +25,28 @@ public sealed class MediaServiceTests : IDisposable
 
     private Task Until(TestPlayer player, Func<MediaSnapshot?, bool> condition) => Wait.UntilAsync(() => condition(_media.Current), () => Describe(player));
 
+    /// <summary>
+    /// Waits for a track with its picture. After fast skipping on a busy computer Windows itself can lose the picture for good:
+    /// a session of our own does not have it either. Only then the player reports the track once more.
+    /// </summary>
+    private async Task UntilPicture(TestPlayer player, string title)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            await Until(player, c => c?.Title == title);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (watch.Elapsed.TotalSeconds < 6)
+            {
+                if (_media.Current is { Artwork: not null } c && c.Title == title) return;
+                await Task.Delay(20);
+            }
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            var details = await manager.GetSessions().First(s => s.SourceAppUserModelId == TestPlayer.AppId).TryGetMediaPropertiesAsync();
+            Assert.True(details.Title == title && details.Thumbnail is null && attempt < 3, $"Windows has the picture of {details.Title}, ISLAND does not. {Describe(player)}");
+            player.Send("again");
+        }
+    }
+
     private string Describe(TestPlayer player)
     {
         var c = _media.Current;
@@ -39,7 +62,8 @@ public sealed class MediaServiceTests : IDisposable
     public async Task Detects_a_real_session_with_details_artwork_and_palette()
     {
         using var player = new TestPlayer();
-        await Until(player, c => c is { Title: "Test Track 1", Artwork: not null, State: PlaybackState.Playing, Duration: not null });
+        await UntilPicture(player, "Test Track 1");
+        await Until(player, c => c is { State: PlaybackState.Playing, Duration: not null });
         var c = _media.Current!;
         Assert.Equal(("Test Artist 1", "Generated for testing"), (c.Artist, c.Album));
         Assert.False(string.IsNullOrWhiteSpace(c.AppName));
@@ -55,17 +79,19 @@ public sealed class MediaServiceTests : IDisposable
     public async Task Commands_reach_the_player_and_come_back_as_state()
     {
         using var player = new TestPlayer("--tracks 3");
-        await Until(player, c => c is { Title: "Test Track 1", Artwork: not null });
+        await UntilPicture(player, "Test Track 1");
         var first = _media.Current!;
 
         Assert.True(await _media.NextAsync());
-        await Until(player, c => c is { Title: "Test Track 2", Artwork: not null } && c.Artwork.Hash != first.Artwork!.Hash);
+        await UntilPicture(player, "Test Track 2");
+        await Until(player, c => c?.Artwork is { } a && a.Hash != first.Artwork!.Hash); // the previous one can come first
         Assert.True(player.Has("COMMAND Next"), player.Output);
         Assert.NotEqual(first.TrackKey, _media.Current!.TrackKey);
         Assert.Equal(NavigationDirection.Next, _media.Direction);
 
         Assert.True(await _media.PreviousAsync());
-        await Until(player, c => c?.Title == "Test Track 1" && c.Artwork?.Hash == first.Artwork!.Hash);
+        await UntilPicture(player, "Test Track 1");
+        await Until(player, c => c?.Artwork?.Hash == first.Artwork!.Hash);
         Assert.True(player.Has("COMMAND Previous"), player.Output);
         Assert.Equal(NavigationDirection.Previous, _media.Direction);
 
@@ -99,14 +125,14 @@ public sealed class MediaServiceTests : IDisposable
     public async Task Burst_of_track_changes_ends_consistent()
     {
         using var player = new TestPlayer("--tracks 30");
-        await Until(player, c => c is { Title: "Test Track 1", Artwork: not null });
+        await UntilPicture(player, "Test Track 1");
         var mixed = new ConcurrentQueue<string>();
         _media.Changed += () =>
         {
             if (_media.Current is { } c && c.Title?.Split(' ')[^1] != c.Artist?.Split(' ')[^1]) mixed.Enqueue($"{c.Title} by {c.Artist}");
         };
         player.Send("rapid");
-        await Until(player, c => c is { Title: "Test Track 30", Artwork: not null });
+        await UntilPicture(player, "Test Track 30");
         var hash = _media.Current!.Artwork!.Hash;
         await Task.Delay(1000);
         Assert.Equal(("Test Track 30", hash), (_media.Current!.Title, _media.Current.Artwork!.Hash));

@@ -342,8 +342,8 @@ public sealed class MediaService : IMediaService, IDisposable
                 thumbnail = p.Thumbnail;
             }
         }
-        catch (OperationCanceledException) { return; }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+        catch (Exception ex) // also when the player cancels: without an answer here, nothing would ever be read again
         {
             failed = true;
             _log.Error(Area, "Reading track details failed", ex);
@@ -374,6 +374,7 @@ public sealed class MediaService : IMediaService, IDisposable
         if (_tracks.LatestKey is not { } key) return;
         if (thumbnail is null)
         {
+            // Also when Windows lost it, which happens after fast skipping on a busy PC. It is gone then; asking again never helped.
             _tracks.SetArtwork(key, null, DateTimeOffset.UtcNow);
             return;
         }
@@ -384,7 +385,7 @@ public sealed class MediaService : IMediaService, IDisposable
             Artwork? artwork = null;
             // With a time limit as well: the stream belongs to another process, which may ignore the cancellation.
             try { artwork = await ArtworkReader.ReadAsync(thumbnail, _artwork, cancel.Token).WaitAsync(ArtworkTimeout, cancel.Token).ConfigureAwait(false); }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!cancel.IsCancellationRequested) // the player can cancel as well, and that is a failure
             {
                 cancel.Cancel(); // after the time limit it could still be reading
                 _log.Error(Area, "Reading the artwork failed", ex);
@@ -398,7 +399,7 @@ public sealed class MediaService : IMediaService, IDisposable
                 if (_artworkFailures.Count <= 3) _readAgainAt = DateTimeOffset.UtcNow + TimeSpan.FromMilliseconds(250 * _artworkFailures.Count);
             });
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // a newer picture is being read
     }
 
     private void Report()

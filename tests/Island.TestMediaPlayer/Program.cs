@@ -65,6 +65,7 @@ internal static partial class Program
             {
                 case "next": Step(1); break;
                 case "previous": Step(-1); break;
+                case "again": SetTrack(_track); break;
                 case "play": SetPlaying(true); break;
                 case "pause": SetPlaying(false); break;
                 case "rapid": _ = RapidAsync(); break;
