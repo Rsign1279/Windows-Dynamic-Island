@@ -29,7 +29,7 @@ public class WindowsPathTests
 
     [Theory]
     [InlineData(@"C:\a\setup.EXE", true), InlineData(@"C:\a\setup.exe. ", true), InlineData(@"C:\a\invoice.pdf.js", true)]
-    [InlineData(@"C:\a\x.lnk", true), InlineData(@"C:\a\photo.png", false), InlineData(@"C:\a.exe\readme", false)]
+    [InlineData(@"C:\a\x.lnk", true), InlineData(@"C:\a\photo.png", false), InlineData(@"C:\a.exe\readme", false), InlineData(@"C:\a\x.wsb", true)]
     public void Risky_types(string path, bool risky) => Assert.Equal(risky, RiskyFileTypes.Contains(path));
 }
 
@@ -49,7 +49,7 @@ public sealed class ShelfServiceTests : IDisposable
         public bool CanRunCode(string path) => RiskyFileTypes.Contains(path);
         public Task<string?> OpenAsync(string path) => Task.FromResult<string?>(null);
         public Task<string?> RevealAsync(string path) => Task.FromResult<string?>(null);
-        public Task<byte[]?> GetImageAsync(string path, int size) => Task.FromResult<byte[]?>(null);
+        public Task<byte[]?> GetImageAsync(string path, int size) => Task.FromResult<byte[]?>([1]);
         public void Add(params string[] paths)
         {
             foreach (var p in paths) Files[p] = new(ShelfItemStatus.Available, false, 5, WindowsPath.IsUnc(p));
@@ -85,6 +85,24 @@ public sealed class ShelfServiceTests : IDisposable
         Assert.Equal(["a.txt", "b.txt"], shelf.Items.Select(i => i.Name));
         shelf.Remove(shelf.Items[0].Id);
         Assert.Equal("b.txt", Assert.Single(shelf.Items).Name);
+    }
+
+    [Fact]
+    public async Task No_icon_is_fetched_for_files_that_can_name_a_remote_one()
+    {
+        _shell.Add(@"C:\a.png", @"C:\a.lnk", @"C:\a.URL", @"C:\a.scf", @"C:\a.library-ms");
+        var shelf = NewService();
+        Assert.Equal(5, await shelf.AddAsync([.. _shell.Files.Keys]));
+        foreach (var item in shelf.Items) Assert.Equal(item.Name == "a.png", await shelf.GetImageAsync(item, 32) is not null);
+    }
+
+    [Fact]
+    public async Task A_folder_that_may_have_become_a_program_asks_first()
+    {
+        _shell.Files[@"C:\docs"] = _shell.Files[@"C:\x.exe"] = new(ShelfItemStatus.Available, true, null, false);
+        var shelf = NewService();
+        await shelf.AddAsync([@"C:\docs", @"C:\x.exe"]);
+        Assert.Equal([false, true], shelf.Items.Select(shelf.CanRunCode));
     }
 
     [Fact]

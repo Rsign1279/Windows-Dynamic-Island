@@ -65,7 +65,7 @@ public sealed class SettingsStore : ISettingsService
         }
 
         JsonObject? json;
-        try { json = JsonNode.Parse(text, null, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }) as JsonObject; }
+        try { json = JsonNode.Parse(text, null, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip, AllowDuplicateProperties = false }) as JsonObject; }
         catch (JsonException) { json = null; }
         if (json is null)
         {

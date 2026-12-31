@@ -2,7 +2,6 @@ using Island.Core.Clipboard;
 using Island.Core.Platform;
 using Island.Core.Settings;
 using Island.Core.Storage;
-using Microsoft.Data.Sqlite;
 
 namespace Island.Core.Shelf;
 
@@ -102,10 +101,12 @@ public sealed class ShelfService : IShelfService, IDisposable
         Changed?.Invoke();
     }
 
-    public bool CanRunCode(ShelfItem item) => !item.IsFolder && _shell.CanRunCode(item.Path);
+    /// <summary>A folder named like a program asks too, because a file may have taken its place since it was checked.</summary>
+    public bool CanRunCode(ShelfItem item) => (!item.IsFolder || RiskyFileTypes.Contains(item.Path)) && _shell.CanRunCode(item.Path);
     public Task<string?> OpenAsync(ShelfItem item) => _shell.OpenAsync(item.Path);
     public Task<string?> RevealAsync(ShelfItem item) => _shell.RevealAsync(item.Path);
-    public Task<byte[]?> GetImageAsync(ShelfItem item, int size) => _shell.GetImageAsync(item.Path, size);
+    public Task<byte[]?> GetImageAsync(ShelfItem item, int size) =>
+        RiskyFileTypes.CanNameRemoteIcon(item.Path) ? Task.FromResult<byte[]?>(null) : _shell.GetImageAsync(item.Path, size);
 
     /// <summary>Roots in parallel; within a root one at a time, giving up on the root after the first timeout.</summary>
     private async Task<Dictionary<string, PathProbe>> ProbeAsync(IEnumerable<string> paths)
@@ -209,7 +210,7 @@ public sealed class ShelfService : IShelfService, IDisposable
         {
             return action();
         }
-        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or ObjectDisposedException)
+        catch (Exception ex) when (IslandDatabase.IsStorageFailure(ex))
         {
             _log.Error("shelf", $"Could not {operation} the shelf", ex);
             return null;
