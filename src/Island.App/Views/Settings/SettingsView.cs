@@ -189,7 +189,7 @@ public sealed partial class SettingsView : IslandView
     });
 
     private SettingRow Switch(string title, string? description, bool isOn, Func<IslandSettings, bool, IslandSettings> set) =>
-        new(title, description, Toggle.Create(title, isOn, on => Set(s => set(s, on))));
+        new(title, description, (Environment.GetEnvironmentVariable("ISLAND_PROBE") == "stock" ? StockToggle.Create : (Func<string, bool, Action<bool>, Microsoft.UI.Xaml.Controls.ToggleSwitch>)Toggle.Create)(title, isOn, on => Set(s => set(s, on))));
 
     /// <summary>A labelled choice across the full width, for up to four short options.</summary>
     private static StackPanel Choice(string title, string? description, IReadOnlyList<string> options, int selected, Action<int> changed, bool vertical = false)

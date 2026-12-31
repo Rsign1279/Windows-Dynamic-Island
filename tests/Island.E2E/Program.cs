@@ -497,6 +497,22 @@ Scenario("A restart replaces the running instance", () =>
     using (var restart = h.Start("--restart")) Check(restart.WaitForExit(15000) && restart.ExitCode == 0, "the restart did not finish");
     h.Adopt();
 });
+Scenario("Freeze recovery", () =>
+{
+    if (h.IsRunning) h.Quit();
+    var errors = Path.Combine(h.DataDir, "logs", "errors.log");
+    Check(!File.Exists(errors), File.Exists(errors) ? "before the stock switch: " + File.ReadAllText(errors)[..200] : "");
+    h.Probe = "stock"; h.Launch(); Thread.Sleep(2500);
+    for (var i = 0; i < 6 && !File.Exists(errors); i++)
+    {
+        OpenFromHome("Settings"); ClickOn(h.Island, "Notifications"); Thread.Sleep(600); Press(0x1B); Thread.Sleep(300); Press(0x1B); Away();
+    }
+    Check(File.Exists(errors), "the stock switch did not fail");
+    Eventually(() => !h.IsRunning, "the frozen app did not restart", 75);
+    h.Adopt();
+    h.Note = File.ReadAllText(errors).ReplaceLineEndings(" ");
+    File.Delete(errors); h.Quit(); h.Probe = "gc";
+});
 Scenario("Started behind a fullscreen window, it stays out of the way", () =>
 {
     if (h.IsRunning) h.Quit();

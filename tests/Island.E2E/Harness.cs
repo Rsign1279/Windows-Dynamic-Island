@@ -35,6 +35,7 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     public Process App => _app ?? throw new Failure("app is not running");
     public bool IsRunning => _app is { HasExited: false };
     public string Note { get; set; } = "";
+    public string Probe { get; set; } = "gc";
     public string HookExe => Path.Combine(appDir, "island-hook.exe");
 
     public void Launch() => Launch(visible: true);
@@ -43,7 +44,7 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         var sw = Stopwatch.StartNew();
         _app = NormalUser.Start(Path.Combine(appDir, "Island.exe"), new Dictionary<string, string>
         {
-            ["ISLAND_DATA_DIR"] = DataDir,
+            ["ISLAND_DATA_DIR"] = DataDir, ["ISLAND_PROBE"] = Probe,
             // Never the user's own Claude Code settings.
             ["CLAUDE_CONFIG_DIR"] = Path.Combine(DataDir, "claude-config"),
             ["PATH"] = (RealClaude.Bin is { } bin ? bin + ";" : "") + Environment.GetEnvironmentVariable("PATH"),
