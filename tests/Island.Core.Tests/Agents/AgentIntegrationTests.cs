@@ -249,6 +249,7 @@ public sealed class AgentIntegrationTests : IDisposable
         Assert.Equal(plain + " codex", Command(HookConfig.Codex(plain, true)));
         Assert.Equal($"\"{spaced}\" codex", Command(HookConfig.Codex(spaced, true)));
         Assert.Equal(@"& 'C:\Users\Ann O''Neil & Co\island-hook.exe' gemini", Command(HookConfig.Gemini(spaced, true)));
+        Assert.Equal("& 'C:\\x\u2019\u2019; calc\\island-hook.exe' gemini", Command(HookConfig.Gemini("C:\\x\u2019; calc\\island-hook.exe", true)));
         Assert.Equal(spaced, Command(HookConfig.Claude(spaced, true)));
         Assert.Equal("C:/Island/island-hook.exe", HookConfig.ShellPath(plain));
         Assert.Null(HookConfig.ShellPath(spaced));

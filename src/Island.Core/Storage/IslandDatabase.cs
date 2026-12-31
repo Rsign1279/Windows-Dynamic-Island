@@ -48,6 +48,10 @@ public sealed class IslandDatabase(AppPaths paths, ILog log) : IDisposable
     }.ToString();
     private bool _ready, _disposed;
 
+    /// <summary>A problem with the file or with what is in it, such as a value of the wrong type. Not a programming error.</summary>
+    public static bool IsStorageFailure(Exception ex) => ex is SqliteException or IOException or UnauthorizedAccessException or ObjectDisposedException
+        or InvalidCastException or ArgumentOutOfRangeException or OverflowException or FormatException;
+
     /// <summary>An open connection; the caller disposes it.</summary>
     public SqliteConnection Open()
     {

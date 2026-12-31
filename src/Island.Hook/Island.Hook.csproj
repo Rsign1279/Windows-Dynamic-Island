@@ -14,5 +14,8 @@
     <OptimizationPreference>Size</OptimizationPreference>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../Island.Core/Ipc/HookProtocol.cs" Link="HookProtocol.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Island.Core/Ipc/HookProtocol.cs" Link="HookProtocol.cs" />
+    <Compile Include="../Island.Core/Ipc/StatusLineShell.cs" Link="StatusLineShell.cs" />
+  </ItemGroup>
 </Project>
