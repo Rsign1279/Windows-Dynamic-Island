@@ -159,8 +159,9 @@ Make every scenario set up its own state (quit ISLAND, start the player and wait
 
 ## Flaky tests
 
-Seen under heavy load only. `Warns_once_per_threshold_and_window`: fixed, a fake had 300 ms of real time. Not fixed, cause not
-proven: `Does_not_allocate_per_frame`, `Deterministic_and_fast` (a 50 ms time limit per run), `Persists_only_when_enabled`, once each.
+Seen under heavy load only. Fixed, all three measured the computer and not the code: `Warns_once_per_threshold_and_window`,
+`Dead_share_times_out_once_and_does_not_pile_up_probes`, `Deterministic_and_fast`. Not fixed, cause not proven, once each:
+`Does_not_allocate_per_frame`, `Persists_only_when_enabled`.
 
 Reading the code behind the last one showed a real gap, whether or not it is what failed: shelf paths stayed in the database if ISLAND ended
 before it could delete them after saving was turned off. They are now deleted at the next start.

@@ -127,7 +127,8 @@ public sealed class ShelfServiceTests : IDisposable
         Assert.Equal(21, await shelf.AddAsync([.. remote, @"C:\local"]));
         await shelf.RefreshStatusAsync();
         await shelf.RefreshStatusAsync();
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), watch.Elapsed.ToString());
+        // Three timeouts of 100 ms. Waiting for each of the 20 paths would take 6 seconds; the rest is room for a busy computer.
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), watch.Elapsed.ToString());
         Assert.Equal(1 + 3, _shell.Calls); // one stuck remote probe, three local ones
         Assert.All(shelf.Items.Where(i => i.IsNetworkPath), i => Assert.Equal(ShelfItemStatus.Inaccessible, i.Status));
         Assert.Equal(ShelfItemStatus.Available, shelf.Items.Single(i => !i.IsNetworkPath).Status);
