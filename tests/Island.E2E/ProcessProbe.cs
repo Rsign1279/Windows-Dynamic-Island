@@ -84,17 +84,20 @@ internal static unsafe partial class ProcessProbe
         finally { CloseHandle(handle); }
     }
 
-    /// <summary>Empties the file cache, so that the next start reads from disk. Needs administrator rights.</summary>
+    /// <summary>
+    /// Empties the file cache, so that the next start reads from disk what no running program has loaded, as the first start
+    /// after signing in does. Needs administrator rights.
+    /// </summary>
     public static bool DropFileCache()
     {
         if (RtlAdjustPrivilege(13, true, false, out _) < 0) return false; // SeProfileSingleProcessPrivilege
         var ok = true;
-        foreach (var command in (int[])[2, 3, 4]) ok &= NtSetSystemInformation(80, &command, 4) >= 0; // empty working sets, flush modified pages, purge standby
+        foreach (var command in (int[])[3, 4]) ok &= NtSetSystemInformation(80, &command, 4) >= 0; // flush modified pages, purge standby
         return ok;
     }
 
     /// <summary>Which files and allocations the resident pages belong to.</summary>
-    public static string WorkingSetMap(Process process)
+    public static (string Text, double DotnetHeapMb, double SharedMb) WorkingSetMap(Process process)
     {
         var groups = new Dictionary<string, (long Private, long Shared, long Reserved)>();
         var handle = process.Handle;
@@ -133,10 +136,13 @@ internal static unsafe partial class ProcessProbe
             var of = groups.Where(g => g.Key.StartsWith(kind)).ToList();
             text.AppendLine($"total {kind,-8} private {Mb(of.Sum(g => g.Value.Private))} MB, shared {Mb(of.Sum(g => g.Value.Shared))} MB");
         }
+        // The runtime reserves twice the PC's memory in one piece for its heap; nothing else is nearly as large.
+        var heap = groups.Where(g => g.Key.StartsWith("private") && g.Value.Reserved > 8L << 30).Sum(g => g.Value.Private);
+        text.AppendLine($"of which the .NET heap {Mb(heap)} MB");
         text.AppendLine("private  shared  address space (MB)");
         foreach (var (key, v) in groups.OrderByDescending(g => g.Value.Private + g.Value.Shared).Take(70))
             text.AppendLine($"{Mb(v.Private),7} {Mb(v.Shared),7} {Mb(v.Reserved),9}  {key}");
-        return text.ToString();
+        return (text.ToString(), heap / 1048576.0, groups.Values.Sum(g => g.Shared) / 1048576.0);
         static string Mb(long bytes) => (bytes / 1048576.0).ToString("0.0");
     }
 }

@@ -21,7 +21,7 @@ internal static partial class Performance
     public static void Run(Harness harness, Action<string, Action> scenario)
     {
         h = harness;
-        try { h.Quit(); } catch (Failure) { /* not running */ }
+        if (h.IsRunning) h.Quit();
         scenario("Performance: start", Start);
         scenario("Performance: memory", Memory);
         scenario("Performance: response", Response);
@@ -58,14 +58,14 @@ internal static partial class Performance
         using var s = new Session();
         Thread.Sleep(5000);
         s.Memory("after_start");
-        Thread.Sleep(60000);
-        s.Memory("after_60s_idle");
+        Thread.Sleep(45000);
+        s.Memory("after_45s_idle");
         UseEveryPanel(s);
         Thread.Sleep(4000);
         s.Memory("after_every_panel");
         using var watch = new ScreenWatch(Canvas);
-        Thread.Sleep(90000);
-        s.Memory("90s_later");
+        Thread.Sleep(60000);
+        s.Memory("60s_later");
         // The cost of whatever was released meanwhile.
         foreach (var (name, key) in ((string, ushort)[])[("home", Home), ("clipboard", Clipboard), ("launcher", Launcher)])
         {
@@ -73,15 +73,25 @@ internal static partial class Performance
             Report($"after_idle_{name}_ms", [open.Pixel]);
             Close(s, watch);
         }
-        UseEveryPanel(s); UseEveryPanel(s);
+        for (var i = 0; i < 60; i++) { Press(0x11, 0x12, i % 2 == 0 ? Clipboard : Launcher); Thread.Sleep(220); Press(Escape); Thread.Sleep(180); }
         Thread.Sleep(4000);
-        s.Memory("after_every_panel_3_times");
+        s.Memory("after_60_quick_panels");
+        // What a screen reader, or a test that uses UI Automation, adds.
+        for (var i = 0; i < 9; i++)
+        {
+            Press(0x11, 0x12, i % 3 == 0 ? Home : i % 3 == 1 ? Clipboard : Launcher); Thread.Sleep(900);
+            _ = Texts(s.Window).Count();
+            Close(s, null);
+        }
+        s.Memory("after_ui_automation");
+        Thread.Sleep(60000);
+        s.Memory("60s_after_ui_automation");
     }
 
     /// <summary>From the injected input to the first presented change, and the presented frames that follow.</summary>
     private static void Response()
     {
-        const int sessions = 3, repeats = 7;
+        const int sessions = 2, repeats = 4;
         var pixel = new SortedDictionary<string, List<double>>();
         var region = new SortedDictionary<string, List<double>>();
         var frames = new SortedDictionary<string, List<double>>();
@@ -94,7 +104,7 @@ internal static partial class Performance
             }
             if (!frames.TryGetValue(name, out var all)) frames[name] = all = [];
             all.AddRange(r.Intervals);
-            Detail($"{name}: first change {r.Pixel:0.0} ms, window region {r.Region:0.0} ms, {r.Intervals.Count} intervals, longest {(r.Intervals.Count == 0 ? 0 : r.Intervals.Max()):0.0} ms");
+            Detail($"{name}: first change {r.Pixel:0.0} ms, window region {r.Region:0.0} ms, {r.Intervals.Count} intervals, longest {(r.Intervals.Count == 0 ? 0 : r.Intervals.Max()):0.0} ms; {r.Last}");
         }
 
         using var watch = new ScreenWatch(Canvas);
@@ -127,7 +137,9 @@ internal static partial class Performance
                 Close(s, watch);
                 Press(0x11, 0x12, Home); s.Settle(); watch.WaitForRest();
                 Add($"click open settings {when}", Act(s, watch, () => ClickHomeSettings(s)));
+                if (s.Region.H < 250) { h.Shot($"FAIL-settings-{n}-{i}", full: true); throw new Failure("settings did not open"); }
                 Close(s, watch);
+                Away(s, watch);
             }
         }
         foreach (var (name, values) in pixel) Report($"response_{Key(name)}_ms", values);
@@ -170,14 +182,25 @@ internal static partial class Performance
         Sample("without_island", null, 20);
         using var s = new Session();
         Thread.Sleep(15000); // past the work after a start
-        Sample("dormant", s, 60);
+        Sample("dormant", s, 30);
+        Press(0x11, 0x12, Home); s.Settle(); Thread.Sleep(2000);
+        Sample("home_open", s, 20);
+        using (var watch = new ScreenWatch(Canvas))
+        {
+            var from = Stopwatch.GetTimestamp();
+            Thread.Sleep(3000);
+            var frames = watch.Since(from);
+            h.Measure("perf_home_open_at_rest_screen_updates_per_s", frames.Count / 3.0);
+            foreach (var g in frames.GroupBy(f => f.Dirty).OrderByDescending(g => g.Count()).Take(5)) Detail($"home at rest: {g.Count()} updates of {Show(g.Key)}, island {Show(s.Region)}");
+        }
+        Close(s, null);
         using var player = TestPlayer.Start(tracks: 5) ?? throw new Failure("the test player is not built");
         if (!WaitFor(() => s.Region.H is > 28 and < 60, 15)) throw new Failure("no music pill");
         Thread.Sleep(5000);
         Sample("music_playing", s, 30);
         Press(0x11, 0x12, Home); s.Settle(); Thread.Sleep(2000);
         if (s.Region.H < 120) throw new Failure("the player did not open");
-        Sample("music_playing_open", s, 30);
+        Sample("music_playing_open", s, 20);
         Press(Escape); s.Settle();
         player.Send("pause");
         Thread.Sleep(2000);
@@ -247,7 +270,10 @@ internal static partial class Performance
             h.Measure($"perf_{when}_handles", m.Handles);
             h.Measure($"perf_{when}_gdi", ProcessProbe.GdiObjects(App));
             h.Measure($"perf_{when}_user", ProcessProbe.UserObjects(App));
-            File.WriteAllText(Path.Combine(h.OutDir, $"performance-memory-{when}.txt"), ProcessProbe.WorkingSetMap(App));
+            var map = ProcessProbe.WorkingSetMap(App);
+            h.Measure($"perf_{when}_dotnet_heap_mb", map.DotnetHeapMb);
+            h.Measure($"perf_{when}_shared_mb", map.SharedMb);
+            File.WriteAllText(Path.Combine(h.OutDir, $"performance-memory-{when}.txt"), map.Text);
         }
 
         public void Dispose()
@@ -258,7 +284,8 @@ internal static partial class Performance
         }
     }
 
-    private readonly record struct Reaction(double Pixel, double Region, List<double> Intervals);
+    private readonly record struct Reaction(double Pixel, double Region, List<double> Intervals, string Last);
+    private static string Show(RECT r) => $"{r.L},{r.T} {r.W}x{r.H}";
 
     /// <summary>Performs an input on a resting island and follows the screen until it rests again.</summary>
     private static Reaction Act(Session s, ScreenWatch watch, Action input)
@@ -281,7 +308,8 @@ internal static partial class Performance
         var end = 1;
         while (end < frames.Count && Ms(frames[end - 1].At, frames[end].At) < 250) end++;
         return new(frames.Count == 0 ? double.NaN : Ms(start, frames[0].At), region,
-            [.. Enumerable.Range(1, Math.Max(0, Math.Min(end, frames.Count) - 1)).Select(i => Ms(frames[i - 1].At, frames[i].At))]);
+            [.. Enumerable.Range(1, Math.Max(0, Math.Min(end, frames.Count) - 1)).Select(i => Ms(frames[i - 1].At, frames[i].At))],
+            frames.Count == 0 ? "" : $"first {Show(frames[0].Dirty)}, last {Show(frames[^1].Dirty)}");
     }
 
     private static void Close(Session s, ScreenWatch? watch)
@@ -294,8 +322,8 @@ internal static partial class Performance
     private static void Away(Session s, ScreenWatch watch) { Move(40, ScreenHeight - 120); Thread.Sleep(600); s.Settle(); watch.WaitForRest(); }
 
     // Positions from HomeView's layout, because looking them up would need UI Automation.
-    private static void ClickHomeSettings(Session s) { var r = s.Region; Move(r.L + r.W / 2 + 172, r.T + 30); Down(); Up(); }
-    private static void ClickHomeTile(Session s, int index) { var r = s.Region; Move(r.L + r.W / 2 - 188 + (int)((index + 0.5) * 75.2), r.T + 84); Down(); Up(); }
+    private static void ClickHomeSettings(Session s) { var r = s.Region; Click(r.L + r.W / 2 + 172, r.T + 30); }
+    private static void ClickHomeTile(Session s, int index) { var r = s.Region; Click(r.L + r.W / 2 - 188 + (int)((index + 0.5) * 75.2), r.T + 84); }
 
     private static void UseEveryPanel(Session s)
     {
@@ -306,7 +334,8 @@ internal static partial class Performance
             if (s.Region.H < 60) throw new Failure("home did not open");
             var home = s.Region;
             ClickHomeTile(s, tile); Thread.Sleep(1200);
-            if (s.Region.Equals(home)) throw new Failure($"home tile {tile} did not open a panel");
+            h.Shot($"performance-panel-{tile}");
+            if (tile > 0 && s.Region.Equals(home)) throw new Failure($"home tile {tile} did not open a panel"); // an empty agents panel is as large as home
             if (tile == 4) { Type("a"); Thread.Sleep(1200); Press(Escape); }
             Close(s, null);
         }
@@ -316,7 +345,7 @@ internal static partial class Performance
         for (var section = 0; section < 8; section++) // the list shows about nine; Escape returns to it
         {
             var r = s.Region;
-            Move(r.L + r.W / 2, r.T + 72 + section * 40); Down(); Up(); Thread.Sleep(700);
+            Click(r.L + r.W / 2, r.T + 72 + section * 40); Thread.Sleep(700);
             Press(Escape); Thread.Sleep(500);
         }
         Close(s, null);
