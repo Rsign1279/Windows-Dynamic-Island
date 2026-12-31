@@ -146,8 +146,8 @@ internal static partial class Performance
                 Add($"hotkey launcher {when}", Act(s, watch, () => Press(0x11, 0x12, Launcher)));
                 Add("close launcher", Act(s, watch, () => Press(Escape)));
                 Close(s, watch);
-                Press(0x11, 0x12, Home); s.Settle(); watch.WaitForRest();
-                Add($"click open settings {when}", Act(s, watch, () => ClickHomeSettings(s)));
+                Press(0x11, 0x12, Home); s.Settle(); PointAtHomeSettings(s); // first, so that the highlight under the pointer does not count
+                Add($"click open settings {when}", Act(s, watch, () => { Down(); Up(); }));
                 if (s.Region.H < 250) { h.Shot($"FAIL-settings-{n}-{i}", full: true); throw new Failure("settings did not open"); }
                 Close(s, watch);
                 Away(s, watch);
@@ -342,7 +342,7 @@ internal static partial class Performance
     private static void Away(Session s, ScreenWatch watch) { Move(40, ScreenHeight - 120); Thread.Sleep(600); s.Settle(); watch.WaitForRest(); }
 
     // Positions from HomeView's layout, because looking them up would need UI Automation.
-    private static void ClickHomeSettings(Session s) { var r = s.Region; Click(r.L + r.W / 2 + 172, r.T + 30); }
+    private static void PointAtHomeSettings(Session s) { var r = s.Region; Move(r.L + r.W / 2 + 172, r.T + 30); Thread.Sleep(400); }
     private static void ClickHomeTile(Session s, int index) { var r = s.Region; Click(r.L + r.W / 2 - 188 + (int)((index + 0.5) * 75.2), r.T + 84); }
 
     private static void UseEveryPanel(Session s)
@@ -360,7 +360,7 @@ internal static partial class Performance
             Close(s, null);
         }
         Press(0x11, 0x12, Home); Thread.Sleep(900);
-        ClickHomeSettings(s); Thread.Sleep(1200);
+        PointAtHomeSettings(s); Down(); Up(); Thread.Sleep(1200);
         if (s.Region.H < 250) throw new Failure("settings did not open");
         for (var section = 0; section < 8; section++) // the list shows about nine; Escape returns to it
         {
