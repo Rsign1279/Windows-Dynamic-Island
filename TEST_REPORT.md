@@ -57,6 +57,7 @@ the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-D
 | Clock set back | Nothing freezes. Found and fixed in four services |
 | Reduced motion, energy saver, high contrast | Followed while running. High contrast is an end-to-end scenario, the others are unit tests |
 | Panels opened 40 times, 1000 shadows | No growth that lasts |
+| A panel reopened while it still fades out | Found and fixed: it kept the last search instead of starting afresh |
 | Garbage collection while a panel closes | Found and fixed: the island could stop drawing for good, see [docs/reviews/qa.md](docs/reviews/qa.md#the-freeze) |
 | WinUI stops drawing | ISLAND notices after an unexpected error and replaces itself, at most once a minute |
 
@@ -69,6 +70,10 @@ What each finding was, and the regression test for it, is in [docs/reviews/qa.md
   Home and then the launcher stayed open. The app kept drawing and logged nothing. A probe then opened a panel and pressed Escape 1056 times in 176 fresh
   starts, half of them on ARM64, [without a single failure](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52900233802). So the cause is
   not known, and it may still happen.
+
+- **An invisible area stayed after a panel closed.** Once, on ARM64, clicks where the panel had been would have gone to ISLAND for at least 5
+  seconds. 691 more openings did not repeat it. ISLAND now checks its mouse area a second way and corrects it, but the cause is not known. See
+  [docs/reviews/qa.md](docs/reviews/qa.md#the-area-that-stayed).
 
 ## Not tested
 

@@ -114,6 +114,26 @@ Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same
 - **Not covered:** the CI desktop now keeps OneDrive from starting, so the fix is tested with a stand-in and not with OneDrive itself.
 - **Regression test:** "A program that takes the front for a moment does not close the panel".
 
+## The area that stayed
+
+- **Seen:** once, on ARM64 (run 52903689509). The clipboard panel closed and looked closed, but its window region kept the size of the
+  panel for at least 5 seconds. An invisible area then takes the clicks meant for the program below.
+- **Cause:** not found. A lost timer was the first idea; [90 tries](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52904777297)
+  on each architecture lost none. [691 more openings](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52905354432) on ARM64 did not repeat it. The 545 on x64 say nothing about it, because
+  animations are off there.
+- **Change:** the region no longer depends on one timer. A second check, on another kind of timer, looks at how things are now, repeats
+  while the island still moves, and asks Windows whether the region is in place. If not, it logs that and tries again. This covers both
+  ways it could have happened that we know of, a lost timer and a refused region. It is a safeguard, not a proven fix.
+- **Regression test:** "No invisible area stays after closing" closes a panel at 16 moments of its opening motion.
+
+## The panel that remembered
+
+- **Seen:** by the probe above. 137 of 545 openings on x64 did not show the full clipboard list.
+- **Cause:** a panel is reset when it has faded out. Reopened before that, within about 0.2 seconds, it was never reset and still had the
+  last search. The same went for a half-typed key in Usage and a request under review.
+- **Fix:** a panel that is reopened while it fades out is reset first.
+- **Regression test:** "A panel that is reopened at once starts afresh".
+
 ## E2E scenarios to add
 
 1. Open Start, then Home by click: Escape closes it; so does a click elsewhere.

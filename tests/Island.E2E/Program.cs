@@ -356,6 +356,32 @@ Scenario("Clipboard history", () =>
     Check(GetForegroundWindow() == before, "focus did not return to the previous window");
     Away();
 });
+Scenario("A panel that is reopened at once starts afresh", () =>
+{
+    foreach (var pause in new[] { 0, 60, 120, 180, 240 })
+    {
+        Press(0x11, 0x12, (ushort)'V');
+        Eventually(() => Shows(h.Island, "Second note for the test"), $"the list is still filtered by the last search ({pause} ms)");
+        Type("first");
+        Eventually(() => !Shows(h.Island, "Second note for the test"), "search does not filter");
+        Press(0x0D);
+        Eventually(() => Foreground() != "" && GetForegroundWindow() != h.Island, "the panel did not close");
+        Thread.Sleep(pause);
+    }
+    Away();
+});
+Scenario("No invisible area stays after closing", () =>
+{
+    for (var i = 0; i < 16; i++) // closed at another moment of the opening motion every time
+    {
+        Press(0x11, 0x12, (ushort)'V');
+        Eventually(() => h.Region.H > 200, "the panel did not open");
+        Thread.Sleep(100 + i * 50);
+        Press(0x1B);
+        Eventually(() => h.Region.H < 60, $"the area of the panel stayed, closed {100 + i * 50} ms after opening", 3);
+    }
+    Away();
+});
 Scenario("Secrets are not recorded", () =>
 {
     SetClipboard("ghp_" + "0123456789abcdefghijABCDEFGHIJ012345"); Thread.Sleep(500);

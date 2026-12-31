@@ -49,7 +49,8 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
     private readonly MorphSurface _surface;
     private readonly ContentTransition _transition;
     private readonly DispatcherQueueTimer _hoverTimer;
-    private readonly DispatcherQueueTimer _regionTimer;
+    private readonly System.Threading.Timer _regionCheck;
+    private bool _regionReported;
     private readonly OneShot _leave = new();
 
     private IslandPresentation _shown = IslandPresentation.Dormant;
@@ -87,9 +88,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _hoverTimer = _ui.CreateTimer();
         _hoverTimer.IsRepeating = false;
         _hoverTimer.Tick += (_, _) => ApplyHover();
-        _regionTimer = _ui.CreateTimer();
-        _regionTimer.IsRepeating = false;
-        _regionTimer.Tick += (_, _) => OnSettled();
+        _regionCheck = new(_ => _ui.TryEnqueue(CheckRegion));
 
         WireInput();
         _scheduler.Changed += OnScheduler;
@@ -151,7 +150,12 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
                 if (next is not null)
                 {
                     next.PreferredSizeChanged += Remorph;
-                    if (!_away && _active.Add(next)) next.Activate();
+                    if (!_away)
+                    {
+                        Deactivate(next); // reopened while it was still fading out: it has to start afresh all the same
+                        _active.Add(next);
+                        next.Activate();
+                    }
                 }
                 _transition.Show(next);
             }
@@ -227,10 +231,32 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
             _surface.MorphTo(size, radius, expanding);
         }
         UpdateRegion();
-        // The region has to outlive the motion; the timer covers hover and pulse, which do not raise Settled.
-        _regionTimer.Stop();
-        _regionTimer.Interval = _surface.TimeToSettle + TimeSpan.FromMilliseconds(30);
-        _regionTimer.Start();
+        CheckRegionIn(_surface.TimeToSettle + TimeSpan.FromMilliseconds(30)); // the region has to outlive the motion
+    }
+
+    private void CheckRegionIn(TimeSpan delay)
+    {
+        if (!_disposed) _regionCheck.Change(delay, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>
+    /// A region that stays too large is an invisible area that takes the user's clicks. So this does not rely on
+    /// <see cref="MorphSurface.Settled"/>, looks only at how things are now, and asks Windows whether the region is really in place.
+    /// </summary>
+    private void CheckRegion()
+    {
+        if (_disposed) return;
+        if (_surface.TimeToSettle is var left && left > TimeSpan.Zero)
+        {
+            CheckRegionIn(left + TimeSpan.FromMilliseconds(30));
+            return;
+        }
+        OnSettled();
+        if (_window.IsRegionInPlace) return;
+        if (!_regionReported) _log.Error("shell", "Windows did not apply the window region; trying again");
+        _regionReported = true;
+        _window.ApplyRegion();
+        CheckRegionIn(TimeSpan.FromMilliseconds(500));
     }
 
     private void OnSettled()
@@ -585,7 +611,7 @@ internal sealed class IslandShell : IShellNavigator, IDisposable
         _system.Changed -= OnSystem;
         _drop?.Dispose();
         _hoverTimer.Stop();
-        _regionTimer.Stop();
+        _regionCheck.Dispose();
         _leave.Cancel();
         foreach (var v in _active.ToList()) Deactivate(v);
         _transition.Dispose();

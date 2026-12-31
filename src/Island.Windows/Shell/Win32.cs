@@ -38,6 +38,8 @@ public static unsafe partial class Win32
     [LibraryImport("user32.dll")] public static partial nint GetShellWindow();
     [LibraryImport("wtsapi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool WTSRegisterSessionNotification(nint hwnd, uint flags);
     [LibraryImport("user32.dll")] public static partial int SetWindowRgn(nint hwnd, nint rgn, [MarshalAs(UnmanagedType.Bool)] bool redraw);
+    [LibraryImport("user32.dll")] public static partial int GetWindowRgnBox(nint hwnd, out RECT box);
+    [LibraryImport("gdi32.dll")] public static partial int GetRgnBox(nint rgn, out RECT box);
     [LibraryImport("user32.dll")] public static partial int FillRect(nint dc, in RECT rect, nint brush);
     [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)] public static partial uint RegisterWindowMessage(string name);
     [LibraryImport("user32.dll", EntryPoint = "GetClassNameW")] private static partial int GetClassName(nint hwnd, char* buffer, int max);

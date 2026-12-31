@@ -23,6 +23,7 @@ internal sealed unsafe class OverlayWindow
 
     private readonly Window _window = new();
     private RegionShape[] _region = [];
+    private Win32.RECT _regionBox;
     private bool _activatable;
 
     public OverlayWindow(FrameworkElement content)
@@ -121,7 +122,10 @@ internal sealed unsafe class OverlayWindow
         ApplyRegion();
     }
 
-    private void ApplyRegion()
+    /// <summary>Whether Windows has the region that was last asked for.</summary>
+    public bool IsRegionInPlace => Win32.GetWindowRgnBox(Hwnd, out var actual) != 0 && actual.Equals(_regionBox);
+
+    public void ApplyRegion()
     {
         var total = Win32.CreateRectRgn(0, 0, 0, 0);
         foreach (var s in _region)
@@ -134,6 +138,7 @@ internal sealed unsafe class OverlayWindow
             Win32.CombineRgn(total, total, part, 2);
             Win32.DeleteObject(part);
         }
+        Win32.GetRgnBox(total, out _regionBox);
         if (Win32.SetWindowRgn(Hwnd, total, true) == 0) Win32.DeleteObject(total); // on success Windows owns it
     }
 
