@@ -25,9 +25,6 @@
   <!-- All of WinRT, of which Island calls a sliver. Precompiling it as well starts the app 10 to 30 ms sooner, but costs
        31 MB on disk and 5 MB of private memory. -->
   <ItemGroup><PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" /></ItemGroup>
-  <!-- By default the runtime lets garbage pile up to 4/5 of the CPU's L3 cache before it collects any: over 100 MB on some
-       CPUs, for an app whose live objects take a few. 4 MB keeps memory the same on every PC. See PERFORMANCE.md. -->
-  <ItemGroup><RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="4194304" /></ItemGroup>
   <ItemGroup><PackageReference Include="Microsoft.WindowsAppSDK.WinUI" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Island.Core/Island.Core.csproj" />

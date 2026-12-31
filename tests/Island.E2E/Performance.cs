@@ -15,13 +15,21 @@ internal static partial class Performance
     private const ushort Escape = 0x1B, Home = 'I', Clipboard = 'V', Launcher = 0x20;
     private static Harness h = null!;
     private static readonly StringBuilder s_details = new();
+    private static string? s_error;
     private static int MidX => ScreenWidth / 2;
     private static RECT Canvas => new() { L = MidX - 380, T = 0, R = MidX + 380, B = 620 };
 
-    public static void Run(Harness harness, Action<string, Action> scenario)
+    public static void Run(Harness harness, Action<string, Action> run)
     {
         h = harness;
-        if (h.IsRunning) h.Quit();
+        // The harness starts the app before a scenario. Only one instance can run, and a second one would exit at once.
+        void scenario(string name, Action body) => run(name, () =>
+        {
+            if (h.IsRunning) h.Quit();
+            s_error = null;
+            body();
+            if (s_error is not null) throw new Failure($"these numbers do not count, the app logged an error: {s_error}");
+        });
         scenario("Performance: start", Start);
         scenario("Performance: memory", Memory);
         scenario("Performance: response", Response);
@@ -70,6 +78,7 @@ internal static partial class Performance
         foreach (var (name, key) in ((string, ushort)[])[("home", Home), ("clipboard", Clipboard), ("launcher", Launcher)])
         {
             var open = Act(s, watch, () => Press(0x11, 0x12, key));
+            if (double.IsNaN(open.Pixel)) throw new Failure($"{name} showed nothing: the app no longer draws");
             Report($"after_idle_{name}_ms", [open.Pixel]);
             Close(s, watch);
         }
@@ -86,6 +95,7 @@ internal static partial class Performance
         s.Memory("after_ui_automation");
         Thread.Sleep(60000);
         s.Memory("60s_after_ui_automation");
+        if (double.IsNaN(Act(s, watch, () => Press(0x11, 0x12, Home)).Pixel)) throw new Failure("the app no longer draws");
     }
 
     /// <summary>From the injected input to the first presented change, and the presented frames that follow.</summary>
@@ -112,6 +122,7 @@ internal static partial class Performance
         {
             using var s = new Session();
             Thread.Sleep(3000);
+            if (s.Region.H > 24) throw new Failure("the island is not dormant");
             if (n == 0)
             {
                 // Control: does moving the mouse alone count as a change?
@@ -182,6 +193,7 @@ internal static partial class Performance
         Sample("without_island", null, 20);
         using var s = new Session();
         Thread.Sleep(15000); // past the work after a start
+        if (s.Region.H > 24) throw new Failure("the island is not dormant");
         Sample("dormant", s, 30);
         Press(0x11, 0x12, Home); s.Settle(); Thread.Sleep(2000);
         Sample("home_open", s, 20);
@@ -233,16 +245,22 @@ internal static partial class Performance
             Data = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"island-perf-{Environment.ProcessId}-{s_count++}")).FullName;
             if (log) File.WriteAllText(Path.Combine(Data, "settings.json"), """{ "diagnosticLogging": true }""");
             Move(40, ScreenHeight - 120);
-            var info = new ProcessStartInfo(Path.Combine(h.AppDir, "Island.exe")) { UseShellExecute = false };
-            info.Environment["ISLAND_DATA_DIR"] = Data;
+            if (FindWindow(null, "ISLAND") != 0) throw new Failure("another instance is running");
             StartedAt = Stopwatch.GetTimestamp();
-            App = Process.Start(info)!;
+            App = NormalUser.Start(Path.Combine(h.AppDir, "Island.exe"), new Dictionary<string, string>
+            {
+                ["ISLAND_DATA_DIR"] = Data,
+                ["CLAUDE_CONFIG_DIR"] = Path.Combine(Data, "claude-config"),
+            });
             while (Window == 0 || !IsWindowVisible(Window) || Region.W < 10)
             {
-                if (Ms(StartedAt) > 20000) { App.Kill(); throw new Failure("no island window"); }
+                if (App.HasExited) throw new Failure("the app exited at once");
+                if (Ms(StartedAt) > 40000) { App.Kill(); throw new Failure("no island window"); }
                 Window = FindWindow(null, "ISLAND");
                 Thread.Sleep(1);
             }
+            _ = GetWindowThreadProcessId(Window, out var owner);
+            if (owner != App.Id) throw new Failure("the window belongs to another process");
             VisibleMs = Ms(StartedAt);
         }
 
@@ -280,6 +298,8 @@ internal static partial class Performance
         {
             if (!App.HasExited) { App.Kill(); App.WaitForExit(5000); }
             App.Dispose();
+            var errors = Path.Combine(Data, "logs", "errors.log");
+            if (File.Exists(errors)) s_error ??= File.ReadLines(errors).FirstOrDefault() ?? "empty";
             try { Directory.Delete(Data, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
     }
