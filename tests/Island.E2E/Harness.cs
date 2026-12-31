@@ -24,7 +24,8 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     public string Note { get; set; } = "";
     public string HookExe => Path.Combine(appDir, "island-hook.exe");
 
-    public void Launch()
+    public void Launch() => Launch(visible: true);
+    public void Launch(bool visible)
     {
         var sw = Stopwatch.StartNew();
         _app = NormalUser.Start(Path.Combine(appDir, "Island.exe"), new Dictionary<string, string>
@@ -34,7 +35,7 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
             ["CLAUDE_CONFIG_DIR"] = Path.Combine(DataDir, "claude-config"),
             ["PATH"] = (RealClaude.Bin is { } bin ? bin + ";" : "") + Environment.GetEnvironmentVariable("PATH"),
         });
-        if (!Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && Desktop.IsWindowVisible(Island) && Desktop.RegionOf(Island).W > 10, 20))
+        if (!Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && (!visible || Desktop.IsWindowVisible(Island) && Desktop.RegionOf(Island).W > 10), 20))
             throw new Failure($"no island window; exited={_app.HasExited}");
         Measure("startup_ms", sw.ElapsedMilliseconds);
         Note = $"integrity 0x{NormalUser.Integrity(_app):X}, Explorer {string.Join(", ", Process.GetProcessesByName("explorer").Select(p => $"0x{NormalUser.Integrity(p):X}"))}";
@@ -64,6 +65,8 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         Note = "";
         try
         {
+            // Scenarios can be run one by one, so none may rely on an earlier one having left the app running.
+            if (_app is null && _results.Count > 0) { Launch(); Thread.Sleep(2000); }
             scenario();
             if (_app is { HasExited: true }) throw new Failure($"the app exited with 0x{_app.ExitCode:X8}");
             _results.Add((name, true, sw.Elapsed.TotalSeconds, Note));
@@ -121,9 +124,17 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         foreach (var (ms, bmp) in frames) { bmp.Save(Path.Combine(dir, $"{ms:00000}.png"), ImageFormat.Png); bmp.Dispose(); }
     }
 
+    /// <summary>A second start of the program, which only talks to the running one.</summary>
+    public Process Start(string arguments = "")
+    {
+        var info = new ProcessStartInfo(Path.Combine(appDir, "Island.exe"), arguments) { UseShellExecute = false };
+        info.Environment["ISLAND_DATA_DIR"] = DataDir;
+        return Process.Start(info)!;
+    }
+
     public int Quit()
     {
-        using var p = Process.Start(new ProcessStartInfo(Path.Combine(appDir, "Island.exe"), "--quit") { UseShellExecute = false })!;
+        using var p = Start("--quit");
         p.WaitForExit(15000);
         if (!App.WaitForExit(5000)) return -1;
         var code = App.ExitCode;

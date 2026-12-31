@@ -143,6 +143,7 @@ string Json(string evt, string extra = "", string session = "e2e-1") =>
 var bash = ""","tool_name":"Bash","tool_input":{"command":"dotnet build Island.slnx -c Release","description":"Build the solution"}""";
 Scenario("Agent activity is shown beside music", () =>
 {
+    Eventually(() => Shows(h.Island, "Test Track"), "no music", 15);
     h.Hook("claude", Json("SessionStart", ""","source":"startup","model":"test" """));
     h.Hook("claude", Json("UserPromptSubmit", ""","prompt":"Fix the failing build" """));
     var r = h.Hook("claude", Json("PreToolUse", bash));
@@ -348,6 +349,30 @@ Scenario("Hides behind a fullscreen window and returns", () =>
     full.Dispose();
     Eventually(() => IsWindowVisible(h.Island) && h.Region.H > 5, "the island did not return", 6);
 });
+Scenario("Works while the Start menu is open", () =>
+{
+    // Windows does not let another program take the keyboard now, so the panel never becomes the active window.
+    Press(0x5B); Thread.Sleep(1500);
+    Move(midX, h.Region.T + 8); Thread.Sleep(700); h.Settle();
+    Click(midX, h.Region.T + 14);
+    Eventually(() => h.Region.H > 60, "nothing opened");
+    h.Settle(); h.Shot("81-start-menu", full: true);
+    Click(farX, farY - 200); Thread.Sleep(300); Click(farX, farY - 200);
+    Eventually(() => h.Region.H < 60, "clicking elsewhere does not close the panel");
+    if (ClassOf(GetForegroundWindow()) == "Windows.UI.Core.CoreWindow") Press(0x1B);
+    Away();
+});
+Scenario("Starting it again opens it, ready to type", () =>
+{
+    Press(0x11, 0x12, 0x20); Eventually(() => h.Region.H > 100, "the launcher did not open"); h.Settle(); Press(0x1B); Away();
+    using (var second = h.Start()) Check(second.WaitForExit(10000) && second.ExitCode == 0, "the second instance stays");
+    Eventually(() => h.Region.H > 60, "the island did not open");
+    using (var third = h.Start()) third.WaitForExit(10000);
+    Thread.Sleep(800);
+    Check(h.Region.H > 60, "starting it once more closed the panel");
+    Press(0x1B); Away();
+    Eventually(() => h.Region.H < 60, "Escape does not close it");
+});
 Scenario("Survives an Explorer restart", () =>
 {
     foreach (var p in Process.GetProcessesByName("explorer")) p.Kill();
@@ -381,11 +406,23 @@ Scenario("Panels opened 40 times do not leak", () =>
 });
 Scenario("Quits cleanly and starts again with a damaged settings file", () =>
 {
+    var waiting = Task.Run(() => h.Hook("claude", Json("PermissionRequest", bash)));
+    Eventually(() => Shows(h.Island, "requires attention"), "no approval card", 8);
     Check(h.Quit() == 0, "the app did not quit cleanly");
+    Check(waiting.Wait(5000) && waiting.Result is { Exit: 0, Output: "" }, "quitting did not hand the open request back to the agent");
     File.WriteAllText(Path.Combine(h.DataDir, "settings.json"), "{ \"scale\": ");
     h.Launch(); Thread.Sleep(1500);
     Check(Directory.GetFiles(h.DataDir, "settings.corrupt-*").Length == 1, "the damaged file was not kept");
     Check(h.Quit() == 0, "the second instance did not quit cleanly");
+});
+Scenario("Started behind a fullscreen window, it stays out of the way", () =>
+{
+    if (h.IsRunning) h.Quit();
+    using var full = FullscreenWindow.Show();
+    h.Launch(visible: false); Thread.Sleep(2500);
+    Check(!IsWindowVisible(h.Island) || h.Region.H < 2, $"the island covers a fullscreen window; {full.Describe()}");
+    full.Dispose();
+    Eventually(() => IsWindowVisible(h.Island) && h.Region.H > 5, "the island did not appear afterwards", 6);
 });
 Scenario("The relay lets agents continue when Island is closed", () =>
 {
