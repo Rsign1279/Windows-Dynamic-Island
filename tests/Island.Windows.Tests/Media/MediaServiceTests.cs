@@ -20,7 +20,13 @@ public sealed class MediaServiceTests : IDisposable
     private readonly MediaService _media;
 
     public MediaServiceTests() => _media = new MediaService(_log) { PinnedSessionId = TestPlayer.AppId };
-    public void Dispose() => _media.Dispose();
+    public void Dispose()
+    {
+        _media.Dispose();
+        if (Environment.GetEnvironmentVariable("ISLAND_MEDIA_LOGS") is not { Length: > 0 } folder) return;
+        if (!_log.Lines.Any(l => l.Contains("FAILED") || l.Contains("EMPTY") || l.Contains("read canceled") || l.Contains("by us False") || l.Contains("picture=False"))) return;
+        File.WriteAllLines(Path.Combine(folder, $"{Environment.GetEnvironmentVariable("ISLAND_MEDIA_NAME")}-{Guid.NewGuid():N}.log"), _log.Lines);
+    }
 
     private Task Until(TestPlayer player, Func<MediaSnapshot?, bool> condition) => Wait.UntilAsync(() => condition(_media.Current), () => Describe(player));
 

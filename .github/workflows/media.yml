@@ -18,21 +18,25 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with: { global-json-file: global.json }
       - run: dotnet build tests/Island.Windows.Tests -c Release -p:Platform=${{ matrix.platform }} -v q
-      - name: Old and new in turn, for 12 minutes
+      - name: Old and new in turn, for 15 minutes, on a busy machine
         run: |
-          New-Item -ItemType Directory out | Out-Null
+          New-Item -ItemType Directory out, out/logs | Out-Null
+          $env:ISLAND_MEDIA_LOGS = (Resolve-Path out/logs).Path
+          # The other tests run at the same time in CI and keep every processor busy.
+          $load = 1..([Environment]::ProcessorCount * 2) | ForEach-Object { Start-Process pwsh -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', 'while ($true) { $n = 1; 1..20000 | ForEach-Object { $n = ($n * 31 + $_) % 65521 } }' }
           $filter = 'FullyQualifiedName~Burst_of|FullyQualifiedName~Gap_between|FullyQualifiedName~Commands_reach'
           $watch = [Diagnostics.Stopwatch]::StartNew(); $round = 0; $rows = @()
-          while ($watch.Elapsed.TotalMinutes -lt 12) {
+          while ($watch.Elapsed.TotalMinutes -lt 15) {
             $round++
             foreach ($old in '1', '0') {
-              $env:ISLAND_MEDIA_OLD = $old
+              $env:ISLAND_MEDIA_OLD = $old; $env:ISLAND_MEDIA_NAME = "$round-old$old"
               $text = dotnet test tests/Island.Windows.Tests -c Release --no-build -p:Platform=${{ matrix.platform }} --filter $filter 2>&1 | Out-String
               $failed = [regex]::Matches($text, 'Failed (Island\S+)') | ForEach-Object { $_.Groups[1].Value.Split('.')[-1] } | Sort-Object -Unique
               $rows += "round $round old=$old " + $(if ($failed) { "FAIL $($failed -join ',')" } elseif ($text -match 'Passed!') { 'ok' } else { 'DID NOT RUN' })
               if ($failed -or $text -notmatch 'Passed!') { Set-Content "out/$round-old$old.txt" $text }
             }
           }
+          $load | Stop-Process -Force
           $rows | Set-Content out/rows.txt
           $rows | Group-Object { ($_ -split ' ', 3)[2] } | ForEach-Object { "$($_.Count) x $($_.Name)" } | Tee-Object out/summary.txt
       - name: Push the evidence
