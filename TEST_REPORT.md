@@ -6,20 +6,66 @@ What was tested, how, and what was not. Every result here comes from a run of th
 
 | Level | What it is | Runs on |
 |---|---|---|
-| Core tests | <!--core--><!--/core--> tests of all decisions: priorities, parsing, storage, approvals, timing | Linux, Windows x64, Windows ARM64 |
-| Windows tests | <!--win--><!--/win--> tests against real Windows services: media sessions, clipboard, DPAPI, Credential Manager, pipes, shell | Windows x64, Windows ARM64 |
-| End-to-end | <!--e2e--><!--/e2e--> scenarios with the published app on a real desktop: mouse, keyboard, drag and drop, UI Automation, screenshots | Windows x64, Windows ARM64 |
+| Core tests | <!--core-->760<!--/core--> tests of all decisions: priorities, parsing, storage, approvals, timing | Linux, Windows x64, Windows ARM64 |
+| Windows tests | <!--win-->73<!--/win--> tests against real Windows services: media sessions, clipboard, DPAPI, Credential Manager, pipes, shell | Windows x64, Windows ARM64 |
+| End-to-end | <!--e2e-->43<!--/e2e--> scenarios with the published app on a real desktop: mouse, keyboard, drag and drop, UI Automation, screenshots | Windows x64, Windows ARM64 |
 | Installer | Silent install, start, upgrade, uninstall, kept user data | Windows x64, Windows ARM64 |
 | Security | CodeQL (C# and workflows), audit of dependencies for known vulnerabilities | Every push |
 
 The machines are GitHub's hosted runners: `windows-2025` (Windows Server 2025, x64) and `windows-11-arm` (Windows 11, ARM64). Both are virtual,
 with one 1024x768 screen at 100 % and 64 Hz, no graphics card, no sound device and no battery.
 
-<!--runs--><!--/runs-->
+<!--runs-->Results are for commit [`0374566`](https://github.com/Rsign1279/Windows-Dynamic-Island/commit/037456601d8943c9cb72749cb06691f66b012b46): [end-to-end run](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52912428148), [build, tests and installer](https://github.com/Rsign1279/Windows-Dynamic-Island/actions/runs/52912429207).<!--/runs-->
 
 ## End-to-end scenarios
 
-<!--table--><!--/table-->
+<!--table-->
+| Scenario | x64 | ARM64 |
+|---|---|---|
+| Launch | pass (0.6 s) | pass (0.9 s) |
+| Dormant pill is small, centered and passive | pass (0.9 s) | pass (1.6 s) |
+| Hover and home | pass (7.1 s) | pass (8.1 s) |
+| Settings | pass (3.2 s) | pass (4.9 s) |
+| Switches work with mouse and keyboard, and their page can be left at any moment | pass (15.3 s) | pass (16.3 s) |
+| Music from Microsoft Edge | pass (9.0 s) | pass (9.1 s) |
+| The island rests when the music app is gone | pass (0.5 s) | pass (0.5 s) |
+| Music appears without taking focus | pass (2.3 s) | pass (2.2 s) |
+| Music hover, expand and metadata | pass (4.3 s) | pass (4.7 s) |
+| Music buttons control the real session | pass (5.2 s) | pass (5.5 s) |
+| Rapid skipping ends on the right track | pass (9.5 s) | pass (9.7 s) |
+| Clicking elsewhere closes the panel | pass (2.3 s) | pass (2.4 s) |
+| A program that takes the front for a moment does not close the panel | pass (6.6 s) | pass (7.5 s) |
+| Agent activity is shown beside music | pass (0.9 s) | pass (1.0 s) |
+| Approval: review, then allow | pass (6.1 s) | pass (7.1 s) |
+| Approval: deny | pass (5.3 s) | pass (5.6 s) |
+| Approval while a panel is open: a pill, not an interruption | pass (9.6 s) | pass (11.7 s) |
+| Agent list | pass (2.2 s) | pass (3.1 s) |
+| Completion returns to music by itself | pass (5.7 s) | pass (5.7 s) |
+| Claude Code: connect in the settings | pass (9.5 s) | pass (10.2 s) |
+| Claude Code: allow a real request | pass (5.9 s) | pass (9.6 s) |
+| Claude Code: deny a real request | pass (5.8 s) | pass (6.3 s) |
+| Claude Code: disconnect | pass (8.2 s) | pass (9.4 s) |
+| Usage dashboard | pass (5.9 s) | pass (7.0 s) |
+| Clipboard history | pass (5.2 s) | pass (5.5 s) |
+| A panel that is reopened at once starts afresh | pass (3.1 s) | pass (3.2 s) |
+| No invisible area stays after closing | pass (19.6 s) | pass (19.8 s) |
+| Secrets are not recorded | pass (2.7 s) | pass (3.6 s) |
+| Launcher finds and starts an app | pass (6.5 s) | pass (7.3 s) |
+| Files dragged from File Explorer stay on the shelf | pass (13.3 s) | pass (13.2 s) |
+| Hides behind a fullscreen window and returns | pass (0.8 s) | pass (0.8 s) |
+| Works while the Start menu is open | pass (6.8 s) | pass (7.3 s) |
+| Starting it again opens it, ready to type | pass (4.5 s) | pass (5.5 s) |
+| High contrast gives the island an outline at once | pass (15.2 s) | pass (15.5 s) |
+| Follows Windows' animation setting while running | pass (9.2 s) | pass (9.5 s) |
+| Survives an Explorer restart | pass (4.0 s) | pass (4.1 s) |
+| Idle resource use | pass (24.3 s) | pass (24.3 s) |
+| Panels opened 40 times do not leak | pass (28.6 s) | pass (28.9 s) |
+| Quits cleanly and starts again with a damaged settings file | pass (2.4 s) | pass (2.2 s) |
+| A restart replaces the running instance | pass (2.7 s) | pass (2.6 s) |
+| Started behind a fullscreen window, it stays out of the way | pass (3.1 s) | pass (3.0 s) |
+| The relay lets agents continue when Island is closed | pass (0.2 s) | pass (0.1 s) |
+| No unhandled error in the whole run | pass (2.4 s) | pass (2.4 s) |
+<!--/table-->
 
 The scenarios are in [tests/Island.E2E/Program.cs](tests/Island.E2E/Program.cs). Screenshots, recordings, logs and measurements of the latest run are on
 the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-Dynamic-Island/tree/ci-evidence/windows-2025) and
