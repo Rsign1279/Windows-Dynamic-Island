@@ -59,9 +59,17 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: github.ref_type == 'tag'
         with: { subject-checksums: package/SHA256SUMS }
-      - name: Create the release
+      - name: Create or fill the release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           PRERELEASE: ${{ contains(needs.check.outputs.version, '-') }}
-        run: gh release create "$GITHUB_REF_NAME" package/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "ISLAND $VERSION" --notes-file notes.md --prerelease="$PRERELEASE"
+        run: |
+          details=(--repo "$GITHUB_REPOSITORY" --title "ISLAND $VERSION" --notes-file notes.md --prerelease="$PRERELEASE")
+          # It exists already when the tag was made by publishing a release on the website.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" package/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$GITHUB_REF_NAME" "${details[@]}"
+          else
+            gh release create "$GITHUB_REF_NAME" package/* --verify-tag "${details[@]}"
+          fi
