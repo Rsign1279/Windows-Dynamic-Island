@@ -1,0 +1,8 @@
+05:57:36.122 Island.E2E.exe (7244) from pwsh (2216)
+05:57:36.122 svchost.exe (8888) from services (952)
+05:57:36.122 svchost.exe (5748) from services (952)
+05:57:36.122 Island.exe (6700) from Island.E2E.exe (7244)
+05:57:39.180 Island.TestMediaPlayer.exe (2592) from Island.E2E.exe (7244)
+05:57:39.180 conhost.exe (6148) from Island.TestMediaPlayer.exe (2592)
+05:57:39.180 node.exe (8120) from Island.E2E.exe (7244)
+05:57:44.466 systray.exe (8560) from provjobd.exe1803625491 (6720)

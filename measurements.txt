@@ -1,0 +1,2 @@
+windows_animations_were_on=0
+startup_ms=677
