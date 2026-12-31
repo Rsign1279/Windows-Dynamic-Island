@@ -84,6 +84,22 @@ All applied, except the two marked *not applied*.
 - `HostWindowFinder.Focus` lists processes on the UI thread (*not applied*: it runs only on a click, and Windows allows the change of
   focus only right after one). No defects found in `AgentsView`, `ApprovalView`, `HookPipe` or `IntegrationInstaller`.
 
+## The freeze
+
+Found on 2026-12-31 by an end-to-end run that failed only on x64, after the same scenarios had passed in earlier runs.
+
+- **Seen:** from one moment on, every panel stayed empty. The app still answered shortcuts, hooks and `--quit`, but the log counted
+  0 frames in every transition.
+- **Cause:** `errors.log` had one entry, 0x800F1001. Its message is "Invalid attribute value Unknown for property Stroke". WinUI's
+  template of `ToggleSwitch` animates `Stroke` to a theme resource even at rest. If the .NET garbage collector runs while a page with
+  switches is being removed, that value is gone but the animation still runs. The exception ends WinUI's frame loop.
+- **Proof:** a page with six switches, filled and cleared for 45 s. With WinUI's template and forced collections it froze in the first
+  round on x64 and on ARM64. The same with our template: no error in 151 and 149 rounds. Hovered buttons: none in 152 and 147.
+- **Fix:** our switches have a template with the colors written into it (`Controls/Toggle.cs`).
+- **Safety net:** after any unexpected error in the UI, the app checks that frames still arrive, and otherwise restarts itself.
+- **Regression tests:** "Switches work with mouse and keyboard, and their page can be left at any moment", "A restart replaces the
+  running instance" and "No unhandled error in the whole run".
+
 ## E2E scenarios to add
 
 1. Open Start, then Home by click: Escape closes it; so does a click elsewhere.

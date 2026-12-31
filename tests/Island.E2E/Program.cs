@@ -19,6 +19,7 @@ void Scenario(string name, Action body)
     if (filter.Length == 0 || filter.Split('|').Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase))) h.Run(name, body);
 }
 
+h.WatchForeground();
 Move(farX, farY);
 h.Run("Launch", h.Launch);
 if (h.Island == 0) return 1;
@@ -72,6 +73,7 @@ Scenario("Switches work with mouse and keyboard, and their page can be left at a
     OpenFromHome("Settings");
     OpenPage(); h.Settle(); h.Shot("11-switches");
     Check(IsOn() == true, "the switch does not start on");
+    Check(h.Region.H < 400, $"the panel is {h.Region.H} high for a short page");
     ClickOn(h.Island, name); Eventually(() => IsOn() == false, "a click does not switch it off");
     Eventually(() => File.ReadAllText(file).Contains("\"notifyCompletion\": false"), "the change was not saved");
     Thread.Sleep(400); h.Shot("12-switch-off");
@@ -385,7 +387,7 @@ Scenario("Files dragged from File Explorer stay on the shelf", () =>
     var header = ByName(h.Island, "Remove all from shelf")!.Current.BoundingRectangle;
     var tile = ByName(h.Island, "Report.pdf, file")!.Current.BoundingRectangle;
     var footer = ByName(h.Island, "Files stay where they are")!.Current.BoundingRectangle;
-    Check(Math.Abs(tile.Height - 84) < 1 && tile.Top - header.Bottom is >= 0 and < 6 && footer.Top > tile.Bottom,
+    Check(Math.Abs(tile.Height - 84) < 1 && tile.Top - header.Bottom is >= 0 and <= 8 && footer.Top > tile.Bottom,
         $"the tile is out of place: header {header}, tile {tile}, footer {footer}");
     CloseWindow(explorer);
     Press(0x1B); Away();

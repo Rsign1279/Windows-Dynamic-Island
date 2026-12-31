@@ -15,4 +15,5 @@ First version of ISLAND.
 - AI usage: limits and tokens of Claude Code and Codex, tokens of Gemini CLI, and GitHub Copilot and OpenRouter with your own key.
 - File shelf, encrypted clipboard history and app launcher.
 - Settings for placement, motion, shortcuts, quiet mode, privacy and every feature.
+- If WinUI ever stops drawing, ISLAND notices and restarts itself.
 - Per-user installer and portable build for Windows 11 on x64 and ARM64.

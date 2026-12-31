@@ -57,6 +57,8 @@ the branches [`ci-evidence/windows-2025`](https://github.com/Rsign1279/Windows-D
 | Clock set back | Nothing freezes. Found and fixed in four services |
 | Reduced motion, energy saver, high contrast | Followed while running. High contrast is an end-to-end scenario, the others are unit tests |
 | Panels opened 40 times, 1000 shadows | No growth that lasts |
+| Garbage collection while a panel closes | Found and fixed: the island could stop drawing for good, see [docs/reviews/qa.md](docs/reviews/qa.md#the-freeze) |
+| WinUI stops drawing | ISLAND notices after an unexpected error and replaces itself, at most once a minute |
 
 What each finding was, and the regression test for it, is in [docs/reviews/qa.md](docs/reviews/qa.md) and
 [docs/reviews/security.md](docs/reviews/security.md).

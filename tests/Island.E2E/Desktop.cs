@@ -70,7 +70,7 @@ internal static partial class Desktop
     {
         var window = GetForegroundWindow();
         GetWindowThreadProcessId(window, out var pid);
-        try { return $"{ClassOf(window)} of {Process.GetProcessById((int)pid).ProcessName}"; } catch (ArgumentException) { return "nothing"; }
+        try { return $"{ClassOf(window)} of {Process.GetProcessById((int)pid).ProcessName}"; } catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return "nothing"; }
     }
     public static unsafe string ClassOf(nint h) { var b = stackalloc char[128]; return new(b, 0, GetClassName(h, b, 128)); }
 

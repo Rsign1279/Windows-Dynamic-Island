@@ -15,6 +15,19 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     private readonly StringBuilder _measurements = new();
     private Process? _app;
 
+    /// <summary>Writes down every window that comes to the front, because one that is not ours changes what a scenario sees.</summary>
+    public void WatchForeground() => new Thread(() =>
+    {
+        var last = "";
+        while (true)
+        {
+            var now = Desktop.Foreground();
+            if (now != last) try { File.AppendAllText(Path.Combine(outDir, "foreground.log"), $"{DateTime.Now:HH:mm:ss.fff} {_running}: {last = now}{Environment.NewLine}"); } catch (IOException) { }
+            Thread.Sleep(15);
+        }
+    }) { IsBackground = true }.Start();
+    private string _running = "";
+
     public string AppDir => appDir;
     public string OutDir => outDir;
     public string DataDir { get; } = Path.Combine(Path.GetTempPath(), "island-e2e-" + Environment.ProcessId);
@@ -63,6 +76,7 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
     public void Run(string name, Action scenario)
     {
         ClearDesktop();
+        _running = name;
         var sw = Stopwatch.StartNew();
         Note = "";
         try
@@ -146,6 +160,7 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         var old = App;
         Check(old.WaitForExit(5000) && old.ExitCode == 0, "the old instance did not quit cleanly");
         Check(Desktop.WaitFor(() => (_app = Process.GetProcessesByName("Island").FirstOrDefault(p => p.Id != old.Id)) is not null, 10), "no new instance");
+        _ = App.SafeHandle; // keeps the exit code readable
         Check(Desktop.WaitFor(() => (Island = Desktop.FindWindow(null, "ISLAND")) != 0 && Desktop.RegionOf(Island).W > 10, 10), "the new instance shows no island");
     }
 

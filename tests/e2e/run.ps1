@@ -17,6 +17,11 @@ if ($env:GITHUB_ACTIONS) {
     # closes our panel in the middle of a scenario. Here systray.exe runs in its place, which ends at once without a window.
     New-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe' -Force |
         New-ItemProperty -Name Debugger -Value "$env:SystemRoot\System32\systray.exe" -Force | Out-Null
+    # Edge opens its welcome window by itself, some time after the start.
+    New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
+    'HideFirstRunExperience', 'StartupBoostEnabled', 'BackgroundModeEnabled' | ForEach-Object {
+        New-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Name $_ -Value ([int]($_ -like 'Hide*')) -Force | Out-Null
+    }
     (New-Object -ComObject Shell.Application).MinimizeAll()
 }
 dotnet build "$root/tests/Island.E2E" -c Release -v q --nologo
