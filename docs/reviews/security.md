@@ -22,15 +22,15 @@ Tests are in `tests/Island.Core.Tests`.
 | 9 | Low | `Shelf/RiskyFileTypes.cs` | `.wsb`, `.msu`, `.iqy`, `.one` and others were missing | Fixed | `Risky_types` |
 | 10 | Low | `Settings`, `Launcher`, `Usage/JsonRead.cs` | A repeated settings name, an impossible date in the database or half a surrogate pair in a log threw uncaught: no start, no launcher, or no usage | Fixed | `Corrupt_file_...`, `Damaged_history_...`, `Half_a_surrogate_...` |
 | 11 | Low | `Agents/HookConfig.cs` | PowerShell also ends a quoted path at typographic quotes, so such an install path broke the Gemini hook command | Fixed | `Quotes_paths_for_each_shell` |
-| 12 | Medium | `Composition.UninstallIntegrations` | An agent file that cannot be read counts as success, so the uninstaller stays silent about hooks left behind | Open | |
-| 13 | Medium | `ApprovalView.RenderDetails` | A long line wraps to the left edge without the mark of #2, and Windows picks the direction from the text, so right-to-left letters reorder it | Open | |
-| 14 | Medium | `e2e.yml` | `inputs.only` is pasted into a script, and the job that builds and runs the code can write to the repository | Open; needs write access to use | |
-| 15 | Medium | `probe.yml`, `probe-installer.yml` | Leftover experiments with write access to the repository | Open: delete | |
-| 16 | Medium | `release.yml` | A push to `agent/release` runs the build with the signing secrets | Open | |
-| 17 | Medium | `Composition.Reset` | Deletes the whole folder `ISLAND_DATA_DIR` names, even if it holds other files | Open | |
-| 18 | Low | `Composition` | HTTP client follows redirects and keeps cookies | Open | |
-| 19 | Low | `Composition.OpenDataFolder` | `explorer.exe` by bare name, as in #1 | Open | |
-| 20 | Low | `Composition` | The result of `HookPipe.Start()` is ignored, so the user never learns that approvals do not work | Open | |
+| 12 | Medium | `Composition.UninstallIntegrations` | An agent file that cannot be read counts as success, so the uninstaller stays silent about hooks left behind | Fixed: the uninstaller reports it | |
+| 13 | Medium | `ApprovalView.RenderDetails` | A long line wraps to the left edge without the mark of #2, and Windows picks the direction from the text, so right-to-left letters reorder it | Fixed: every value is a block of its own with a line at its left, text direction is forced | |
+| 14 | Medium | `e2e.yml` | `inputs.only` is pasted into a script, and the job that builds and runs the code can write to the repository | Fixed: passed as a variable; a separate job that runs none of our code has the write access | |
+| 15 | Medium | `probe.yml`, `probe-installer.yml` | Leftover experiments with write access to the repository | Fixed: deleted | |
+| 16 | Medium | `release.yml` | A push to `agent/release` runs the build with the signing secrets | Fixed: tags only. The secrets are not in a protected environment yet; add one when a certificate exists | |
+| 17 | Medium | `Composition.Reset` | Deletes the whole folder `ISLAND_DATA_DIR` names, even if it holds other files | Fixed: removes only ISLAND's own files | `AppPathsTests` |
+| 18 | Low | `Composition` | HTTP client follows redirects and keeps cookies | Fixed | |
+| 19 | Low | `Composition.OpenDataFolder` | `explorer.exe` by bare name, as in #1 | Fixed: full path | |
+| 20 | Low | `Composition` | The result of `HookPipe.Start()` is ignored, so the user never learns that approvals do not work | Fixed: a notification says so | |
 | 21 | Low | `SECURITY.md`, known limitations | Same-user programs, unencrypted metadata, unsigned builds | Accepted | |
 
 ## Checked, no defect found
