@@ -1,0 +1,120 @@
+burst 51, Test Track 10, Test Track 10
+media: 556187 read ok title=Test Track 8 picture=True
+media: 556203 picture ok for Island.TestMediaPlayer#545
+media: 556281 event: properties
+media: 556281 event: properties
+media: 556281 read ok title=Test Track 9 picture=True
+media: 556296 picture ok for Island.TestMediaPlayer#546
+media: 556359 event: properties
+media: 556359 event: properties
+media: 556359 read ok title=Test Track 10 picture=False
+media: 556625 read ok title=Test Track 10 picture=False
+media: 557125 read ok title=Test Track 10 picture=False
+media: 557890 read ok title=Test Track 10 picture=False
+  the manager the test kept: 'Test Track 10' no picture
+  a new manager: 'Test Track 10' no picture
+  10 s later: a new manager: 'Test Track 10' no picture
+  ISLAND then: artwork False
+burst 71, Test Track 2, Test Track 2
+media: 605375 read ok title=Test Track 12 picture=True
+media: 605390 picture ok for Island.TestMediaPlayer#747
+media: 605453 event: properties
+media: 605453 event: properties
+media: 605468 read ok title=Test Track 1 picture=True
+media: 605468 picture ok for Island.TestMediaPlayer#748
+media: 605578 event: properties
+media: 605578 event: properties
+media: 605578 read ok title=Test Track 2 picture=False
+media: 605843 read ok title=Test Track 2 picture=False
+media: 606343 read ok title=Test Track 2 picture=False
+media: 607125 read ok title=Test Track 2 picture=False
+  the manager the test kept: 'Test Track 2' no picture
+  a new manager: 'Test Track 2' no picture
+  10 s later: a new manager: 'Test Track 2' no picture
+  ISLAND then: artwork False
+burst 79, Test Track 6, Test Track 6
+media: 626734 event: properties
+media: 626750 read ok title=Test Track 5 picture=True
+media: 626750 event: properties
+media: 626750 read ok title=Test Track 5 picture=True
+media: 626765 picture ok for Island.TestMediaPlayer#836
+media: 626765 picture ok for Island.TestMediaPlayer#836
+media: 626828 event: properties
+media: 626828 event: properties
+media: 626828 read ok title=Test Track 6 picture=False
+media: 627078 read ok title=Test Track 6 picture=False
+media: 627625 read ok title=Test Track 6 picture=False
+media: 628390 read ok title=Test Track 6 picture=False
+  the manager the test kept: 'Test Track 6' no picture
+  a new manager: 'Test Track 6' no picture
+  10 s later: a new manager: 'Test Track 6' no picture
+  ISLAND then: artwork False
+burst 82, Test Track 3, Test Track 3
+media: 645000 event: properties
+media: 645000 event: properties
+media: 645078 event: properties
+media: 645078 event: properties
+media: 645187 event: properties
+media: 645203 event: properties
+media: 645281 event: properties
+media: 645281 event: properties
+media: 649343 read ok title=Test Track 3 picture=False
+media: 649609 read ok title=Test Track 3 picture=False
+media: 650125 read ok title=Test Track 3 picture=False
+media: 650890 read ok title=Test Track 3 picture=False
+  the manager the test kept: 'Test Track 3' no picture
+  a new manager: 'Test Track 3' no picture
+  10 s later: a new manager: 'Test Track 3' no picture
+  ISLAND then: artwork False
+burst 109, Test Track 12, Test Track 12
+media: 706281 picture canceled, by us True
+media: 706296 picture ok for Island.TestMediaPlayer#1151
+media: 706343 event: properties
+media: 706343 event: properties
+media: 706359 read ok title=Test Track 11 picture=True
+media: 706359 picture ok for Island.TestMediaPlayer#1152
+media: 706453 event: properties
+media: 706453 event: properties
+media: 706453 read ok title=Test Track 12 picture=False
+media: 706734 read ok title=Test Track 12 picture=False
+media: 707250 read ok title=Test Track 12 picture=False
+media: 708000 read ok title=Test Track 12 picture=False
+  the manager the test kept: 'Test Track 12' no picture
+  a new manager: 'Test Track 12' no picture
+  10 s later: a new manager: 'Test Track 12' no picture
+  ISLAND then: artwork False
+burst 121, Test Track 12, Test Track 12
+media: 741531 read ok title=Test Track 10 picture=True
+media: 741531 picture ok for Island.TestMediaPlayer#1266
+media: 741593 event: properties
+media: 741593 event: properties
+media: 741593 read ok title=Test Track 11 picture=True
+media: 741593 picture ok for Island.TestMediaPlayer#1267
+media: 741671 event: properties
+media: 741671 event: properties
+media: 741687 read ok title=Test Track 12 picture=False
+media: 741953 read ok title=Test Track 12 picture=False
+media: 742468 read ok title=Test Track 12 picture=False
+media: 743250 read ok title=Test Track 12 picture=False
+  the manager the test kept: 'Test Track 12' no picture
+  a new manager: 'Test Track 12' no picture
+  10 s later: a new manager: 'Test Track 12' no picture
+  ISLAND then: artwork False
+burst 426, Test Track 7, Test Track 7
+media: 276828 read ok title=Test Track 5 picture=True
+media: 276843 picture ok for Island.TestMediaPlayer#4556
+media: 276890 event: properties
+media: 276890 event: properties
+media: 276906 read ok title=Test Track 6 picture=True
+media: 276906 picture ok for Island.TestMediaPlayer#4557
+media: 277000 event: properties
+media: 277000 event: properties
+media: 277000 read ok title=Test Track 7 picture=False
+media: 277265 read ok title=Test Track 7 picture=False
+media: 277781 read ok title=Test Track 7 picture=False
+media: 278546 read ok title=Test Track 7 picture=False
+  the manager the test kept: 'Test Track 7' no picture
+  a new manager: 'Test Track 7' no picture
+  10 s later: a new manager: 'Test Track 7' no picture
+  ISLAND then: artwork False
+470 bursts, 7 without a picture
