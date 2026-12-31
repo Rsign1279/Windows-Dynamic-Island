@@ -182,6 +182,21 @@ Scenario("Approval: deny", () =>
     Check(hook.Wait(8000) && hook.Result.Output.Contains("\"deny\""), "the denial did not reach the hook");
     Away();
 });
+Scenario("Approval while a panel is open: a pill, not an interruption", () =>
+{
+    OpenFromHome("Settings");
+    Eventually(() => ByName(h.Island, "General") is not null, "the settings did not open");
+    var hook = Task.Run(() => h.Hook("claude", Json("PermissionRequest", bash)));
+    Eventually(() => ByName(h.Island, "An agent needs your approval") is not null, "nothing tells about the request");
+    h.Settle(); h.Shot("38-approval-pill");
+    Check(ByName(h.Island, "General") is not null, "the request replaced the panel in use");
+    ClickOn(h.Island, "An agent needs your approval");
+    Eventually(() => ByName(h.Island, "Deny") is not null, "the pill does not open the request");
+    h.Settle(); Thread.Sleep(900);
+    Check(ClickOn(h.Island, "Deny"), "no Deny button");
+    Check(hook.Wait(5000) && hook.Result.Output.Contains("\"deny\""), "the decision did not reach the agent");
+    Press(0x1B); Thread.Sleep(300); Press(0x1B); Away();
+});
 Scenario("Agent list", () =>
 {
     h.Hook("claude", Json("PreToolUse", ""","tool_name":"Edit","tool_input":{"file_path":"C:\\src\\island-windows\\README.md"}"""));
@@ -216,6 +231,12 @@ if (RealClaude.Bin is not null)
         Eventually(() => ByName(h.Island, "Coding agents") is not null, "no Coding agents page"); h.Settle();
         ClickOn(h.Island, "Coding agents");
     }
+    void CloseSettings()
+    {
+        Press(0x1B); h.Settle(); // from the page to the list
+        Press(0x1B); Away();
+        Eventually(() => h.Region.H < 60, "Escape twice does not close the settings");
+    }
     Scenario("Claude Code: connect in the settings", () =>
     {
         File.WriteAllText(settingsFile, """{ "cleanupPeriodDays": 33 }""");
@@ -226,7 +247,7 @@ if (RealClaude.Bin is not null)
         h.Settle(); h.Shot("35-claude-connected");
         var text = File.ReadAllText(settingsFile);
         Check(text.Contains("PermissionRequest") && text.Contains("\"cleanupPeriodDays\": 33"), "the hooks are missing, or the user's own setting is gone");
-        Press(0x1B); Away();
+        CloseSettings();
     });
     foreach (var allow in new[] { true, false })
         Scenario($"Claude Code: {(allow ? "allow" : "deny")} a real request", () =>
@@ -258,7 +279,7 @@ if (RealClaude.Bin is not null)
         Eventually(() => ByName(h.Island, "Connect Claude Code") is not null, "still connected", 10);
         var text = File.ReadAllText(settingsFile);
         Check(!text.Contains("island-hook") && text.Contains("\"cleanupPeriodDays\": 33"), "the hooks are still there, or the user's own setting is gone");
-        Press(0x1B); Away();
+        CloseSettings();
     });
 }
 
