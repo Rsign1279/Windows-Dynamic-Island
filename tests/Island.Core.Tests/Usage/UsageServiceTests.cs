@@ -13,9 +13,11 @@ public sealed class UsageServiceTests : IDisposable
     private readonly List<int> _crossed = [];
     public void Dispose() => _dir.Dispose();
 
-    private UsageService Create(params IUsageProvider[] providers)
+    private UsageService Create(params IUsageProvider[] providers) => Create(TimeSpan.FromSeconds(30), providers);
+
+    private UsageService Create(TimeSpan timeout, params IUsageProvider[] providers)
     {
-        var service = new UsageService(providers, _settings, _dir.Path, NullLog.Instance, _time, TimeSpan.FromMilliseconds(300));
+        var service = new UsageService(providers, _settings, _dir.Path, NullLog.Instance, _time, timeout);
         service.ThresholdCrossed += (_, _, threshold) => _crossed.Add(threshold);
         return service;
     }
@@ -34,7 +36,7 @@ public sealed class UsageServiceTests : IDisposable
     {
         var hangs = new FakeProvider("hangs", _ => new TaskCompletionSource<UsageSnapshot>().Task);
         var throws = new FakeProvider("throws", _ => throw new InvalidOperationException("secret detail"));
-        using var service = Create(throws, hangs, Sequence((10, null)));
+        using var service = Create(TimeSpan.FromMilliseconds(300), throws, hangs, Sequence((10, null)));
         await service.RefreshAsync();
         Assert.Equal([ProviderStatus.Error, ProviderStatus.Error, ProviderStatus.Ok], service.Snapshots.Select(s => s.Status));
         Assert.DoesNotContain(service.Snapshots, s => s.Message?.Contains("secret") == true);
