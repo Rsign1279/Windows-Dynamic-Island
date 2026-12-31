@@ -40,7 +40,12 @@ internal sealed class Harness(string appDir, string outDir) : IDisposable
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is null) return;
         if (Desktop.ClassOf(Desktop.GetForegroundWindow()) is "Windows.UI.Core.CoreWindow") Desktop.Press(0x1B); // Start or search
         var closed = false;
-        foreach (var w in Desktop.OtherWindows(_app?.Id)) { Desktop.CloseWindow(w); closed = true; }
+        foreach (var w in Desktop.OtherWindows(_app?.Id)) 
+        {
+            // The runner itself lives in a terminal, so those are only put away.
+            if (Desktop.ClassOf(w) is "CASCADIA_HOSTING_WINDOW_CLASS" or "ConsoleWindowClass") Desktop.Minimize(w); else Desktop.CloseWindow(w);
+            closed = true;
+        }
         if (closed) Thread.Sleep(400);
     }
 

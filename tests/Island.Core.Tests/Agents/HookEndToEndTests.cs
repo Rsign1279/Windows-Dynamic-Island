@@ -103,7 +103,7 @@ public sealed class HookEndToEndTests : IAsyncLifetime
         foreach (var reply in new byte[]?[] { null, "yes"u8.ToArray(), """{"v":2,"verdict":"allow"}"""u8.ToArray() })
         {
             var name = "it-" + Guid.NewGuid().ToString("N")[..12];
-            using var server = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+            using var server = TestPipe.Create(name);
             var hook = HookProcess.RunAsync(name, Payload("PermissionRequest"), "claude");
             await server.WaitForConnectionAsync();
             Assert.NotNull(await HookProtocol.ReadFrameAsync(server, false, default));

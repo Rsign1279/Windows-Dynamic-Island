@@ -20,7 +20,12 @@ internal sealed class TempDatabase : IDisposable
     public void Dispose()
     {
         Database.Dispose();
-        if (Directory.Exists(Paths.Root)) Directory.Delete(Paths.Root, true);
+        // Work that was under way may hold the file a moment longer. One that never lets go is a leak and fails the test.
+        for (var i = 0; Directory.Exists(Paths.Root); i++)
+        {
+            try { Directory.Delete(Paths.Root, true); }
+            catch (IOException) when (i < 40) { Thread.Sleep(50); }
+        }
     }
 }
 

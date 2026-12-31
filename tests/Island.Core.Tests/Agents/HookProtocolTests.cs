@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Buffers.Binary;
 using System.IO.Pipes;
 using System.Text;
@@ -93,9 +95,20 @@ internal sealed class TestPipe : IAsyncDisposable
 
     public TestPipe(Func<HookMessage, CancellationToken, Task<HookVerdict>> handle)
     {
-        _server = new(_ => new NamedPipeServerStream(Name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances,
-            PipeTransmissionMode.Byte, PipeOptions.Asynchronous), handle, NullLog.Instance);
+        _server = new(_ => Create(Name), handle, NullLog.Instance);
         Assert.True(_server.Start());
+    }
+
+    /// <summary>Owned by the current user, as the hook demands; an elevated process otherwise leaves it to the Administrators.</summary>
+    public static NamedPipeServerStream Create(string name)
+    {
+        const int max = NamedPipeServerStream.MaxAllowedServerInstances;
+        if (!OperatingSystem.IsWindows()) return new(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        using var identity = WindowsIdentity.GetCurrent();
+        var security = new PipeSecurity();
+        security.SetOwner(identity.User!);
+        security.AddAccessRule(new(identity.User!, PipeAccessRights.FullControl, AccessControlType.Allow));
+        return NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, max, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);
     }
 
     public async Task<NamedPipeClientStream> ConnectAsync()

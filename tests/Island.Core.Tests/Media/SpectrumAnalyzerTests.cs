@@ -80,9 +80,14 @@ public class SpectrumAnalyzerTests
         Play(Sine(440));
         var bands = new float[8];
         var chunk = new float[1600];
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 100; i++) { _a.Write(chunk, 2, _now); _a.Read(bands, _now += 0.016); }
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+        long Allocated()
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < 100; i++) { _a.Write(chunk, 2, _now); _a.Read(bands, _now += 0.016); }
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        // The runtime itself can allocate on this thread while it recompiles; code that allocates would do so every time.
+        Assert.Contains(0, Enumerable.Range(0, 5).Select(_ => Allocated()));
     }
 
     [Theory]
